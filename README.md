@@ -69,6 +69,7 @@ Get the MetaTool data:
 
 ```bash
 git clone https://github.com/HowieHwong/MetaTool.git /tmp/MetaTool
+git -C /tmp/MetaTool checkout 35e81bb7576826e980c80fed8f8c0a2b4a1e6fbb
 cp /tmp/MetaTool/dataset/plugin_des.json data/raw/
 cp /tmp/MetaTool/dataset/data/all_clean_data.csv data/raw/
 ```
@@ -92,7 +93,7 @@ Seeds: all randomness comes from a stable hash of each item's identity (query, c
 
 ## Data and licenses
 
-- **MetaTool ToolE** ([HowieHwong/MetaTool](https://github.com/HowieHwong/MetaTool), MIT license): 199 tools (`plugin_des.json`) and 20,614 single-tool queries (`all_clean_data.csv`). The tool descriptions come from the OpenAI plugin store, and the queries were generated with ChatGPT and GPT-4. Huang et al., *MetaTool Benchmark for Large Language Models*, ICLR 2024.
+- **MetaTool ToolE** ([HowieHwong/MetaTool](https://github.com/HowieHwong/MetaTool), MIT license, commit `35e81bb7576826e980c80fed8f8c0a2b4a1e6fbb`, Mar 22, 2024): 199 tools (`plugin_des.json`) and 20,614 single-tool queries (`all_clean_data.csv`). Query texts that appear with conflicting labels (11) and exact duplicates are dropped, leaving 20,539. The tool descriptions come from the OpenAI plugin store, and the queries were generated with ChatGPT and GPT-4. Huang et al., *MetaTool Benchmark for Large Language Models*, ICLR 2024.
 - **Wikipedia** padding text for the prompt-length control comes from `wikimedia/wikipedia` (config `20231101.en`) on Hugging Face, licensed CC BY-SA 3.0 and GFDL. Padded prompts published in this repository carry the same share-alike license.
 
 ## Ownership
@@ -117,4 +118,5 @@ Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and 
 
 ## Status
 
-Scaffold only. No scripts are implemented yet.
+- [x] `01_prepare_data.py`: tools, dev and test query splits, neighbor files (outputs committed in `data/processed/`)
+- [ ] `02_make_descriptions.py`, `03_make_padding.py`, `04_run.py`, `05_analyze.py`

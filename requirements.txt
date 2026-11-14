@@ -1,14 +1,15 @@
-# Pin exact versions with pip freeze after the first install.
-openai            # OpenRouter is OpenAI-compatible
-pandas
-numpy
-pyyaml
-tqdm
-python-dotenv
-sentence-transformers
-rank-bm25
-tiktoken          # model-agnostic token counts for length matching
-datasets          # streaming Wikipedia for padding
-statsmodels
-scikit-learn      # Cohen's kappa for audits
-matplotlib
+# Direct dependencies, pinned to the versions installed on Nov 13, 2026 (Python 3.12).
+openai==3.51.0              # OpenRouter is OpenAI-compatible
+pandas==3.1.1
+numpy==2.5.4
+PyYAML==6.0.3
+tqdm==4.70.1
+python-dotenv==1.2.4
+sentence-transformers==6.3.0
+torch==2.15.0               # pinned because embeddings (and so neighbor ranks) depend on it
+rank-bm25==0.2.2
+tiktoken==0.14.0            # model-agnostic token counts for length matching
+datasets==5.2.0             # streaming Wikipedia for padding
+statsmodels==0.15.0
+scikit-learn==1.9.1         # stopword list for word overlap; Cohen's kappa for audits
+matplotlib==3.11.2
