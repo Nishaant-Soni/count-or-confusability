@@ -34,14 +34,19 @@ Ablations: retriever type and k, description quality, filler seed, similarity de
 
 | Role | Model | OpenRouter ID | Date checked |
 | --- | --- | --- | --- |
-| Main model | Qwen3.8 Flash | `qwen/qwen3.8-flash` | TBD |
+| Main model | Qwen3.8 Flash (served snapshot `qwen3.8-flash-20260826`, provider Alibaba) | `qwen/qwen3.8-flash` | Nov 14, 2026 |
 | Size ladder, small | Nemotron 3 Nano 30B-A3B (30B total, 3B active) | TBD | TBD |
 | Size ladder, medium | Nemotron 3 Super 120B-A12B (120B total, 12B active) | TBD | TBD |
 | Size ladder, large | Nemotron 3 Ultra 550B-A55B (550B total, 55B active) | `nvidia/nemotron-3-ultra-550b-a55b:free` | TBD |
 | Description rewriter (not evaluated) | DeepSeek V4.1 Flash, pinned snapshot | `deepseek/deepseek-v4.1-flash-20260910` | TBD |
 | Embeddings and retrieval (local) | `BAAI/bge-small-en-v1.5`, `all-MiniLM-L6-v2`, BM25 | n/a | n/a |
 
-All calls use temperature 0 and the same reasoning setting. **Reasoning setting:** TBD (off, or the lowest available; record the exact field per model here).
+All calls use temperature 0, reasoning off, and a pinned provider with no fallbacks; the provider returned by each response is still logged. Per-model settings live under `extra_body` in `configs/models.yaml`.
+
+| Model | Reasoning off | Provider pin | Verified |
+| --- | --- | --- | --- |
+| Qwen3.8 Flash | `reasoning: {effort: none}` (0 reasoning tokens; the default used 78) | `{order: [Alibaba], allow_fallbacks: false}` (only provider) | Nov 14, 2026 |
+| Nemotron Nano / Super / Ultra | TBD | TBD | week-1 `dev_check` |
 
 ## Repository layout
 
