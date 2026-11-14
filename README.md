@@ -1,0 +1,120 @@
+# Count or Confusability? Why LLM Tool Selection Fails as Tool Sets Grow
+
+Course project for **CS6180 Generative AI, Fall 2026** (Northeastern University).
+
+**Team:** Nishaant Sitendra Soni, Sahil Subodh Bane, Mohit Sharma
+
+This repository is private until grades are in.
+
+## Research question
+
+When an LLM must choose one tool from a growing list, how much of the accuracy loss comes from the **number** of tools, and how much from the presence of **confusable near-neighbor** tools? Does retrieving a shortlist recover each kind of loss? How do these effects change with model size and with tool description quality?
+
+The study crosses list size N ∈ {5, 20, 50, 100, 150} with the number of near-neighbor distractors c ∈ {0, 1, 4}, under five selection methods:
+
+| Method | What happens |
+| --- | --- |
+| Random | 1/N, computed analytically (floor) |
+| Retriever only | Top-1 retrieved tool, no LLM |
+| Full list | All N tools in the prompt (main condition) |
+| Retrieve then select | Dense retriever picks the top 5; the LLM chooses among them |
+| Oracle shortlist | Correct tool plus the 4 top-retrieved incorrect tools |
+
+### Hypotheses
+
+- **H1:** At a fixed list size, adding four near-neighbor distractors reduces accuracy more than growing the list from 20 to 150 dissimilar tools.
+- **H2:** Retrieval recovers most of the count-driven loss but little of the confusability loss; with near neighbors present, most residual errors are selection errors, not retrieval misses.
+- **H3:** Smaller models lose accuracy faster as the list grows; the confusability penalty appears at every size.
+- **H4:** Detailed descriptions that state what a tool does not do reduce the confusability penalty; terse descriptions increase it.
+- **H5:** At matched prompt length, accuracy with 20 tools stays well above accuracy with 150 tools, so the count effect is not just prompt length.
+
+Ablations: retriever type and k, description quality, filler seed, similarity definition (second embedding model), and a prompt-length control padded with Wikipedia text.
+
+## Models
+
+| Role | Model | OpenRouter ID | Date checked |
+| --- | --- | --- | --- |
+| Main model | Qwen3.8 Flash | `qwen/qwen3.8-flash` | TBD |
+| Size ladder, small | Nemotron 3 Nano 30B-A3B (30B total, 3B active) | TBD | TBD |
+| Size ladder, medium | Nemotron 3 Super 120B-A12B (120B total, 12B active) | TBD | TBD |
+| Size ladder, large | Nemotron 3 Ultra 550B-A55B (550B total, 55B active) | `nvidia/nemotron-3-ultra-550b-a55b:free` | TBD |
+| Description rewriter (not evaluated) | DeepSeek V4.1 Flash, pinned snapshot | `deepseek/deepseek-v4.1-flash-20260910` | TBD |
+| Embeddings and retrieval (local) | `BAAI/bge-small-en-v1.5`, `all-MiniLM-L6-v2`, BM25 | n/a | n/a |
+
+All calls use temperature 0 and the same reasoning setting. **Reasoning setting:** TBD (off, or the lowest available; record the exact field per model here).
+
+## Repository layout
+
+```
+configs/      models.yaml (IDs, prices, rate limits), experiments.yaml (every condition)
+data/raw/     MetaTool files, copied in locally (not committed)
+data/processed/  outputs of scripts 01 to 03
+src/          data, embed, lists, retrieve, prompts, llm, stats
+scripts/      01_prepare_data → 02_make_descriptions → 03_make_padding → 04_run → 05_analyze
+audits/       CSV sheets for the human checks, plus filled-in versions
+results/      results/*.jsonl.gz, summary CSVs, and figures (committed)
+cache/        responses.sqlite (not committed; shared through the team OneDrive folder)
+```
+
+## Setup
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # then add your OPENROUTER_API_KEY
+```
+
+Get the MetaTool data:
+
+```bash
+git clone https://github.com/HowieHwong/MetaTool.git /tmp/MetaTool
+cp /tmp/MetaTool/dataset/plugin_des.json data/raw/
+cp /tmp/MetaTool/dataset/data/all_clean_data.csv data/raw/
+```
+
+## How to reproduce
+
+Run the scripts in order:
+
+```bash
+python scripts/01_prepare_data.py
+python scripts/02_make_descriptions.py
+python scripts/03_make_padding.py
+python scripts/04_run.py --exp <name>      # prints an estimated cost; add --yes to run
+python scripts/05_analyze.py
+```
+
+- **Figures and tables only:** a fresh clone can run `05_analyze.py` on the committed `results/*.jsonl.gz` files with no API calls.
+- **Re-running experiments without paying:** copy `responses.sqlite` from the team OneDrive folder into `cache/` first. Never open it inside the synced folder, because sync tools can corrupt a SQLite file during writes. With the cache in place, `04_run.py --exp <any>` makes zero new API calls.
+
+Seeds: all randomness comes from a stable hash of each item's identity (query, c, N), so every candidate list and prompt can be rebuilt exactly.
+
+## Data and licenses
+
+- **MetaTool ToolE** ([HowieHwong/MetaTool](https://github.com/HowieHwong/MetaTool), MIT license): 199 tools (`plugin_des.json`) and 20,614 single-tool queries (`all_clean_data.csv`). The tool descriptions come from the OpenAI plugin store, and the queries were generated with ChatGPT and GPT-4. Huang et al., *MetaTool Benchmark for Large Language Models*, ICLR 2024.
+- **Wikipedia** padding text for the prompt-length control comes from `wikimedia/wikipedia` (config `20231101.en`) on Hugging Face, licensed CC BY-SA 3.0 and GFDL. Padded prompts published in this repository carry the same share-alike license.
+
+## Ownership
+
+Assign names at the first team meeting.
+
+| Person | Name | Owns |
+| --- | --- | --- |
+| 1 | TBD | Tool pool, embeddings, near-neighbor selection, nested distractor sets, description rewrites and their audit |
+| 2 | TBD | Selection pipelines (full list, retrievers, oracle shortlist), model wrapper, cache, Qwen runs |
+| 3 | TBD | Size-ladder runs, statistics and regression, ambiguity audit, error analysis, figures |
+
+Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and discovery), Nishaant Sitendra Soni (Phase 2, development and design), Mohit Sharma (Phase 3, presentation and delivery).
+
+## Milestones
+
+| Milestone | Date |
+| --- | --- |
+| M1 proposal + team charter | Fri Nov 13 (submitted) |
+| M2 video + poster | Fri Dec 4 |
+| M3 report + code | Mon Dec 14 |
+
+## Status
+
+Scaffold only. No scripts are implemented yet.

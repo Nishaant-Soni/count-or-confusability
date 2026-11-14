@@ -1,0 +1,19 @@
+docs/
+.venv*/
+.env
+.DS_Store
+__pycache__/
+.idea/
+.pytest_cache/
+.ruff_cache/
+
+# MetaTool files are copied in locally, not committed
+data/raw/*
+!data/raw/.gitkeep
+
+# Response cache (shared through the team OneDrive folder instead)
+cache/*
+!cache/.gitkeep
+
+# Plain results while a run is in progress; the compressed .jsonl.gz files are committed
+results/*.jsonl

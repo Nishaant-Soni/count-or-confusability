@@ -1,0 +1,9 @@
+# Model IDs, prices (USD per 1M tokens, in / out), and rate limits (requests per minute).
+# Re-check each model page before the first paid run, and record the date checked in the README.
+# TODO: fill in the exact Nano and Super IDs from OpenRouter.
+
+qwen:     {id: qwen/qwen3.8-flash,                     in: 0.15, out: 0.47, rpm: 60}
+nano:     {id: "<Nemotron 3 Nano 30B-A3B id>",          in: 0.05, out: 0.20, rpm: 60}
+super:    {id: "<Nemotron 3 Super 120B-A12B id>",       in: 0.09, out: 0.45, rpm: 60}
+ultra:    {id: nvidia/nemotron-3-ultra-550b-a55b:free, in: 0.00, out: 0.00, rpm: 20}
+rewriter: {id: deepseek/deepseek-v4.1-flash-20260910,  in: 0.15, out: 0.60, rpm: 60}

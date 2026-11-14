@@ -1,0 +1,9 @@
+# Every condition in the study, one entry per experiment, run with:
+#   python scripts/04_run.py --exp <name>
+#
+# Entries to define (schema is set when 04_run.py is written):
+#   pilot, dev_check,
+#   main_full_qwen, main_rts_qwen, main_oracle_qwen, main_noLLM,
+#   ladder_full, ladder_rts, ladder_ultra,
+#   abl_retriever, abl_desc, abl_seed, abl_simdef, abl_length,
+#   repeat_check

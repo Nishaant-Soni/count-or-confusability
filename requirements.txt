@@ -1,0 +1,14 @@
+# Pin exact versions with pip freeze after the first install.
+openai            # OpenRouter is OpenAI-compatible
+pandas
+numpy
+pyyaml
+tqdm
+python-dotenv
+sentence-transformers
+rank-bm25
+tiktoken          # model-agnostic token counts for length matching
+datasets          # streaming Wikipedia for padding
+statsmodels
+scikit-learn      # Cohen's kappa for audits
+matplotlib
