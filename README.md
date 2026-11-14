@@ -124,4 +124,6 @@ Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and 
 ## Status
 
 - [x] `01_prepare_data.py`: tools, dev and test query splits, neighbor files (outputs committed in `data/processed/`)
-- [ ] `02_make_descriptions.py`, `03_make_padding.py`, `04_run.py`, `05_analyze.py`
+- [x] `src/lists.py`, `src/prompts.py`, `src/llm.py`, `src/results.py` (tests: `python -m pytest`)
+- [x] `04_run.py` for the `full_list` method; the pilot is in `results/pilot.jsonl.gz`
+- [ ] Retrieval methods in `04_run.py`, `02_make_descriptions.py`, `03_make_padding.py`, `05_analyze.py`
