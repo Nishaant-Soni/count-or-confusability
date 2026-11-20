@@ -8,9 +8,16 @@ MODELS = {
     "minilm": "sentence-transformers/all-MiniLM-L6-v2",
 }
 
+# bge's instruction for retrieval queries; tool texts (the passages) get no prefix
+BGE_QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
+
 
 def tool_texts(tools):
     return [f"{name}: {desc}" for name, desc in tools.items()]
+
+
+def query_texts(queries):
+    return [BGE_QUERY_INSTRUCTION + q for q in queries]
 
 
 def embed(texts, model_name):

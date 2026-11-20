@@ -6,12 +6,13 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.data import STRATA, assign_strata, load_queries, load_tools, overlap, sample_queries  # noqa: E402
-from src.embed import MODELS, rank_neighbors, similarity_matrix  # noqa: E402
+from src.embed import MODELS, embed, query_texts, rank_neighbors, similarity_matrix, tool_texts  # noqa: E402
 
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "processed"
@@ -57,6 +58,12 @@ def main():
         sims[key] = similarity_matrix(tools, MODELS[key])
         np.save(OUT / f"tool_sims{suffix}.npy", sims[key])
         write_json(OUT / f"neighbors{suffix}.json", rank_neighbors(names, sims[key]))
+
+    # 7. Retrieval embeddings (bge), stored so every machine gets identical shortlists
+    np.save(OUT / "tool_emb_bge.npy", embed(tool_texts(tools), MODELS["bge"]).astype(np.float32))
+    qrows = pd.concat([dev, test])
+    np.save(OUT / "query_emb_bge.npy", embed(query_texts(qrows["query"]), MODELS["bge"]).astype(np.float32))
+    write_json(OUT / "query_emb_ids.json", list(qrows.qid))
 
     # Checks
     print(f"Tools: {len(tools)}")
