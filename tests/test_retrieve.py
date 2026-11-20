@@ -81,6 +81,24 @@ def test_unknown_inputs_raise(retriever):
         retriever.rank("tfidf", "x", "anything", ["Discount", "SEOTool"])
 
 
+def test_oracle_prompt_equals_retrieved_prompt_when_gold_is_retrieved(retriever, dev_lists):
+    """Cost rule 2: when the top 5 holds the gold tool, the oracle shortlist is the same set,
+    so after order_shortlist the two prompts are identical and the cache serves the oracle call."""
+    from src.lists import order_shortlist
+    same = differ = 0
+    for q, N, c, lst in dev_lists:
+        ranked = retriever.rank("dense", q["qid"], q["query"], lst)
+        rts = order_shortlist(q["qid"], c, N, ranked[:5])
+        oracle = order_shortlist(q["qid"], c, N, oracle_shortlist(ranked, q["tool"], 5))
+        if recall_at_k(ranked, q["tool"], 5):
+            assert rts == oracle
+            same += 1
+        else:
+            assert rts != oracle and q["tool"] in oracle and q["tool"] not in rts
+            differ += 1
+    assert same and differ, "dev lists should exercise both cases"
+
+
 def test_recall_and_oracle_shortlist():
     ranked = ["a", "b", "gold", "c", "d", "e", "f"]
     assert not recall_at_k(ranked, "gold", 2) and recall_at_k(ranked, "gold", 3)
