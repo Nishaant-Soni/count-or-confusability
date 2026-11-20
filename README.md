@@ -35,9 +35,9 @@ Ablations: retriever type and k, description quality, filler seed, similarity de
 | Role | Model | OpenRouter ID | Date checked |
 | --- | --- | --- | --- |
 | Main model | Qwen3.8 Flash (served snapshot `qwen3.8-flash-20260826`, provider Alibaba) | `qwen/qwen3.8-flash` | Nov 14, 2026 |
-| Size ladder, small | Nemotron 3 Nano 30B-A3B (30B total, 3B active) | TBD | TBD |
-| Size ladder, medium | Nemotron 3 Super 120B-A12B (120B total, 12B active) | TBD | TBD |
-| Size ladder, large | Nemotron 3 Ultra 550B-A55B (550B total, 55B active) | `nvidia/nemotron-3-ultra-550b-a55b:free` | TBD |
+| Size ladder, small | Nemotron 3 Nano 30B-A3B (30B total, 3B active; provider Nebius, fp8) | `nvidia/nemotron-3-nano-30b-a3b` | Nov 20, 2026 |
+| Size ladder, medium | Nemotron 3 Super 120B-A12B (120B total, 12B active; provider DeepInfra, bf16) | `nvidia/nemotron-3-super-120b-a12b` | Nov 20, 2026 |
+| Size ladder, large | Nemotron 3 Ultra 550B-A55B (550B total, 55B active; served snapshot `nemotron-3-ultra-550b-a55b-20260604`, provider Nvidia) | `nvidia/nemotron-3-ultra-550b-a55b:free` | Nov 20, 2026 |
 | Description rewriter (not evaluated) | DeepSeek V4.1 Flash, pinned snapshot | `deepseek/deepseek-v4.1-flash-20260910` | TBD |
 | Embeddings and retrieval (local) | `BAAI/bge-small-en-v1.5`, `all-MiniLM-L6-v2`, BM25 | n/a | n/a |
 
@@ -46,7 +46,13 @@ All calls use temperature 0, reasoning off, and a pinned provider with no fallba
 | Model | Reasoning off | Provider pin | Verified |
 | --- | --- | --- | --- |
 | Qwen3.8 Flash | `reasoning: {effort: none}` (0 reasoning tokens; the default used 78) | `{order: [Alibaba], allow_fallbacks: false}` (only provider) | Nov 14, 2026 |
-| Nemotron Nano / Super / Ultra | TBD | TBD | week-1 `dev_check` |
+| Nemotron 3 Nano | `reasoning: {effort: none}` (0 reasoning tokens; the default used 89) | `{order: [Nebius], allow_fallbacks: false}` (only provider) | Nov 20, 2026 |
+| Nemotron 3 Super | `reasoning: {effort: none}` (0 reasoning tokens; the default used 42) | `{order: [DeepInfra], allow_fallbacks: false}` | Nov 20, 2026 |
+| Nemotron 3 Ultra (free) | `reasoning: {effort: none}` (0 reasoning tokens; the default, effort high, used 86) | `{order: [Nvidia], allow_fallbacks: false}` (only provider) | Nov 20, 2026 |
+
+Ultra's free endpoint only works when the OpenRouter account allows free endpoints that may train on inputs (privacy settings), because Nvidia may train on free traffic. That covers prompts and responses sent to free models from any key on the account, so send only the public benchmark data (MetaTool tools and queries, Wikipedia padding) to free models.
+
+The size ladder mixes quantizations (Nano fp8, Super bf16, Ultra not stated), because each model has a single usable provider; the report should state this.
 
 ## Repository layout
 
@@ -55,7 +61,7 @@ configs/      models.yaml (IDs, prices, rate limits, reasoning-off and provider 
               experiments.yaml (every condition, each with its spending cap)
 data/raw/     MetaTool files, copied in locally (not committed)
 data/processed/  outputs of scripts 01 to 03
-src/          data, embed, lists, retrieve, prompts, llm, results, stats
+src/          data, embed, lists, retrieve, methods, prompts, llm, results, stats
 scripts/      01_prepare_data → 02_make_descriptions → 03_make_padding → 04_run → 05_analyze
 tests/        unit tests (python -m pytest)
 audits/       CSV sheets for the human checks, plus filled-in versions
@@ -131,4 +137,5 @@ Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and 
 - [x] `src/lists.py`, `src/prompts.py`, `src/llm.py`, `src/results.py` (tests: `python -m pytest`)
 - [x] `04_run.py` for the `full_list` method; the pilot is in `results/pilot.jsonl.gz`
 - [x] `src/retrieve.py`: dense (bge, stored embeddings) and BM25 retrieval over a candidate list
-- [ ] Retrieval methods in `04_run.py`, `02_make_descriptions.py`, `03_make_padding.py`, `05_analyze.py`
+- [x] All five selection methods in `04_run.py` (`src/methods.py`); smoke test in `results/methods_smoke.jsonl.gz`
+- [ ] Reuse rule, `dev_check`, `02_make_descriptions.py`, `03_make_padding.py`, `05_analyze.py`

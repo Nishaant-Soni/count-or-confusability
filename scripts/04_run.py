@@ -12,14 +12,13 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.lists import build_list, load_list_inputs  # noqa: E402
 from src.llm import LLM, BudgetExceeded, cost_usd, load_models  # noqa: E402
-from src.prompts import build_messages, format_tools, parse_output  # noqa: E402
+from src.methods import Context, expand, prepare  # noqa: E402
+from src.prompts import parse_output  # noqa: E402
 from src.results import append_row, item_key, merge_and_compress, read_rows  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
-METHODS = {"full_list"}
 QWEN_TOKEN_RATIO = 1.1  # Qwen counted 5 to 15% more prompt tokens than cl100k (Nov 14)
 
 
@@ -29,48 +28,48 @@ def load_queries(split, limit):
     return rows[:limit] if limit else rows
 
 
-def expand(name, cfg, queries):
-    """One item per (query, model, method, N, c), with every field of the item key."""
-    unknown = set(cfg["methods"]) - METHODS
-    if unknown:
-        raise SystemExit(f"methods not implemented yet: {sorted(unknown)}")
-    items = []
-    for q in queries:
-        for model in cfg["models"]:
-            for method in cfg["methods"]:
-                for N in cfg["N"]:
-                    for c in cfg["c"]:
-                        items.append({
-                            "exp": name, "qid": q["qid"], "model": model, "method": method,
-                            "N": N, "c": c, "k": None, "retriever": None, "desc": "original",
-                            "filler_seed": cfg.get("filler_seed", 0), "padded": False,
-                            "query": q["query"], "gold": q["tool"], "stratum": q["stratum"],
-                        })
-    return items
-
-
-def prepare(item, tools, list_inputs):
-    names, neighbors, sim, idx = list_inputs
-    lst, gold_pos, mfs = build_list(item["qid"], item["gold"], item["N"], item["c"], neighbors, names, sim, idx,
-                                    filler_seed=item["filler_seed"])
-    messages = build_messages(format_tools(lst, tools), item["query"])
-    return lst, gold_pos, mfs, messages
+def make_row(item, prep, idx, out=None):
+    """One results row: the item key and fields, the list, and the prediction."""
+    row = {k: v for k, v in item.items() if k != "query"}
+    row.update({
+        "gold_pos": prep["gold_pos"],
+        "candidates": [idx[t] for t in prep["candidates"]],
+        "shortlist": [idx[t] for t in prep["shortlist"]] if prep["shortlist"] else None,
+        "pred": prep["pred"], "outcome": prep["outcome"], "p_correct": prep["p_correct"],
+        "recall_at_k": prep["recall_at_k"], "max_filler_sim": prep["max_filler_sim"],
+        "prompt_tokens": None, "completion_tokens": None, "reasoning_tokens": None,
+        "provider": None, "finish_reason": None,
+    })
+    if out is not None:
+        pred, outcome = parse_output(out["text"], prep["shown"], item["gold"])
+        row.update({
+            "pred": pred, "outcome": outcome,
+            "prompt_tokens": out["prompt_tokens"], "completion_tokens": out["completion_tokens"],
+            "reasoning_tokens": out.get("reasoning_tokens"), "provider": out.get("provider"),
+            "finish_reason": out.get("finish_reason"),
+        })
+    return row
 
 
 def summarize(rows):
-    cells = defaultdict(Counter)
+    cells = defaultdict(list)
     for r in rows:
-        cells[(r["model"], r["method"], r["N"], r["c"])][r["outcome"]] += 1
-    print(f"\n{'model':<8}{'method':<11}{'N':>5}{'c':>3}{'n':>5}{'acc':>7}{'wrong':>7}{'halluc':>8}{'invalid':>9}")
-    for (model, method, N, c), ct in sorted(cells.items()):
-        n = sum(ct.values())
-        print(f"{model:<8}{method:<11}{N:>5}{c:>3}{n:>5}{ct['correct'] / n:>7.2f}{ct['wrong']:>7}"
-              f"{ct['hallucinated']:>8}{ct['invalid']:>9}")
-    providers = Counter(r.get("provider") for r in rows)
-    completion = [r["completion_tokens"] for r in rows if r.get("completion_tokens") is not None]
-    print(f"providers: {dict(providers)}")
-    if completion:
-        print(f"completion tokens: mean {sum(completion) / len(completion):.1f}, max {max(completion)}")
+        cells[(r["model"] or "-", r["method"], r["retriever"] or "-", r["k"] or "-", r["N"], r["c"])].append(r)
+    print(f"\n{'model':<8}{'method':<16}{'retr':<7}{'k':>3}{'N':>5}{'c':>3}{'n':>5}{'acc':>7}"
+          f"{'wrong':>7}{'halluc':>8}{'invalid':>9}{'R@k':>6}")
+    for (model, method, retr, k, N, c), rs in sorted(cells.items(), key=lambda kv: tuple(map(str, kv[0]))):
+        ct = Counter(r["outcome"] for r in rs)
+        acc = (sum(r["p_correct"] for r in rs) if method == "random" else ct["correct"]) / len(rs)
+        recall = [r["recall_at_k"] for r in rs if r["recall_at_k"] is not None]
+        rk = f"{sum(recall) / len(recall):.2f}" if recall else "-"
+        print(f"{model:<8}{method:<16}{retr:<7}{k:>3}{N:>5}{c:>3}{len(rs):>5}{acc:>7.2f}"
+              f"{ct['wrong']:>7}{ct['hallucinated']:>8}{ct['invalid']:>9}{rk:>6}")
+    called = [r for r in rows if r.get("completion_tokens") is not None]
+    if called:
+        print(f"providers: {dict(Counter((r['model'], r['provider']) for r in called))}")
+        comp = [r["completion_tokens"] for r in called]
+        reas = Counter(r["reasoning_tokens"] for r in called)
+        print(f"completion tokens: mean {sum(comp) / len(comp):.1f}, max {max(comp)}; reasoning tokens: {dict(reas)}")
 
 
 def main():
@@ -83,10 +82,7 @@ def main():
     with open(ROOT / "configs" / "experiments.yaml") as f:
         cfg = yaml.safe_load(f)[args.exp]
     models = load_models()
-    with open(PROCESSED / "tools.json") as f:
-        tools = json.load(f)
-    list_inputs = load_list_inputs(PROCESSED)
-    idx = list_inputs[3]
+    ctx = Context(PROCESSED)
 
     # 1. Expand and skip completed items
     RESULTS.mkdir(exist_ok=True)
@@ -95,16 +91,19 @@ def main():
     items = [it for it in expand(args.exp, cfg, load_queries(cfg["split"], cfg.get("limit"))) if item_key(it) not in done]
     print(f"{args.exp}: {len(done)} items done, {len(items)} remaining")
 
-    # 2. Estimate cost (tiktoken count, scaled to Qwen's tokenizer)
+    # 2. Estimate cost (tiktoken count, scaled to Qwen's tokenizer); no-call methods cost nothing
     enc = tiktoken.get_encoding("cl100k_base")
-    prepared = []
-    est = 0.0
+    prepared, est = [], 0.0
     for it in items:
-        lst, gold_pos, mfs, messages = prepare(it, tools, list_inputs)
-        tokens = int(sum(len(enc.encode(m["content"])) for m in messages) * QWEN_TOKEN_RATIO)
-        prepared.append((it, lst, gold_pos, mfs, messages, tokens))
-        est += cost_usd(models[it["model"]], tokens, 20)
-    print(f"estimated cost: ${est:.4f} (cap ${cfg['budget_usd']}, cached items cost nothing)")
+        prep = prepare(it, ctx)
+        tokens = 0
+        if prep["messages"]:
+            tokens = int(sum(len(enc.encode(m["content"])) for m in prep["messages"]) * QWEN_TOKEN_RATIO)
+            est += cost_usd(models[it["model"]], tokens, 20)
+        prepared.append((it, prep, tokens))
+    n_calls = sum(1 for _, p, _ in prepared if p["messages"])
+    print(f"{n_calls} model calls, {len(prepared) - n_calls} without a call; "
+          f"estimated cost ${est:.4f} (cap ${cfg['budget_usd']}, cached calls cost nothing)")
 
     # 3. Wait for --yes
     if not args.yes:
@@ -112,36 +111,31 @@ def main():
         return
 
     # 4. Run, appending each result to the plain file
-    llm = LLM(budget_usd=cfg["budget_usd"])
+    llm = LLM(budget_usd=cfg["budget_usd"]) if n_calls else None
     failed = 0
     try:
-        for i, (it, lst, gold_pos, mfs, messages, tokens) in enumerate(prepared, 1):
-            try:
-                out = llm.generate(it["model"], messages, tag="fresh" if args.fresh else "", est_prompt_tokens=tokens)
-            except BudgetExceeded:
-                raise
-            except Exception as err:  # logged by llm.py; the item is retried on the next run
-                failed += 1
-                print(f"  failed {it['qid']} N={it['N']} c={it['c']}: {err}")
-                continue
-            pred, outcome = parse_output(out["text"], lst, it["gold"])
-            row = {k: v for k, v in it.items() if k != "query"}
-            row.update({
-                "gold_pos": gold_pos, "candidates": [idx[t] for t in lst], "shortlist": None,
-                "pred": pred, "outcome": outcome, "recall_at_k": None, "max_filler_sim": mfs,
-                "prompt_tokens": out["prompt_tokens"], "completion_tokens": out["completion_tokens"],
-                "reasoning_tokens": out.get("reasoning_tokens"), "provider": out.get("provider"),
-                "finish_reason": out.get("finish_reason"),
-            })
-            append_row(plain, row)
-            if i % 20 == 0 or i == len(prepared):
-                print(f"  {i}/{len(prepared)} done, spent ${llm.spent_usd:.4f}")
+        for i, (it, prep, tokens) in enumerate(prepared, 1):
+            out = None
+            if prep["messages"]:
+                assert llm is not None  # created whenever any item needs a call
+                try:
+                    out = llm.generate(it["model"], prep["messages"], tag="fresh" if args.fresh else "",
+                                       est_prompt_tokens=tokens)
+                except BudgetExceeded:
+                    raise
+                except Exception as err:  # logged by llm.py; the item is retried on the next run
+                    failed += 1
+                    print(f"  failed {it['model']} {it['method']} {it['qid']} N={it['N']} c={it['c']}: {err}")
+                    continue
+            append_row(plain, make_row(it, prep, ctx.idx, out))
+            if i % 50 == 0 or i == len(prepared):
+                print(f"  {i}/{len(prepared)} done, spent ${llm.spent_usd if llm else 0:.4f}")
     except BudgetExceeded as err:
         print(f"stopped: {err}")
 
     # 5. Merge and compress
     n = merge_and_compress(plain, gz)
-    print(f"spent ${llm.spent_usd:.4f}; {failed} failed; {n} rows in {gz.relative_to(ROOT)}")
+    print(f"spent ${llm.spent_usd if llm else 0:.4f}; {failed} failed; {n} rows in {gz.relative_to(ROOT)}")
     summarize(read_rows(plain, gz).values())
 
 
