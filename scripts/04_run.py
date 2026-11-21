@@ -1,7 +1,6 @@
 """Run one experiment from configs/experiments.yaml: python scripts/04_run.py --exp <name>."""
 
 import argparse
-import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -13,19 +12,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.llm import LLM, BudgetExceeded, cost_usd, load_models  # noqa: E402
-from src.methods import Context, expand, prepare  # noqa: E402
+from src.methods import Context, apply_reuse, expand, load_queries, prepare  # noqa: E402
 from src.prompts import parse_output  # noqa: E402
 from src.results import append_row, item_key, merge_and_compress, read_rows  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
 QWEN_TOKEN_RATIO = 1.1  # Qwen counted 5 to 15% more prompt tokens than cl100k (Nov 14)
-
-
-def load_queries(split, limit):
-    with open(PROCESSED / f"queries_{split}.jsonl") as f:
-        rows = sorted((json.loads(line) for line in f), key=lambda r: r["order"])
-    return rows[:limit] if limit else rows
 
 
 def make_row(item, prep, idx, out=None):
@@ -80,15 +73,23 @@ def main():
     args = ap.parse_args()
 
     with open(ROOT / "configs" / "experiments.yaml") as f:
-        cfg = yaml.safe_load(f)[args.exp]
+        all_cfgs = yaml.safe_load(f)
+    cfg = all_cfgs[args.exp]
     models = load_models()
     ctx = Context(PROCESSED)
+    tag = "fresh" if args.fresh or cfg.get("fresh") else ""
+    if tag:
+        print("fresh: separate cache keys, so every call is made anew (run-to-run check)")
 
-    # 1. Expand and skip completed items
+    # 1. Expand, leave out cells another experiment covers (reuse rule), and skip completed items
     RESULTS.mkdir(exist_ok=True)
     plain, gz = RESULTS / f"{args.exp}.jsonl", RESULTS / f"{args.exp}.jsonl.gz"
     done = read_rows(plain, gz)
-    items = [it for it in expand(args.exp, cfg, load_queries(cfg["split"], cfg.get("limit"))) if item_key(it) not in done]
+    items = expand(args.exp, cfg, load_queries(PROCESSED, cfg["split"], cfg.get("limit")))
+    items, reused = apply_reuse(args.exp, cfg, items, all_cfgs, PROCESSED)
+    for ref, n in reused.items():
+        print(f"reuse: {n} cells left out, read from {ref}")
+    items = [it for it in items if item_key(it) not in done]
     print(f"{args.exp}: {len(done)} items done, {len(items)} remaining")
 
     # 2. Estimate cost (tiktoken count, scaled to Qwen's tokenizer); no-call methods cost nothing
@@ -119,8 +120,7 @@ def main():
             if prep["messages"]:
                 assert llm is not None  # created whenever any item needs a call
                 try:
-                    out = llm.generate(it["model"], prep["messages"], tag="fresh" if args.fresh else "",
-                                       est_prompt_tokens=tokens)
+                    out = llm.generate(it["model"], prep["messages"], tag=tag, est_prompt_tokens=tokens)
                 except BudgetExceeded:
                     raise
                 except Exception as err:  # logged by llm.py; the item is retried on the next run
