@@ -30,13 +30,14 @@ def make_row(item, prep, idx, out=None):
         "shortlist": [idx[t] for t in prep["shortlist"]] if prep["shortlist"] else None,
         "pred": prep["pred"], "outcome": prep["outcome"], "p_correct": prep["p_correct"],
         "recall_at_k": prep["recall_at_k"], "max_filler_sim": prep["max_filler_sim"],
+        "text": None, "reply_format": None,
         "prompt_tokens": None, "completion_tokens": None, "reasoning_tokens": None,
         "provider": None, "finish_reason": None,
     })
     if out is not None:
-        pred, outcome = parse_output(out["text"], prep["shown"], item["gold"])
+        pred, outcome, reply_format = parse_output(out["text"], prep["shown"], item["gold"])
         row.update({
-            "pred": pred, "outcome": outcome,
+            "pred": pred, "outcome": outcome, "text": out["text"], "reply_format": reply_format,
             "prompt_tokens": out["prompt_tokens"], "completion_tokens": out["completion_tokens"],
             "reasoning_tokens": out.get("reasoning_tokens"), "provider": out.get("provider"),
             "finish_reason": out.get("finish_reason"),
@@ -48,15 +49,18 @@ def summarize(rows):
     cells = defaultdict(list)
     for r in rows:
         cells[(r["model"] or "-", r["method"], r["retriever"] or "-", r["k"] or "-", r["N"], r["c"])].append(r)
-    print(f"\n{'model':<8}{'method':<16}{'retr':<7}{'k':>3}{'N':>5}{'c':>3}{'n':>5}{'acc':>7}"
-          f"{'wrong':>7}{'halluc':>8}{'invalid':>9}{'R@k':>6}")
+    print(f"\n{'model':<8}{'method':<16}{'retr':<7}{'k':>3}{'N':>5}{'c':>3}{'n':>5}{'acc':>7}{'strict':>8}"
+          f"{'wrong':>7}{'halluc':>8}{'invalid':>9}{'bare':>6}{'R@k':>6}")
     for (model, method, retr, k, N, c), rs in sorted(cells.items(), key=lambda kv: tuple(map(str, kv[0]))):
         ct = Counter(r["outcome"] for r in rs)
         acc = (sum(r["p_correct"] for r in rs) if method == "random" else ct["correct"]) / len(rs)
+        # strict accuracy counts only JSON replies; it differs from acc only when some replies were bare
+        bare = sum(r.get("reply_format") == "bare" for r in rs)
+        strict = acc - sum(r["outcome"] == "correct" and r.get("reply_format") == "bare" for r in rs) / len(rs)
         recall = [r["recall_at_k"] for r in rs if r["recall_at_k"] is not None]
         rk = f"{sum(recall) / len(recall):.2f}" if recall else "-"
-        print(f"{model:<8}{method:<16}{retr:<7}{k:>3}{N:>5}{c:>3}{len(rs):>5}{acc:>7.2f}"
-              f"{ct['wrong']:>7}{ct['hallucinated']:>8}{ct['invalid']:>9}{rk:>6}")
+        print(f"{model:<8}{method:<16}{retr:<7}{k:>3}{N:>5}{c:>3}{len(rs):>5}{acc:>7.2f}{strict:>8.2f}"
+              f"{ct['wrong']:>7}{ct['hallucinated']:>8}{ct['invalid']:>9}{bare:>6}{rk:>6}")
     called = [r for r in rows if r.get("completion_tokens") is not None]
     if called:
         print(f"providers: {dict(Counter((r['model'], r['provider']) for r in called))}")
