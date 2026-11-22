@@ -1,9 +1,47 @@
 # Model IDs, prices (USD per 1M tokens, in / out), and rate limits (requests per minute).
 # Re-check each model page before the first paid run, and record the date checked in the README.
-# TODO: fill in the exact Nano and Super IDs from OpenRouter.
+#
+# `extra_body` is sent with every request for that model (llm.py merges it into the call):
+#   - reasoning: turns reasoning off. `effort: none` disables it; `exclude` would only hide it (still billed).
+#   - provider: pins the provider with no fallbacks, so every call hits the same deployment.
+#     llm.py still logs the provider returned by each response.
+#
+# TODO: fill in the exact Nano and Super IDs from OpenRouter, and confirm their reasoning-off
+# field and provider in the week-1 dev_check.
 
-qwen:     {id: qwen/qwen3.8-flash,                     in: 0.15, out: 0.47, rpm: 60}
-nano:     {id: "<Nemotron 3 Nano 30B-A3B id>",          in: 0.05, out: 0.20, rpm: 60}
-super:    {id: "<Nemotron 3 Super 120B-A12B id>",       in: 0.09, out: 0.45, rpm: 60}
-ultra:    {id: nvidia/nemotron-3-ultra-550b-a55b:free, in: 0.00, out: 0.00, rpm: 20}
-rewriter: {id: deepseek/deepseek-v4.1-flash-20260910,  in: 0.15, out: 0.60, rpm: 60}
+qwen:
+  id: qwen/qwen3.8-flash          # served snapshot: qwen3.8-flash-20260826 (checked Nov 14, 2026)
+  in: 0.15
+  out: 0.47
+  rpm: 60
+  extra_body:
+    reasoning: {effort: none}     # confirmed Nov 14: 0 reasoning tokens, 6 completion tokens
+    provider: {order: [Alibaba], allow_fallbacks: false}   # Alibaba is the only provider (Nov 14)
+
+nano:
+  id: "<Nemotron 3 Nano 30B-A3B id>"
+  in: 0.05
+  out: 0.20
+  rpm: 60
+  extra_body: {}
+
+super:
+  id: "<Nemotron 3 Super 120B-A12B id>"
+  in: 0.09
+  out: 0.45
+  rpm: 60
+  extra_body: {}
+
+ultra:
+  id: nvidia/nemotron-3-ultra-550b-a55b:free
+  in: 0.00
+  out: 0.00
+  rpm: 20
+  extra_body: {}
+
+rewriter:
+  id: deepseek/deepseek-v4.1-flash-20260910
+  in: 0.15
+  out: 0.60
+  rpm: 60
+  extra_body: {}
