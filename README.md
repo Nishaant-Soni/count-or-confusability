@@ -51,14 +51,17 @@ All calls use temperature 0, reasoning off, and a pinned provider with no fallba
 ## Repository layout
 
 ```
-configs/      models.yaml (IDs, prices, rate limits), experiments.yaml (every condition)
+configs/      models.yaml (IDs, prices, rate limits, reasoning-off and provider settings),
+              experiments.yaml (every condition, each with its spending cap)
 data/raw/     MetaTool files, copied in locally (not committed)
 data/processed/  outputs of scripts 01 to 03
-src/          data, embed, lists, retrieve, prompts, llm, stats
+src/          data, embed, lists, retrieve, prompts, llm, results, stats
 scripts/      01_prepare_data → 02_make_descriptions → 03_make_padding → 04_run → 05_analyze
+tests/        unit tests (python -m pytest)
 audits/       CSV sheets for the human checks, plus filled-in versions
 results/      results/*.jsonl.gz, summary CSVs, and figures (committed)
-cache/        responses.sqlite (not committed; shared through the team OneDrive folder)
+cache/        responses.sqlite and calls.jsonl, the log of paid calls (not committed;
+              responses.sqlite is shared through the team OneDrive folder)
 ```
 
 ## Setup
@@ -81,9 +84,10 @@ cp /tmp/MetaTool/dataset/data/all_clean_data.csv data/raw/
 
 ## How to reproduce
 
-Run the scripts in order:
+Run the tests, then the scripts in order:
 
 ```bash
+python -m pytest
 python scripts/01_prepare_data.py
 python scripts/02_make_descriptions.py
 python scripts/03_make_padding.py
@@ -124,4 +128,6 @@ Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and 
 ## Status
 
 - [x] `01_prepare_data.py`: tools, dev and test query splits, neighbor files (outputs committed in `data/processed/`)
-- [ ] `02_make_descriptions.py`, `03_make_padding.py`, `04_run.py`, `05_analyze.py`
+- [x] `src/lists.py`, `src/prompts.py`, `src/llm.py`, `src/results.py` (tests: `python -m pytest`)
+- [x] `04_run.py` for the `full_list` method; the pilot is in `results/pilot.jsonl.gz`
+- [ ] Retrieval methods in `04_run.py`, `02_make_descriptions.py`, `03_make_padding.py`, `05_analyze.py`

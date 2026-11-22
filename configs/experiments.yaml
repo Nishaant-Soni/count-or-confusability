@@ -1,9 +1,24 @@
 # Every condition in the study, one entry per experiment, run with:
-#   python scripts/04_run.py --exp <name>
+#   python scripts/04_run.py --exp <name>          # prints the estimated cost
+#   python scripts/04_run.py --exp <name> --yes    # runs it
 #
-# Entries to define (schema is set when 04_run.py is written):
-#   pilot, dev_check,
-#   main_full_qwen, main_rts_qwen, main_oracle_qwen, main_noLLM,
-#   ladder_full, ladder_rts, ladder_ultra,
-#   abl_retriever, abl_desc, abl_seed, abl_simdef, abl_length,
-#   repeat_check
+# Fields:
+#   models      keys in configs/models.yaml
+#   methods     full_list (others are added as 04_run.py grows)
+#   split       dev or test; limit takes the first n queries in the stored order (balanced across strata)
+#   N, c        list sizes and numbers of near-neighbor distractors
+#   filler_seed default 0
+#   budget_usd  the run stops before passing this
+#
+# Still to define: dev_check, main_full_qwen, main_rts_qwen, main_oracle_qwen, main_noLLM,
+#   ladder_full, ladder_rts, ladder_ultra, abl_retriever, abl_desc, abl_seed, abl_simdef,
+#   abl_length, repeat_check
+
+pilot:
+  models: [qwen]
+  methods: [full_list]
+  split: dev
+  limit: 30
+  N: [5, 150]
+  c: [0, 4]
+  budget_usd: 0.25
