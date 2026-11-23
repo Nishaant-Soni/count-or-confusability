@@ -7,14 +7,20 @@
 #   methods     full_list, retrieve_select, oracle (model calls); retriever_only, random (no calls)
 #   retrievers  dense and/or bm25, default [dense] (retrieve_select, oracle, retriever_only)
 #   k           shortlist sizes, default [5] (retrieve_select, oracle; retriever_only always uses k = 1)
+#   descs       description variants shown in the prompt: original, terse, detailed; default [original]
 #   split       dev or test; limit takes the first n queries in the stored order (balanced across strata)
 #   N, c        list sizes and numbers of near-neighbor distractors
 #   filler_seed default 0
+#   reuse       main experiments whose cells this entry leaves out (cost rule 3); the analysis reads
+#               those cells from the named experiment's results
+#   fresh       true gives every call separate cache keys (same as --fresh), for the run-to-run check
 #   budget_usd  the run stops before passing this
 #
-# Still to define: main_full_qwen, main_rts_qwen, main_oracle_qwen, main_noLLM,
-#   ladder_full, ladder_rts, ladder_ultra, abl_retriever, abl_desc, abl_seed, abl_simdef,
-#   abl_length, repeat_check
+# Main and ablation entries use the first 200 test queries (test_200). To extend to test_300 after
+# the Nov 30 review, change limit to 300; completed items are skipped.
+#
+# Still to define: ladder_full, ladder_rts, ladder_ultra (P3), abl_desc, abl_length (P1, task 20),
+#   abl_simdef (needs the MiniLM neighbor option in 04_run.py).
 
 pilot:
   models: [qwen]
@@ -47,3 +53,83 @@ dev_check:
   N: [5, 150]
   c: [0, 4]
   budget_usd: 0.50
+
+# ---- Main Qwen runs (task 15) ----
+
+main_full_qwen:
+  models: [qwen]
+  methods: [full_list]
+  split: test
+  limit: 200
+  N: [5, 20, 50, 100, 150]
+  c: [0, 1, 4]
+  budget_usd: 1.50
+
+main_rts_qwen:
+  models: [qwen]
+  methods: [retrieve_select]
+  retrievers: [dense]
+  k: [5]
+  split: test
+  limit: 200
+  N: [5, 20, 50, 100, 150]
+  c: [0, 1, 4]
+  budget_usd: 0.40
+
+# Shares shortlist seeds with main_rts_qwen, so most oracle calls are served from the cache
+main_oracle_qwen:
+  models: [qwen]
+  methods: [oracle]
+  retrievers: [dense]
+  k: [5]
+  split: test
+  limit: 200
+  N: [5, 20, 50, 100, 150]
+  c: [0, 1, 4]
+  budget_usd: 0.40
+
+main_noLLM:
+  methods: [random, retriever_only]
+  retrievers: [dense, bm25]
+  split: test
+  limit: 200
+  N: [5, 20, 50, 100, 150]
+  c: [0, 1, 4]
+  budget_usd: 0.00
+
+# Task 16: fresh calls (separate cache keys), compared against main_full_qwen's responses for the same cells
+repeat_check:
+  models: [qwen]
+  methods: [full_list]
+  fresh: true
+  split: test
+  limit: 30
+  N: [20, 150]
+  c: [0, 4]
+  budget_usd: 0.10
+
+# ---- P2 ablations (task 27) ----
+
+# Dense k = 5 comes from main_rts_qwen (reuse rule)
+abl_retriever:
+  models: [qwen]
+  methods: [retrieve_select]
+  retrievers: [dense, bm25]
+  k: [3, 5, 10]
+  split: test
+  limit: 200
+  N: [50, 150]
+  c: [0, 4]
+  reuse: [main_rts_qwen]
+  budget_usd: 0.50
+
+# A second filler draw; every cell differs from the main runs, so nothing is reused
+abl_seed:
+  models: [qwen]
+  methods: [full_list]
+  filler_seed: 1
+  split: test
+  limit: 200
+  N: [50, 150]
+  c: [0, 4]
+  budget_usd: 0.60

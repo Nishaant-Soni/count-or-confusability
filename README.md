@@ -138,4 +138,5 @@ Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and 
 - [x] `04_run.py` for the `full_list` method; the pilot is in `results/pilot.jsonl.gz`
 - [x] `src/retrieve.py`: dense (bge, stored embeddings) and BM25 retrieval over a candidate list
 - [x] All five selection methods in `04_run.py` (`src/methods.py`); smoke test in `results/methods_smoke.jsonl.gz`
-- [ ] Reuse rule, `dev_check`, `02_make_descriptions.py`, `03_make_padding.py`, `05_analyze.py`
+- [x] Reuse rule (`reuse` field), description variants (`descs`), and the main Qwen, `repeat_check`, `abl_retriever`, and `abl_seed` entries in `experiments.yaml`
+- [ ] `dev_check`, `02_make_descriptions.py`, `03_make_padding.py`, `05_analyze.py`, `abl_simdef` support
