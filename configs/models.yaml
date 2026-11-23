@@ -6,8 +6,10 @@
 #   - provider: pins the provider with no fallbacks, so every call hits the same deployment.
 #     llm.py still logs the provider returned by each response.
 #
-# TODO: fill in the exact Nano and Super IDs from OpenRouter, and confirm their reasoning-off
-# field and provider in the week-1 dev_check.
+# Nano, Super, and Ultra were checked with real calls on Nov 20 (0 reasoning tokens with effort: none).
+# Ultra's free endpoint needs the account to allow free endpoints that may train on inputs
+# (https://openrouter.ai/settings/privacy; turned on Nov 20). Send only public benchmark data to it.
+# The rewriter is checked when 02_make_descriptions.py runs.
 
 qwen:
   id: qwen/qwen3.8-flash          # served snapshot: qwen3.8-flash-20260826 (checked Nov 14, 2026)
@@ -19,25 +21,31 @@ qwen:
     provider: {order: [Alibaba], allow_fallbacks: false}   # Alibaba is the only provider (Nov 14)
 
 nano:
-  id: "<Nemotron 3 Nano 30B-A3B id>"
-  in: 0.05
-  out: 0.20
+  id: nvidia/nemotron-3-nano-30b-a3b   # 30B total, 3B active (checked Nov 20, 2026)
+  in: 0.06
+  out: 0.24
   rpm: 60
-  extra_body: {}
+  extra_body:
+    reasoning: {effort: none}     # confirmed Nov 20: 0 reasoning tokens, 7 completion; default used 89
+    provider: {order: [Nebius], allow_fallbacks: false}    # Nebius (fp8) is the only provider
 
 super:
-  id: "<Nemotron 3 Super 120B-A12B id>"
-  in: 0.09
-  out: 0.45
+  id: nvidia/nemotron-3-super-120b-a12b   # 120B total, 12B active (checked Nov 20, 2026)
+  in: 0.075
+  out: 0.40
   rpm: 60
-  extra_body: {}
+  extra_body:
+    reasoning: {effort: none}     # confirmed Nov 20: 0 reasoning tokens, 7 completion; default used 42
+    provider: {order: [DeepInfra], allow_fallbacks: false} # DeepInfra (bf16); DekaLLM (fp8) was down
 
 ultra:
-  id: nvidia/nemotron-3-ultra-550b-a55b:free
+  id: nvidia/nemotron-3-ultra-550b-a55b:free   # 550B total, 55B active; default reasoning effort is high
   in: 0.00
   out: 0.00
   rpm: 20
-  extra_body: {}
+  extra_body:
+    reasoning: {effort: none}     # confirmed Nov 20: 0 reasoning tokens, 7 completion; default used 86
+    provider: {order: [Nvidia], allow_fallbacks: false}    # Nvidia is the only provider of the free endpoint
 
 rewriter:
   id: deepseek/deepseek-v4.1-flash-20260910

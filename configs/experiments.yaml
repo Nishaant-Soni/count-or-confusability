@@ -3,14 +3,16 @@
 #   python scripts/04_run.py --exp <name> --yes    # runs it
 #
 # Fields:
-#   models      keys in configs/models.yaml
-#   methods     full_list (others are added as 04_run.py grows)
+#   models      keys in configs/models.yaml (used by full_list, retrieve_select, oracle)
+#   methods     full_list, retrieve_select, oracle (model calls); retriever_only, random (no calls)
+#   retrievers  dense and/or bm25, default [dense] (retrieve_select, oracle, retriever_only)
+#   k           shortlist sizes, default [5] (retrieve_select, oracle; retriever_only always uses k = 1)
 #   split       dev or test; limit takes the first n queries in the stored order (balanced across strata)
 #   N, c        list sizes and numbers of near-neighbor distractors
 #   filler_seed default 0
 #   budget_usd  the run stops before passing this
 #
-# Still to define: dev_check, main_full_qwen, main_rts_qwen, main_oracle_qwen, main_noLLM,
+# Still to define: main_full_qwen, main_rts_qwen, main_oracle_qwen, main_noLLM,
 #   ladder_full, ladder_rts, ladder_ultra, abl_retriever, abl_desc, abl_seed, abl_simdef,
 #   abl_length, repeat_check
 
@@ -22,3 +24,26 @@ pilot:
   N: [5, 150]
   c: [0, 4]
   budget_usd: 0.25
+
+# Task 4 check: all five methods on 5 dev queries (full_list cells are served from the pilot's cache)
+methods_smoke:
+  models: [qwen]
+  methods: [full_list, retrieve_select, oracle, retriever_only, random]
+  retrievers: [dense]
+  k: [5]
+  split: dev
+  limit: 5
+  N: [5, 150]
+  c: [0, 4]
+  budget_usd: 0.05
+
+# Task 10: format, reasoning-off, provider, and name-matching check on every evaluated model
+dev_check:
+  models: [qwen, nano, super, ultra]
+  methods: [full_list, retrieve_select]
+  retrievers: [dense]
+  k: [5]
+  split: dev
+  N: [5, 150]
+  c: [0, 4]
+  budget_usd: 0.50
