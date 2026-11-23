@@ -1,10 +1,8 @@
 # Count or Confusability? Why LLM Tool Selection Fails as Tool Sets Grow
 
-Course project for **CS6180 Generative AI, Fall 2026** (Northeastern University).
+Course research project for **CS6180 Generative AI, Fall 2026** (Northeastern University).
 
 **Team:** Nishaant Sitendra Soni, Sahil Subodh Bane, Mohit Sharma
-
-This repository is private until grades are in.
 
 ## Research question
 
