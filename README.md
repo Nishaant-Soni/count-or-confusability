@@ -32,11 +32,11 @@ Ablations: retriever type and k, description quality, filler seed, similarity de
 
 | Role | Model | OpenRouter ID | Date checked |
 | --- | --- | --- | --- |
-| Main model | Qwen3.8 Flash (served snapshot `qwen3.8-flash-20260826`, provider Alibaba) | `qwen/qwen3.8-flash` | Nov 14, 2026 |
+| Main model | Qwen3.8 Flash (listed snapshot `qwen3.8-flash-20260826`, provider Alibaba) | `qwen/qwen3.8-flash` | Nov 14, 2026 |
 | Size ladder, small | Nemotron 3 Nano 30B-A3B (30B total, 3B active; provider Nebius, fp8) | `nvidia/nemotron-3-nano-30b-a3b` | Nov 20, 2026 |
 | Size ladder, medium | Nemotron 3 Super 120B-A12B (120B total, 12B active; provider DeepInfra, bf16) | `nvidia/nemotron-3-super-120b-a12b` | Nov 20, 2026 |
-| Size ladder, large | Nemotron 3 Ultra 550B-A55B (550B total, 55B active; served snapshot `nemotron-3-ultra-550b-a55b-20260604`, provider Nvidia) | `nvidia/nemotron-3-ultra-550b-a55b:free` | Nov 20, 2026 |
-| Description rewriter (not evaluated) | DeepSeek V4.1 Flash (served snapshot `deepseek-v4.1-flash-20260910`, provider Alibaba). The dated ID was removed from OpenRouter; the same snapshot is served under the undated alias | `deepseek/deepseek-v4.1-flash` | Nov 23, 2026 |
+| Size ladder, large | Nemotron 3 Ultra 550B-A55B (550B total, 55B active; listed snapshot `nemotron-3-ultra-550b-a55b-20260604`, provider Nvidia) | `nvidia/nemotron-3-ultra-550b-a55b:free` | Nov 20, 2026 |
+| Description rewriter (not evaluated) | DeepSeek V4.1 Flash (listed snapshot `deepseek-v4.1-flash-20260910`, provider Alibaba). The dated ID was removed from OpenRouter; OpenRouter lists the undated alias's Alibaba endpoint as that same snapshot | `deepseek/deepseek-v4.1-flash` | Nov 23, 2026 |
 | Embeddings and retrieval (local) | `BAAI/bge-small-en-v1.5`, `all-MiniLM-L6-v2`, BM25 | n/a | n/a |
 
 All calls use temperature 0, reasoning off, and a pinned provider with no fallbacks; the provider returned by each response is still logged. Per-model settings live under `extra_body` in `configs/models.yaml`.
@@ -106,7 +106,7 @@ python scripts/05_analyze.py
 
 - **Figures and tables only:** a fresh clone can run `05_analyze.py` on the committed `results/*.jsonl.gz` files with no API calls.
 - **Re-running experiments without paying:** copy `responses.sqlite` from the team OneDrive folder into `cache/` first. Never open it inside the synced folder, because sync tools can corrupt a SQLite file during writes. With the cache in place, `04_run.py --exp <any>` makes zero new API calls.
-- **Which model version produced the results:** responses only echo the requested model ID, so every run that makes real calls appends an entry to `results/<exp>.manifest.json`: for each model, the pinned provider and the exact snapshot it served (from OpenRouter's endpoint listing), with quantization, price, the date, the number of new calls, and the cost. Earlier runs (pilot, `dev_check`) predate the manifest; their snapshots are in the tables above.
+- **Which model version produced the results:** responses only echo the requested model ID and never report a dated version, so every run that makes real calls appends an entry to `results/<exp>.manifest.json`: for each model, the pinned provider and the snapshot OpenRouter lists for that provider's endpoint at the time of the run, with quantization, price, the date, the number of new calls, and the cost. This is OpenRouter's catalog label, the best record available, not a version confirmed by the responses themselves. Earlier runs (pilot, `dev_check`) predate the manifest; their listed snapshots are in the tables above.
 
 Seeds: all randomness comes from a stable hash of each item's identity (query, c, N), so every candidate list and prompt can be rebuilt exactly.
 

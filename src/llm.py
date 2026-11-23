@@ -28,8 +28,9 @@ class EmptyResponse(RuntimeError):
 def pinned_endpoints(endpoints, provider):
     """The endpoints of one provider from an OpenRouter endpoints listing, as manifest entries.
 
-    Responses only echo the requested model ID, so the served snapshot (in the endpoint's
-    `name`, e.g. "Alibaba | deepseek/deepseek-v4.1-flash-20260910") has to come from here.
+    Responses only echo the requested model ID, so the snapshot has to come from OpenRouter's
+    listing (the endpoint's `name`, e.g. "Alibaba | deepseek/deepseek-v4.1-flash-20260910").
+    That is OpenRouter's label for the endpoint, not something a response confirms.
     """
     return [{
         "provider": e.get("provider_name"),
@@ -42,7 +43,7 @@ def pinned_endpoints(endpoints, provider):
 
 
 def model_manifest(model):
-    """Which deployment a pinned model is served from right now (for results/<exp>.manifest.json)."""
+    """What OpenRouter lists right now for a model's pinned provider (for results/<exp>.manifest.json)."""
     import ssl
     import urllib.request
 

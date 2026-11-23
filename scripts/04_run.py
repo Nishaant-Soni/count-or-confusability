@@ -126,7 +126,7 @@ def main():
 
     # 4. Run, appending each result to the plain file
     llm = LLM(budget_usd=cfg["budget_usd"]) if n_calls else None
-    # Record which deployment each model is served from now; responses only echo the model ID
+    # Record OpenRouter's listing for each pinned provider now; responses only echo the model ID
     manifest = {"started": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "models": [model_manifest(models[m]) for m in sorted({it["model"] for it, p, _ in prepared
                                                                       if p["messages"]})]}

@@ -12,7 +12,7 @@
 # The rewriter was re-pinned and checked with a real call on Nov 23 (see its entry).
 
 qwen:
-  id: qwen/qwen3.8-flash          # served snapshot: qwen3.8-flash-20260826 (checked Nov 14, 2026)
+  id: qwen/qwen3.8-flash          # OpenRouter-listed snapshot: qwen3.8-flash-20260826 (checked Nov 14, 2026)
   in: 0.15
   out: 0.47
   rpm: 60
@@ -49,12 +49,13 @@ ultra:
 
 rewriter:
   # The dated ID deepseek/deepseek-v4.1-flash-20260910 was removed from OpenRouter (found Nov 23).
-  # The same September snapshot is served under the undated alias; the alias may move to a newer
-  # snapshot later, so the provider is pinned and every row logs the served model (model_returned).
+  # OpenRouter lists the undated alias's Alibaba endpoint as that same 20260910 snapshot. Responses
+  # don't report a dated version, so this rests on OpenRouter's listing; the alias could move to a
+  # newer snapshot later, so the provider is pinned and each run's manifest records the listing.
   id: deepseek/deepseek-v4.1-flash
   in: 0.09
   out: 0.36
   rpm: 60
   extra_body:
     reasoning: {effort: none}     # default effort is high, which only adds cost here
-    provider: {order: [Alibaba], allow_fallbacks: false}   # Alibaba serves the 20260910 snapshot
+    provider: {order: [Alibaba], allow_fallbacks: false}   # listed by OpenRouter as the 20260910 snapshot
