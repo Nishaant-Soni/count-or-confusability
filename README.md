@@ -107,13 +107,13 @@ Seeds: all randomness comes from a stable hash of each item's identity (query, c
 
 ## Ownership
 
-Assign names at the first team meeting.
+Confirmed Nov 20.
 
 | Person | Name | Owns |
 | --- | --- | --- |
-| 1 | TBD | Tool pool, embeddings, near-neighbor selection, nested distractor sets, description rewrites and their audit |
-| 2 | TBD | Selection pipelines (full list, retrievers, oracle shortlist), model wrapper, cache, Qwen runs |
-| 3 | TBD | Size-ladder runs, statistics and regression, ambiguity audit, error analysis, figures |
+| 1 | Sahil Subodh Bane | Tool pool, embeddings, candidate lists, description rewrites and their audit, padding, description and length ablations, error-analysis tables, API-key setup and the cache-merge script |
+| 2 | Nishaant Sitendra Soni | Model wrapper, cache (and the shared copy), retrieval, all selection methods, main Qwen runs, retriever / filler-seed / similarity-definition ablations, README |
+| 3 | Mohit Sharma | Size-ladder runs, analysis script, statistics and regression, audits, figures |
 
 Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and discovery), Nishaant Sitendra Soni (Phase 2, development and design), Mohit Sharma (Phase 3, presentation and delivery).
 
@@ -130,4 +130,5 @@ Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and 
 - [x] `01_prepare_data.py`: tools, dev and test query splits, neighbor files (outputs committed in `data/processed/`)
 - [x] `src/lists.py`, `src/prompts.py`, `src/llm.py`, `src/results.py` (tests: `python -m pytest`)
 - [x] `04_run.py` for the `full_list` method; the pilot is in `results/pilot.jsonl.gz`
+- [x] `src/retrieve.py`: dense (bge, stored embeddings) and BM25 retrieval over a candidate list
 - [ ] Retrieval methods in `04_run.py`, `02_make_descriptions.py`, `03_make_padding.py`, `05_analyze.py`
