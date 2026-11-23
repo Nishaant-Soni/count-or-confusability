@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.llm import LLM, BudgetExceeded, cost_usd, load_models  # noqa: E402
-from src.methods import Context, apply_reuse, expand, load_queries, prepare  # noqa: E402
+from src.methods import Context, apply_reuse, expand, load_queries, prepare, reuse_gaps  # noqa: E402
 from src.prompts import parse_output  # noqa: E402
 from src.results import append_row, item_key, merge_and_compress, read_rows  # noqa: E402
 
@@ -89,10 +89,18 @@ def main():
     RESULTS.mkdir(exist_ok=True)
     plain, gz = RESULTS / f"{args.exp}.jsonl", RESULTS / f"{args.exp}.jsonl.gz"
     done = read_rows(plain, gz)
-    items = expand(args.exp, cfg, load_queries(PROCESSED, cfg["split"], cfg.get("limit")))
-    items, reused = apply_reuse(args.exp, cfg, items, all_cfgs, PROCESSED)
+    expanded = expand(args.exp, cfg, load_queries(PROCESSED, cfg["split"], cfg.get("limit")))
+    items, reused = apply_reuse(args.exp, cfg, expanded, all_cfgs, PROCESSED)
     for ref, n in reused.items():
         print(f"reuse: {n} cells left out, read from {ref}")
+    if reused:
+        kept = {item_key(it) for it in items}
+        missing, absent = reuse_gaps(cfg, [it for it in expanded if item_key(it) not in kept], RESULTS)
+        if absent:
+            print(f"WARNING: no results yet for {absent}; run it before analysing {args.exp}")
+        if missing:
+            print(f"WARNING: {missing} reused cells are not in the referenced results yet (not run, or failed "
+                  f"and awaiting a retry); complete those runs before analysing {args.exp}")
     items = [it for it in items if item_key(it) not in done]
     print(f"{args.exp}: {len(done)} items done, {len(items)} remaining")
 
