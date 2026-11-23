@@ -43,6 +43,8 @@ Ablations: retriever type and k, description quality, filler seed, similarity de
 
 All calls use temperature 0, reasoning off, and a pinned provider with no fallbacks; the provider returned by each response is still logged. Per-model settings live under `extra_body` in `configs/models.yaml`.
 
+**Scoring.** A reply is scored from the `"tool"` field of its first JSON object. If a reply has no JSON at all but is exactly one listed tool's name (after normalizing case, whitespace, quotes, and backticks), it is scored as that tool; anything else is invalid. Each results row stores the raw reply (`text`) and its `reply_format` (`json`, `bare`, or `none`), so tables report lenient accuracy (bare replies included) and strict accuracy (JSON only). In `dev_check`, only Nemotron Nano gave bare replies, on long prompts.
+
 | Model | Reasoning off | Provider pin | Verified |
 | --- | --- | --- | --- |
 | Qwen3.8 Flash | `reasoning: {effort: none}` (0 reasoning tokens; the default used 78) | `{order: [Alibaba], allow_fallbacks: false}` (only provider) | Nov 14, 2026 |
@@ -139,4 +141,5 @@ Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and 
 - [x] `src/retrieve.py`: dense (bge, stored embeddings) and BM25 retrieval over a candidate list
 - [x] All five selection methods in `04_run.py` (`src/methods.py`); smoke test in `results/methods_smoke.jsonl.gz`
 - [x] Reuse rule (`reuse` field), description variants (`descs`), and the main Qwen, `repeat_check`, `abl_retriever`, and `abl_seed` entries in `experiments.yaml`
-- [ ] `dev_check`, `02_make_descriptions.py`, `03_make_padding.py`, `05_analyze.py`, `abl_simdef` support
+- [x] `dev_check` on all four models (`results/dev_check.jsonl.gz`); bare-name scoring fallback
+- [ ] `02_make_descriptions.py`, `03_make_padding.py`, `05_analyze.py`, `abl_simdef` support

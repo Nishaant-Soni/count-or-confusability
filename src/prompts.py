@@ -38,18 +38,27 @@ def normalize(name):
 
 
 def parse_output(text, candidates, gold):
-    """Score one model output. Returns (pred, outcome).
+    """Score one model output. Returns (pred, outcome, reply_format).
 
     outcome is `correct` (matches the gold tool), `wrong` (matches another listed tool),
-    `hallucinated` (matches no listed tool), or `invalid` (no JSON object with a string
-    "tool" field). A matched pred is returned with the listed tool's exact spelling.
+    `hallucinated` (a JSON "tool" value that matches no listed tool), or `invalid`.
+    A matched pred is returned with the listed tool's exact spelling.
+
+    reply_format is `json` (a JSON object with a string "tool" field), `bare` (no JSON
+    object, but the whole reply, after the same normalization, is exactly one listed
+    tool's name), or `none` (neither, scored invalid). Bare replies are scored like JSON
+    ones; strict scoring counts only `json` replies (decided on the dev set, Nov 20).
     """
-    obj = first_json_object(text)
-    if obj is None or not isinstance(obj.get("tool"), str):
-        return None, "invalid"
-    pred = obj["tool"]
     listed = {normalize(c): c for c in candidates}
-    key = normalize(pred)
+    obj = first_json_object(text)
+    if obj is None:
+        bare = listed.get(normalize(text or ""))
+        if bare is None:
+            return None, "invalid", "none"
+        return bare, "correct" if bare == gold else "wrong", "bare"
+    if not isinstance(obj.get("tool"), str):
+        return None, "invalid", "none"
+    key = normalize(obj["tool"])
     if key not in listed:
-        return pred, "hallucinated"
-    return listed[key], "correct" if listed[key] == gold else "wrong"
+        return obj["tool"], "hallucinated", "json"
+    return listed[key], "correct" if listed[key] == gold else "wrong", "json"
