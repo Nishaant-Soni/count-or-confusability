@@ -3,6 +3,7 @@
 import argparse
 import sys
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 import tiktoken
@@ -11,10 +12,10 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.llm import LLM, BudgetExceeded, cost_usd, load_models  # noqa: E402
+from src.llm import LLM, BudgetExceeded, cost_usd, load_models, model_manifest  # noqa: E402
 from src.methods import Context, apply_reuse, expand, load_queries, prepare, reuse_gaps  # noqa: E402
 from src.prompts import parse_output  # noqa: E402
-from src.results import append_row, item_key, merge_and_compress, read_rows  # noqa: E402
+from src.results import append_manifest, append_row, item_key, merge_and_compress, read_rows  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
@@ -125,7 +126,11 @@ def main():
 
     # 4. Run, appending each result to the plain file
     llm = LLM(budget_usd=cfg["budget_usd"]) if n_calls else None
-    failed = 0
+    # Record which deployment each model is served from now; responses only echo the model ID
+    manifest = {"started": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "models": [model_manifest(models[m]) for m in sorted({it["model"] for it, p, _ in prepared
+                                                                      if p["messages"]})]}
+    failed = new_calls = 0
     try:
         for i, (it, prep, tokens) in enumerate(prepared, 1):
             out = None
@@ -139,13 +144,18 @@ def main():
                     failed += 1
                     print(f"  failed {it['model']} {it['method']} {it['qid']} N={it['N']} c={it['c']}: {err}")
                     continue
+                new_calls += not out["cached"]
             append_row(plain, make_row(it, prep, ctx.idx, out))
             if i % 50 == 0 or i == len(prepared):
                 print(f"  {i}/{len(prepared)} done, spent ${llm.spent_usd if llm else 0:.4f}")
     except BudgetExceeded as err:
         print(f"stopped: {err}")
 
-    # 5. Merge and compress
+    # 5. Merge and compress; log the run's deployments if it made any real calls
+    if new_calls:
+        manifest.update(new_calls=new_calls, spent_usd=round(llm.spent_usd, 6) if llm else 0)
+        append_manifest(RESULTS / f"{args.exp}.manifest.json", manifest)
+        print(f"manifest: {new_calls} new calls logged in results/{args.exp}.manifest.json")
     n = merge_and_compress(plain, gz)
     print(f"spent ${llm.spent_usd if llm else 0:.4f}; {failed} failed; {n} rows in {gz.relative_to(ROOT)}")
     summarize(read_rows(plain, gz).values())

@@ -11,7 +11,8 @@ from src.retrieve import Retriever, oracle_shortlist, recall_at_k
 LLM_METHODS = ("full_list", "retrieve_select", "oracle")
 NO_CALL_METHODS = ("retriever_only", "random")
 METHODS = LLM_METHODS + NO_CALL_METHODS
-DESCS = ("original", "terse", "detailed")
+# contrastive and examples: the proposed split of "detailed" (professor's feedback, Nov 23)
+DESCS = ("original", "terse", "detailed", "contrastive", "examples")
 
 
 def load_queries(processed_dir, split, limit=None):

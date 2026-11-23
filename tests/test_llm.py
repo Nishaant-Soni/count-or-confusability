@@ -124,3 +124,17 @@ def test_cached_calls_cost_nothing(tmp_path):
     spent = llm.spent_usd
     llm.generate("m", MSGS)
     assert llm.spent_usd == spent
+
+
+def test_pinned_endpoints_reads_the_served_snapshot():
+    from src.llm import pinned_endpoints
+    listing = [
+        {"provider_name": "Alibaba", "name": "Alibaba | deepseek/deepseek-v4.1-flash-20260910",
+         "tag": "alibaba", "quantization": "unknown", "pricing": {"prompt": "0.00000009", "completion": "0.00000036"}},
+        {"provider_name": "Venice", "name": "Venice | deepseek/deepseek-v4.1-flash-20260910",
+         "tag": "venice", "quantization": "fp8", "pricing": {"prompt": "0.0000015", "completion": "0.000006"}},
+    ]
+    (entry,) = pinned_endpoints(listing, "Alibaba")
+    assert entry["snapshot"] == "deepseek/deepseek-v4.1-flash-20260910"
+    assert entry["price_in"] == pytest.approx(0.09) and entry["price_out"] == pytest.approx(0.36)
+    assert pinned_endpoints(listing, "Nebius") == []

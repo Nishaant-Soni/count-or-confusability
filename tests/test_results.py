@@ -56,3 +56,11 @@ def test_nan_is_stored_as_null(tmp_path):
     plain = tmp_path / "r.jsonl"
     append_row(plain, {**row("q1"), "max_filler_sim": float("nan")})
     assert json.loads(plain.read_text())["max_filler_sim"] is None
+
+
+def test_append_manifest_keeps_runs_in_order(tmp_path):
+    from src.results import append_manifest
+    path = tmp_path / "exp.manifest.json"
+    append_manifest(path, {"started": "t1", "new_calls": 5})
+    append_manifest(path, {"started": "t2", "new_calls": 3})
+    assert [r["started"] for r in json.loads(path.read_text())] == ["t1", "t2"]

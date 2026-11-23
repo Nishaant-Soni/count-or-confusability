@@ -25,6 +25,41 @@ class EmptyResponse(RuntimeError):
     pass
 
 
+def pinned_endpoints(endpoints, provider):
+    """The endpoints of one provider from an OpenRouter endpoints listing, as manifest entries.
+
+    Responses only echo the requested model ID, so the served snapshot (in the endpoint's
+    `name`, e.g. "Alibaba | deepseek/deepseek-v4.1-flash-20260910") has to come from here.
+    """
+    return [{
+        "provider": e.get("provider_name"),
+        "snapshot": (e.get("name") or "").split("|")[-1].strip(),
+        "tag": e.get("tag"),
+        "quantization": e.get("quantization"),
+        "price_in": float((e.get("pricing") or {}).get("prompt", 0)) * 1e6,
+        "price_out": float((e.get("pricing") or {}).get("completion", 0)) * 1e6,
+    } for e in endpoints if e.get("provider_name") == provider]
+
+
+def model_manifest(model):
+    """Which deployment a pinned model is served from right now (for results/<exp>.manifest.json)."""
+    import ssl
+    import urllib.request
+
+    import certifi  # python.org builds on macOS ship without system CA certificates
+
+    provider = ((model.get("extra_body") or {}).get("provider") or {}).get("order", [None])[0]
+    entry = {"id": model["id"], "pinned_provider": provider}
+    url = f"https://openrouter.ai/api/v1/models/{model['id']}/endpoints"
+    try:
+        with urllib.request.urlopen(url, timeout=20, context=ssl.create_default_context(cafile=certifi.where())) as r:
+            endpoints = json.load(r)["data"]["endpoints"]
+        entry["endpoints"] = pinned_endpoints(endpoints, provider)
+    except Exception as err:  # the manifest is a log; never block a run on it
+        entry["error"] = f"{type(err).__name__}: {err}"
+    return entry
+
+
 def load_models(path=ROOT / "configs" / "models.yaml"):
     with open(path) as f:
         return yaml.safe_load(f)
