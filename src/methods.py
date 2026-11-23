@@ -5,7 +5,7 @@ from pathlib import Path
 
 from src.lists import build_list, load_list_inputs, order_shortlist
 from src.prompts import build_messages, format_tools
-from src.results import item_key
+from src.results import item_key, read_rows
 from src.retrieve import Retriever, oracle_shortlist, recall_at_k
 
 LLM_METHODS = ("full_list", "retrieve_select", "oracle")
@@ -84,6 +84,23 @@ def apply_reuse(name, cfg, items, all_cfgs, processed_dir):
         items = [it for it in items if cell_key(it) not in covered]
         dropped[ref] = before - len(items)
     return items, dropped
+
+
+def reuse_gaps(cfg, dropped_items, results_dir):
+    """Reused cells that the referenced experiments' results don't hold yet.
+
+    apply_reuse decides from the main experiments' configs, so a cell is left out even if the
+    main run hasn't happened or one of its items failed and awaits a retry. Returns
+    (number of left-out cells missing from every referenced results file, refs with no results).
+    """
+    results_dir = Path(results_dir)
+    present, absent = set(), []
+    for ref in cfg.get("reuse", []):
+        rows = read_rows(results_dir / f"{ref}.jsonl", results_dir / f"{ref}.jsonl.gz")
+        if not rows:
+            absent.append(ref)
+        present |= {cell_key(r) for r in rows.values()}
+    return sum(cell_key(it) not in present for it in dropped_items), absent
 
 
 class Context:

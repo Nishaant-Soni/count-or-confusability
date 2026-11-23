@@ -99,3 +99,26 @@ def test_unknown_desc_raises():
     with pytest.raises(ValueError):
         expand("x", {"models": ["qwen"], "methods": ["full_list"], "descs": ["poetic"], "N": [5], "c": [0]},
                load_queries(PROCESSED, "test", 1))
+
+
+def test_reuse_gaps_reports_missing_and_absent_results(tmp_path):
+    from src.methods import reuse_gaps
+    from src.results import append_row, merge_and_compress
+
+    abl = {**TEST, "models": ["qwen"], "methods": ["retrieve_select"], "retrievers": ["dense", "bm25"],
+           "N": [50], "c": [0], "reuse": ["main_rts"]}
+    items, kept, _ = run_reuse("abl", abl, {**MAIN, "abl": abl})
+    left_out = [it for it in items if it not in kept]
+    assert len(left_out) == 20
+
+    # no results file for main_rts yet
+    assert reuse_gaps(abl, left_out, tmp_path) == (20, ["main_rts"])
+
+    # main_rts has results for 15 of the 20 reused cells (5 failed and await a retry)
+    main_items = expand("main_rts", MAIN["main_rts"], load_queries(PROCESSED, "test", 20))
+    reused_cells = {cell_key(it) for it in left_out}
+    done = [it for it in main_items if cell_key(it) in reused_cells][:15]
+    for it in done:
+        append_row(tmp_path / "main_rts.jsonl", {k: v for k, v in it.items() if k != "query"})
+    merge_and_compress(tmp_path / "main_rts.jsonl", tmp_path / "main_rts.jsonl.gz")
+    assert reuse_gaps(abl, left_out, tmp_path) == (5, [])

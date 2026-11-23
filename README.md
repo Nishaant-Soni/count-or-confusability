@@ -96,12 +96,14 @@ Run the tests, then the scripts in order:
 
 ```bash
 python -m pytest
-python scripts/01_prepare_data.py
+python scripts/01_prepare_data.py          # keeps committed outputs; warns if this machine would change them
 python scripts/02_make_descriptions.py
 python scripts/03_make_padding.py
 python scripts/04_run.py --exp <name>      # prints an estimated cost; add --yes to run
 python scripts/05_analyze.py
 ```
+
+`data/processed/` is committed, and the experiments depend on it exactly (neighbor ranks and stored embeddings decide every candidate list and shortlist). `01_prepare_data.py` therefore never overwrites an existing output; pass `--force` only for a change the team has agreed on.
 
 - **Figures and tables only:** a fresh clone can run `05_analyze.py` on the committed `results/*.jsonl.gz` files with no API calls.
 - **Re-running experiments without paying:** copy `responses.sqlite` from the team OneDrive folder into `cache/` first. Never open it inside the synced folder, because sync tools can corrupt a SQLite file during writes. With the cache in place, `04_run.py --exp <any>` makes zero new API calls.
