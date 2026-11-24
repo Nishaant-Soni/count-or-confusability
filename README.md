@@ -23,10 +23,11 @@ The study crosses list size N ∈ {5, 20, 50, 100, 150} with the number of near-
 - **H1:** At a fixed list size, adding four near-neighbor distractors reduces accuracy more than growing the list from 20 to 150 dissimilar tools.
 - **H2:** Retrieval recovers most of the count-driven loss but little of the confusability loss; with near neighbors present, most residual errors are selection errors, not retrieval misses.
 - **H3:** Smaller models lose accuracy faster as the list grows; the confusability penalty appears at every size.
-- **H4:** Detailed descriptions that state what a tool does not do reduce the confusability penalty; terse descriptions increase it.
+- **H4:** Richer descriptions (a contrastive boundary or added example requests) reduce the confusability penalty; terse descriptions increase it.
+- **H4b:** Targeted boundaries that name a tool's known look-alikes ("use X to …; for … use Y instead") reduce the near-neighbor penalty more than generic example requests of the same length. The boundaries name the same neighbors that make up the c = 4 lists, so this is targeted vs. generic by design; the c = 0 cells, where those look-alikes are absent, are the control.
 - **H5:** At matched prompt length, accuracy with 20 tools stays well above accuracy with 150 tools, so the count effect is not just prompt length.
 
-Ablations: retriever type and k, description quality, filler seed, similarity definition (second embedding model), and a prompt-length control padded with Wikipedia text.
+Ablations: retriever type and k, description quality (terse, original, contrastive, examples), filler seed, similarity definition (second embedding model), and a prompt-length control padded with Wikipedia text.
 
 ## Models
 

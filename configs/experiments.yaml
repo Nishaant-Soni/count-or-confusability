@@ -7,7 +7,7 @@
 #   methods     full_list, retrieve_select, oracle (model calls); retriever_only, random (no calls)
 #   retrievers  dense and/or bm25, default [dense] (retrieve_select, oracle, retriever_only)
 #   k           shortlist sizes, default [5] (retrieve_select, oracle; retriever_only always uses k = 1)
-#   descs       description variants shown in the prompt: original, terse, detailed; default [original]
+#   descs       description variants shown in the prompt: original, terse, contrastive, examples; default [original]
 #   split       dev or test; limit takes the first n queries in the stored order (balanced across strata)
 #   N, c        list sizes and numbers of near-neighbor distractors
 #   filler_seed default 0

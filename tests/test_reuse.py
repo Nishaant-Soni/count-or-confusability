@@ -30,11 +30,11 @@ def test_abl_retriever_leaves_out_exactly_dense_k5():
 
 
 def test_abl_desc_leaves_out_exactly_the_original_descriptions():
-    abl = {**TEST, "models": ["qwen"], "methods": ["full_list"], "descs": ["original", "terse", "detailed"],
+    abl = {**TEST, "models": ["qwen"], "methods": ["full_list"], "descs": ["original", "terse", "contrastive", "examples"],
            "N": [20, 100], "c": [0, 4], "reuse": ["main_full"]}
     items, kept, dropped = run_reuse("abl_desc", abl, {**MAIN, "abl_desc": abl})
-    assert {it["desc"] for it in kept} == {"terse", "detailed"}
-    assert dropped["main_full"] == 20 * 2 * 2 and len(kept) == 2 * 20 * 2 * 2
+    assert {it["desc"] for it in kept} == {"terse", "contrastive", "examples"}
+    assert dropped["main_full"] == 20 * 2 * 2 and len(kept) == 3 * 20 * 2 * 2
 
 
 def test_only_overlapping_queries_are_left_out():
@@ -92,12 +92,13 @@ def test_missing_description_file_raises(tmp_path):
     ctx = Context(PROCESSED)
     ctx.processed_dir = tmp_path  # an empty folder, so the test still holds once task 6 commits the files
     with pytest.raises(FileNotFoundError):
-        ctx.descriptions("detailed")
+        ctx.descriptions("contrastive")
 
 
-def test_unknown_desc_raises():
+@pytest.mark.parametrize("desc", ["poetic", "detailed"])  # "detailed" was replaced by contrastive and examples
+def test_unknown_desc_raises(desc):
     with pytest.raises(ValueError):
-        expand("x", {"models": ["qwen"], "methods": ["full_list"], "descs": ["poetic"], "N": [5], "c": [0]},
+        expand("x", {"models": ["qwen"], "methods": ["full_list"], "descs": [desc], "N": [5], "c": [0]},
                load_queries(PROCESSED, "test", 1))
 
 
