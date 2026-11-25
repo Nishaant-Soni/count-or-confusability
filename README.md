@@ -67,7 +67,8 @@ configs/      models.yaml (IDs, prices, rate limits, reasoning-off and provider 
 data/raw/     MetaTool files, copied in locally (not committed)
 data/processed/  outputs of scripts 01 to 03
 src/          data, embed, lists, retrieve, methods, prompts, llm, results, stats
-scripts/      01_prepare_data → 02_make_descriptions → 03_make_padding → 04_run → 05_analyze
+scripts/      01_prepare_data → 02_make_descriptions → 03_make_padding → 04_run → 05_analyze;
+              merge_cache.py combines response caches (see "Sharing the response cache")
 tests/        unit tests (python -m pytest)
 audits/       CSV sheets for the human checks, plus filled-in versions
 results/      results/*.jsonl.gz, summary CSVs, and figures (committed)
@@ -83,6 +84,8 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env        # then add your OPENROUTER_API_KEY
 ```
+
+Each person who makes paid calls has their own OpenRouter key, with its own credit limit on the team's funded account, so a bug in one person's run cannot use up the whole budget. Keep your key in `.env` only: never share it or commit it.
 
 Get the MetaTool data:
 
@@ -114,6 +117,24 @@ python scripts/05_analyze.py
 - **Stopping at the daily free-request cap:** `04_run.py` stops cleanly, merging what it has and recording `stopped at rate limit`, as soon as a 429 reports `free-models-per-day`, or after `--max-rate-limit-streak` items in a row (default 10) still fail with rate-limit errors after retries; `--max-rate-limit-streak 0` turns both stops off. Rerun the same command the next day: finished items are skipped, so the run picks up where it stopped.
 
 Seeds: all randomness comes from a stable hash of each item's identity (query, c, N), so every candidate list and prompt can be rebuilt exactly.
+
+## Sharing the response cache
+
+Each person who makes paid calls keeps their own `cache/responses.sqlite`. Only Nishaant (person 2) uploads the shared copy to the team OneDrive folder. Nobody overwrites the shared copy directly, so no one's responses are lost.
+
+1. When a run finishes, Sahil (person 1) and Mohit (person 3) upload a copy of their cache as `responses_P1.sqlite` or `responses_P3.sqlite`.
+2. Nishaant copies that file out of OneDrive, checks the counts, then merges it into the shared copy:
+   ```bash
+   python scripts/merge_cache.py responses_P3.sqlite --dry-run
+   python scripts/merge_cache.py responses_P3.sqlite
+   ```
+3. Nishaant uploads the merged `responses.sqlite`.
+4. To pick up a new shared copy, download it and merge it into your own cache instead of replacing your file:
+   ```bash
+   python scripts/merge_cache.py ~/Downloads/responses.sqlite
+   ```
+
+The merge only adds keys the target cache is missing and never overwrites a row, so running it twice is harmless. If the same key holds a different answer text in the two caches, the script reports it as a conflict and keeps the existing row. Merge only when no run is writing to either cache, and never open a cache inside the synced folder (the script refuses any path inside OneDrive). All keys share the account's 1,000 free requests per day, which matters while Ultra runs.
 
 ## Data and licenses
 
@@ -149,4 +170,5 @@ Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and 
 - [x] All five selection methods in `04_run.py` (`src/methods.py`); smoke test in `results/methods_smoke.jsonl.gz`
 - [x] Reuse rule (`reuse` field), description variants (`descs`), and the main Qwen, `repeat_check`, `abl_retriever`, and `abl_seed` entries in `experiments.yaml`
 - [x] `dev_check` on all four models (`results/dev_check.jsonl.gz`); bare-name scoring fallback
+- [x] `scripts/merge_cache.py`: merges response caches without overwriting rows (tests: `tests/test_merge_cache.py`)
 - [ ] `02_make_descriptions.py`, `03_make_padding.py`, `05_analyze.py`, `abl_simdef` support
