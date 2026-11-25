@@ -1,0 +1,780 @@
+===== q01610, c = 0 =====
+You choose the single best tool for a user request. Answer with JSON only.
+
+Background notes (not tools):
+The Gotha G.VII. a.k.a.GL.VII, was a bomber aircraft produced in Germany during the final months of World War I. With the strategic bombing campaign effectively over, it was intended to be a high-speed tactical bomber with a secondary reconnaissance capability. It was a conventional two-bay biplane design with tractor-mounted engines, and a conventional empennage with twin fins and rudders. The bombardier's position in the nose of the aircraft that had featured on earlier Gotha designs was removed, and the nose of the aircraft severely truncated and fitted with a streamlined nose-cone. This allowed the engines to be located further inboard than on previous designs, bringing them closer to the aircraft's centreline and therefore minimising the effects of asymmetric thrust in the event of an engine failure. The engine nacelles also featured careful streamlining.
+
+Aged almost 30, Davies dropped back down to the Third Division South to sign for Brentford during the 1928 off-season for a £250 fee. Despite his age, he was a virtual ever-present for the team at wing half and played in all 42 league games of the 1929–30 season, when the Bees won all 21 home games at Griffin Park to set a record which has never been equalled. He dropped down into the reserves in 1931 and helped the team win the 1931–32 London Combination. Davies left the Bees at the end of the 1931–32 season and made 123 appearances for the club.
+
+Fortuna Düsseldorf's season kicked off on 22 July against Energie Cottbus on matchday one of the 2. Bundesliga. Prior to the match, Michael Rensing refused to be a substitute and left the stadium with his car. Fortuna Düsseldorf won with a goal from Stefan Reisinger. Stefan Reisinger's goal was scored from a penalty kick. Fortuna Düsseldorf finished the matchday tied for fourth place in the table with 1. FC Kaiserslautern, Karlsruher SC, and FC St. Pauli. Fortuna Düsseldorf finished July against 1. FC Köln on matchday two on 28 July. The match ended in a 1–1 draw. Charlison Benschop scored for Fortuna Düsseldorf and Anthony Ujah scored for 1. FC Köln Fortuna Düsseldorf finished July in fifth place.
+
+1989 saw the formation of the State Basketball League (SBL) with both a men's and women's competition. Perth, trading as the Redbacks, entered a team into both the Men's SBL and Women's SBL. Both teams were successful in winning inaugural championships in 1989, with the men's team defending their title in 1990. Future NBA player Luc Longley was a member of the Redbacks' back-to-back championship squads.
+
+It was built some time in early 1917, with the "Groupe de Combat no 12" arriving on 26 March, in support of the French 6th Army. It saw activity until spring 1918, and the last unit to be stationed here was Air Service 103rd Aero Squadron, 10 to 30 April. Earlier in February, the squadron had arrived from training with 3rd AIC on Issoudun Aerodrome at "La Noblette" aerodrome where the American pilots of the "Escadrille Lafayette" joined it, operating as part of the "Groupe de Combat no 21" in support of the French 4th Army.
+
+In 1956, the United States, Canada, and Mexico came to an agreement with the American Association of Motor Vehicle Administrators, the Automobile Manufacturers Association and the National Safety Council that standardized the size for license plates for vehicles (except those for motorcycles) at in height by in width, with standardized mounting holes. The 1955 (dated 1956) issue was the first Florida license plate that complied with these standards.
+
+When the FIH unveiled the event hosts for the 2015–2018 cycle, Argentina was chosen to host this tournament for the first time. After the success of the 2012–13 Women's World League Final played in San Miguel de Tucumán, in early 2015 this city was announced as the host for the 2016 edition of the Champions Trophy. However, in March 2016, the FIH had to terminate all contractual agreements with Argentina as the Argentine Hockey Confederation was unable to fulfil their contractual obligations in regards to television rights, sponsorship and the hosting of events. London was announced as the host instead.
+
+In spite of the tragic war situation, a fair number of new Italian movies, generally realized before the armistice, goes out in cinemas, (Sorelle Materassi, by Poggioli; The innkeeper, by Chiarini ; La donna della montagna, by Castellani). A limited film production goes on North Italy. Vivere ancora, began by Leo Longanesi in Rome the last year, is completed in Turin by Francesco de Robertis. In Venice, the authorities of the Italian Social Republic try to establish a new Cinecittà, called Cinevillaggio but the studios realize only a dozen of movies, of poor artistic value. In Rome, Vittorio De Sica directs The gates of heaven, produced by the Vatican. The processing of the movie, protracted for seven months, allows many antifascists, as De Sica himself, to wait in relative tranquility for the liberation of the city.
+
+Malika was born in Marie-Galante, Guadeloupe, and grew up in an artistic environment. Her grandmother played the piano, her grandfather was the poet Guy Tirolien and her father, a history teacher, was a self-taught multi-instrumentalist. Malika showed interest for music and singing at a very young age; noticing this, her parents signed her up for piano lessons. She recorded her first studio song when she was 8, accompanying her father's band. As a teenager she was already very involved with singing and cites Michael Jackson as one of her biggest influences at the time.
+
+The George Burns and Gracie Allen Show, sometimes called The Burns and Allen Show, was a half-hour television situation comedy broadcast from 1950 to 1958 on CBS. It starred George Burns and Gracie Allen, one of the most enduring acts in entertainment history. Burns and Allen were headliners in vaudeville in the 1920s, and radio stars in the 1930s and 1940s. Their situation comedy TV series received Emmy Award nominations throughout its eight-year run.
+
+The 151st Fighter-Interceptor Squadron was the third Tennessee Air National Guard flying squadron. It was equipped with North American F-86D Sabre interceptors with a mission of air defense in the area including the Oak Ridge National Laboratory and the strategic Alcoa aluminum manufacturing facilities in the area. The active-duty Air Force 469th Fighter-Interceptor Squadron was inactivated on 8 January 1958, with the 151st taking over the Air Defense Command (ADC) daytime alert mission in October, a status that was estimated to take two years.
+
+At the championship in Belgium and the Netherlands, Norway was drawn into group C together with Spain, Yugoslavia and Slovenia. With their last group match against Slovenia ending on 0–0 and the simultaneously played other group match Yugoslavia vs. Spain standing 3–2 after the regular playing time, it appeared Norway (with 4 points) would finish second in their group, ahead of Spain (3 points). However, after an unlikely 3–4 comeback from Spain during the extra time Norway saw themselves eliminated. Norway coach Nils Johan Semb worded this as his team having been "at 12 seconds from the quarter-finals".
+
+The first Congolese people to arrive in France came later than the first African immigrants. While people from the Senegal River Valley (Senegal, Mali, Mauritania, Guinea) first arrived in the 1960s, Central Africans (chiefly from Cameroon and Congo), arrived in the 1970s. Most of them come for work or familial reunification, but there is also a large number of Congolese people who come with a statute of political asylum during the 1990s.
+
+Available tools:
+AI2sql: Converts a natural language text into an SQL query.
+Horoscopes_by_Inner_Self: Daily, weekly, and monthly horoscopes tailored to you. Brought to you by Inner Self.
+airqualityforeast: Planning something outdoors? Get the 2-day air quality forecast for any US zip code.
+find_agency: Find top marketing and design agencies around the World by service, locations, and ratings.
+ai_council: The AI council assesses queries through various agents, offering insights from many perspectives.
+ApexMap: Checking the current APEX Legends Ranked Map.
+TalentOrg: Find and hire freelance engineering talents from around the world.
+calculator: A calculator app that executes a given formula and returns a result. This app can execute basic and advanced operations.
+dover_outreach: Generate a personalized email to someone you're interested in reaching out to for a job opportunity.
+Zapier: Interact with over 5,000+ apps like Google Sheets, Gmail, HubSpot, Salesforce, and thousands more.
+SceneXplain: SceneXplain lets you attach images to your prompt. Explore image storytelling beyond pixels.
+IndoorPlants: Trusted Information About Indoor Plants and Gardening.
+Discount: Discover discounts and coupon codes to save money on products.
+haulingbuddies: Locate dependable animal transporters using recommendations, reviews, and regulatory compliance search features.
+what_to_watch: Search for current shows, get recommendations, and find out where things are streaming.
+Magnetis: Magnetis is a digital wealth manager. Get updated data on portfolios returns and allocations. Ask me about Magnetis.
+Agones: Agones provides soccer (football) results for matches played all over the world in the past 15 years.
+fundsdbsearch: Discover funding opportunities in UK and India on FundsDB. Type in your query in any language or /help for assistance.
+RoboAd: Your AI powered Ad Assistant!
+Bohita: Create apparel with any image you can describe! Get it delivered right to your door.
+
+Background notes (not tools):
+Dr. John Alexander Low Waddell (January 15, 1854 – March 3, 1938, often shortened to J.A.L. Waddell and sometimes known as John Alexander Waddell) was a Canadian-American civil engineer and prolific bridge designer, with more than a thousand structures to his credit in the United States, Canada, as well as Mexico, Russia, China, Japan, and New Zealand. Waddell’s work set standards for elevated railroad systems and helped develop materials suitable for large span bridges. His most important contribution was the development of the steam-powered high-lift bridge. Waddell was a widely respected writer on bridge design and engineering theory, as well as an advocate for quality in higher education engineering programs. The company he founded in 1887, 'J.A.L. Waddell, Consulting Engineer,' would eventually become the modern day Hardesty & Hanover, a leading moveable bridge engineering firm. Many of Waddell's surviving bridges are now considered historic landmarks.
+
+Phintella africana is a species of jumping spider in the genus Phintella that lives in Ethiopia. The female of the species was first described in 2008 by Wanda Wesołowska and Beata Tomasiewicz. The spider, which is named after the continent where it was found, is small and brown, with a mottled brown and yellow abdomen long. It lives in grasslands.
+
+TecAccess was hired in 2003 by Canon to make photocopiers accessible for people who cannot use their arms or are blind; they devised a voice-recognition feature in the ImageRunner series. These photocopiers won an award from the American Foundation for the Blind in 2007. In October 2005, TecAccess was one of the recipients of the United States Department of Labor's New Freedom Initiative Award.
+
+As Head of Protocol Murphy addresses the procedures concerning the granting of the agrément for new Ambassadors, their reception when they arrive in Rome, their first protocol visits to the Substitute for General Affairs for the presentation of copies of their credential letters and to the Secretary for Relations with States, the official communication of the solemn Audience for the presentation of credential letters to the Pope and all the formalities relating to diplomatic personnel accredited to the Holy. It also deals with official requests for audiences with the Pope and the sending of temporary Pontifical Missions and envoys.
+
+Sheppard West (formerly Downsview) is a subway station on Line 1 Yonge–University in Toronto, Ontario, Canada. The station, which is located at the southeast corner of Sheppard Avenue West–Allen Road intersection, opened in 1996 in what was then the City of North York, and the large commuter parking lot, accessible via Allen Road and Sheppard Avenue, opened in July 2005. It was the northern terminus of the western branch of the line until the opening of the six stations of the line's extension north to the City of Vaughan's new downtown core on December 17, 2017.
+
+"Acaulescent perennial herbs with a subhorizontal rhizome and fleshy roots. Leaves rosulate, simple, ovate or cordate, petiolate, discolorous, crenate. Flowers solitary, pedicelled. Male flowers: sepals 5, linear, almost as long as corolla and adnate to it for almost its whole length; corolla 5-lobed, profusely veined, tube deeply campanulate, lobes shorter than tube, reflexed; glands 5, fleshy, situated at base of corolla tube; stamens 5, filaments arising in throat of corolla, shorter than anthers, flattened, anthers didymous with broad connective, pectinate. Female flowers: sepals 4 or 5, linear, adnate to corolla for half their length; corolla 4- or 5-lobed, tube campanulate, lobes much shorter than tube, transversely oblong, erect; glands 4 or 5, fleshy, situated at base of corolla tube; ovary sessile, with 10-15 ovules on 4 or 5 parietal placentas; style broadly linear, 4- or 5-lobed. Fruit a 4- or 5-valved capsule, enclosed in persistent corolla. Seeds several, ellipsoid, arillate."
+
+In 2000 he worked under the then President of the Departmental Council of Meurthe-et-Moselle, the socialist Michel Dinet, who would go on to become his political mentor. In the 2004 French departmental elections, Klein was elected Departmental Councillor of Meurthe-et-Moselle in the Nancy North constituency, winning against Senator Philippe Nachbar, a member of the UMP, in the second round with 60.7% of the vote. In the 2011 elections, Klein was reelected with 61.66% of the vote in the second round.
+
+User request: I'm planning to buy some home decor items. Can you find me any coupons or deals from popular home goods stores?
+
+Reply with {"tool": "<name>"}, using one tool name exactly as written above.
+
+===== q01610, c = 4 =====
+You choose the single best tool for a user request. Answer with JSON only.
+
+Available tools:
+TalentOrg: Find and hire freelance engineering talents from around the world.
+ProductSearch: Find products tailored to your preferences with personalized recommendations and smart filters for specific needs.
+airqualityforeast: Planning something outdoors? Get the 2-day air quality forecast for any US zip code.
+dover_outreach: Generate a personalized email to someone you're interested in reaching out to for a job opportunity.
+ProductComparison: Compare multiple product options for informed decisions.
+IndoorPlants: Trusted Information About Indoor Plants and Gardening.
+what_to_watch: Search for current shows, get recommendations, and find out where things are streaming.
+haulingbuddies: Locate dependable animal transporters using recommendations, reviews, and regulatory compliance search features.
+RoboAd: Your AI powered Ad Assistant!
+GiftTool: Provide suggestions for gift selection.
+ApexMap: Checking the current APEX Legends Ranked Map.
+ShoppingAssistant: Manage your cart, and display QR code for easy cart to enhance your online shopping experience.
+Discount: Discover discounts and coupon codes to save money on products.
+calculator: A calculator app that executes a given formula and returns a result. This app can execute basic and advanced operations.
+Horoscopes_by_Inner_Self: Daily, weekly, and monthly horoscopes tailored to you. Brought to you by Inner Self.
+find_agency: Find top marketing and design agencies around the World by service, locations, and ratings.
+Bohita: Create apparel with any image you can describe! Get it delivered right to your door.
+AI2sql: Converts a natural language text into an SQL query.
+SceneXplain: SceneXplain lets you attach images to your prompt. Explore image storytelling beyond pixels.
+Magnetis: Magnetis is a digital wealth manager. Get updated data on portfolios returns and allocations. Ask me about Magnetis.
+
+Background notes (not tools):
+The Gotha G.VII. a.k.a.GL.VII, was a bomber aircraft produced in Germany during the final months of World War I. With the strategic bombing campaign effectively over, it was intended to be a high-speed tactical bomber with a secondary reconnaissance capability. It was a conventional two-bay biplane design with tractor-mounted engines, and a conventional empennage with twin fins and rudders. The bombardier's position in the nose of the aircraft that had featured on earlier Gotha designs was removed, and the nose of the aircraft severely truncated and fitted with a streamlined nose-cone. This allowed the engines to be located further inboard than on previous designs, bringing them closer to the aircraft's centreline and therefore minimising the effects of asymmetric thrust in the event of an engine failure. The engine nacelles also featured careful streamlining.
+
+Aged almost 30, Davies dropped back down to the Third Division South to sign for Brentford during the 1928 off-season for a £250 fee. Despite his age, he was a virtual ever-present for the team at wing half and played in all 42 league games of the 1929–30 season, when the Bees won all 21 home games at Griffin Park to set a record which has never been equalled. He dropped down into the reserves in 1931 and helped the team win the 1931–32 London Combination. Davies left the Bees at the end of the 1931–32 season and made 123 appearances for the club.
+
+Fortuna Düsseldorf's season kicked off on 22 July against Energie Cottbus on matchday one of the 2. Bundesliga. Prior to the match, Michael Rensing refused to be a substitute and left the stadium with his car. Fortuna Düsseldorf won with a goal from Stefan Reisinger. Stefan Reisinger's goal was scored from a penalty kick. Fortuna Düsseldorf finished the matchday tied for fourth place in the table with 1. FC Kaiserslautern, Karlsruher SC, and FC St. Pauli. Fortuna Düsseldorf finished July against 1. FC Köln on matchday two on 28 July. The match ended in a 1–1 draw. Charlison Benschop scored for Fortuna Düsseldorf and Anthony Ujah scored for 1. FC Köln Fortuna Düsseldorf finished July in fifth place.
+
+1989 saw the formation of the State Basketball League (SBL) with both a men's and women's competition. Perth, trading as the Redbacks, entered a team into both the Men's SBL and Women's SBL. Both teams were successful in winning inaugural championships in 1989, with the men's team defending their title in 1990. Future NBA player Luc Longley was a member of the Redbacks' back-to-back championship squads.
+
+It was built some time in early 1917, with the "Groupe de Combat no 12" arriving on 26 March, in support of the French 6th Army. It saw activity until spring 1918, and the last unit to be stationed here was Air Service 103rd Aero Squadron, 10 to 30 April. Earlier in February, the squadron had arrived from training with 3rd AIC on Issoudun Aerodrome at "La Noblette" aerodrome where the American pilots of the "Escadrille Lafayette" joined it, operating as part of the "Groupe de Combat no 21" in support of the French 4th Army.
+
+In 1956, the United States, Canada, and Mexico came to an agreement with the American Association of Motor Vehicle Administrators, the Automobile Manufacturers Association and the National Safety Council that standardized the size for license plates for vehicles (except those for motorcycles) at in height by in width, with standardized mounting holes. The 1955 (dated 1956) issue was the first Florida license plate that complied with these standards.
+
+When the FIH unveiled the event hosts for the 2015–2018 cycle, Argentina was chosen to host this tournament for the first time. After the success of the 2012–13 Women's World League Final played in San Miguel de Tucumán, in early 2015 this city was announced as the host for the 2016 edition of the Champions Trophy. However, in March 2016, the FIH had to terminate all contractual agreements with Argentina as the Argentine Hockey Confederation was unable to fulfil their contractual obligations in regards to television rights, sponsorship and the hosting of events. London was announced as the host instead.
+
+In spite of the tragic war situation, a fair number of new Italian movies, generally realized before the armistice, goes out in cinemas, (Sorelle Materassi, by Poggioli; The innkeeper, by Chiarini ; La donna della montagna, by Castellani). A limited film production goes on North Italy. Vivere ancora, began by Leo Longanesi in Rome the last year, is completed in Turin by Francesco de Robertis. In Venice, the authorities of the Italian Social Republic try to establish a new Cinecittà, called Cinevillaggio but the studios realize only a dozen of movies, of poor artistic value. In Rome, Vittorio De Sica directs The gates of heaven, produced by the Vatican. The processing of the movie, protracted for seven months, allows many antifascists, as De Sica himself, to wait in relative tranquility for the liberation of the city.
+
+Malika was born in Marie-Galante, Guadeloupe, and grew up in an artistic environment. Her grandmother played the piano, her grandfather was the poet Guy Tirolien and her father, a history teacher, was a self-taught multi-instrumentalist. Malika showed interest for music and singing at a very young age; noticing this, her parents signed her up for piano lessons. She recorded her first studio song when she was 8, accompanying her father's band. As a teenager she was already very involved with singing and cites Michael Jackson as one of her biggest influences at the time.
+
+The George Burns and Gracie Allen Show, sometimes called The Burns and Allen Show, was a half-hour television situation comedy broadcast from 1950 to 1958 on CBS. It starred George Burns and Gracie Allen, one of the most enduring acts in entertainment history. Burns and Allen were headliners in vaudeville in the 1920s, and radio stars in the 1930s and 1940s. Their situation comedy TV series received Emmy Award nominations throughout its eight-year run.
+
+The 151st Fighter-Interceptor Squadron was the third Tennessee Air National Guard flying squadron. It was equipped with North American F-86D Sabre interceptors with a mission of air defense in the area including the Oak Ridge National Laboratory and the strategic Alcoa aluminum manufacturing facilities in the area. The active-duty Air Force 469th Fighter-Interceptor Squadron was inactivated on 8 January 1958, with the 151st taking over the Air Defense Command (ADC) daytime alert mission in October, a status that was estimated to take two years.
+
+At the championship in Belgium and the Netherlands, Norway was drawn into group C together with Spain, Yugoslavia and Slovenia. With their last group match against Slovenia ending on 0–0 and the simultaneously played other group match Yugoslavia vs. Spain standing 3–2 after the regular playing time, it appeared Norway (with 4 points) would finish second in their group, ahead of Spain (3 points). However, after an unlikely 3–4 comeback from Spain during the extra time Norway saw themselves eliminated. Norway coach Nils Johan Semb worded this as his team having been "at 12 seconds from the quarter-finals".
+
+The first Congolese people to arrive in France came later than the first African immigrants. While people from the Senegal River Valley (Senegal, Mali, Mauritania, Guinea) first arrived in the 1960s, Central Africans (chiefly from Cameroon and Congo), arrived in the 1970s. Most of them come for work or familial reunification, but there is also a large number of Congolese people who come with a statute of political asylum during the 1990s.
+
+Dr. John Alexander Low Waddell (January 15, 1854 – March 3, 1938, often shortened to J.A.L. Waddell and sometimes known as John Alexander Waddell) was a Canadian-American civil engineer and prolific bridge designer, with more than a thousand structures to his credit in the United States, Canada, as well as Mexico, Russia, China, Japan, and New Zealand. Waddell’s work set standards for elevated railroad systems and helped develop materials suitable for large span bridges. His most important contribution was the development of the steam-powered high-lift bridge. Waddell was a widely respected writer on bridge design and engineering theory, as well as an advocate for quality in higher education engineering programs. The company he founded in 1887, 'J.A.L. Waddell, Consulting Engineer,' would eventually become the modern day Hardesty & Hanover, a leading moveable bridge engineering firm. Many of Waddell's surviving bridges are now considered historic landmarks.
+
+Phintella africana is a species of jumping spider in the genus Phintella that lives in Ethiopia. The female of the species was first described in 2008 by Wanda Wesołowska and Beata Tomasiewicz. The spider, which is named after the continent where it was found, is small and brown, with a mottled brown and yellow abdomen long. It lives in grasslands.
+
+TecAccess was hired in 2003 by Canon to make photocopiers accessible for people who cannot use their arms or are blind; they devised a voice-recognition feature in the ImageRunner series. These photocopiers won an award from the American Foundation for the Blind in 2007. In October 2005, TecAccess was one of the recipients of the United States Department of Labor's New Freedom Initiative Award.
+
+As Head of Protocol Murphy addresses the procedures concerning the granting of the agrément for new Ambassadors, their reception when they arrive in Rome, their first protocol visits to the Substitute for General Affairs for the presentation of copies of their credential letters and to the Secretary for Relations with States, the official communication of the solemn Audience for the presentation of credential letters to the Pope and all the formalities relating to diplomatic personnel accredited to the Holy. It also deals with official requests for audiences with the Pope and the sending of temporary Pontifical Missions and envoys.
+
+Sheppard West (formerly Downsview) is a subway station on Line 1 Yonge–University in Toronto, Ontario, Canada. The station, which is located at the southeast corner of Sheppard Avenue West–Allen Road intersection, opened in 1996 in what was then the City of North York, and the large commuter parking lot, accessible via Allen Road and Sheppard Avenue, opened in July 2005. It was the northern terminus of the western branch of the line until the opening of the six stations of the line's extension north to the City of Vaughan's new downtown core on December 17, 2017.
+
+"Acaulescent perennial herbs with a subhorizontal rhizome and fleshy roots. Leaves rosulate, simple, ovate or cordate, petiolate, discolorous, crenate. Flowers solitary, pedicelled. Male flowers: sepals 5, linear, almost as long as corolla and adnate to it for almost its whole length; corolla 5-lobed, profusely veined, tube deeply campanulate, lobes shorter than tube, reflexed; glands 5, fleshy, situated at base of corolla tube; stamens 5, filaments arising in throat of corolla, shorter than anthers, flattened, anthers didymous with broad connective, pectinate. Female flowers: sepals 4 or 5, linear, adnate to corolla for half their length; corolla 4- or 5-lobed, tube campanulate, lobes much shorter than tube, transversely oblong, erect; glands 4 or 5, fleshy, situated at base of corolla tube; ovary sessile, with 10-15 ovules on 4 or 5 parietal placentas; style broadly linear, 4- or 5-lobed. Fruit a 4- or 5-valved capsule, enclosed in persistent corolla. Seeds several, ellipsoid, arillate."
+
+In 2000 he worked under the then President of the Departmental Council of Meurthe-et-Moselle, the socialist Michel Dinet, who would go on to become his political mentor. In the 2004 French departmental elections, Klein was elected Departmental Councillor of Meurthe-et-Moselle in the Nancy North constituency, winning against Senator Philippe Nachbar, a member of the UMP, in the second round with 60.7% of the vote. In the 2011 elections, Klein was reelected with 61.66% of the vote in the second round.
+
+User request: I'm planning to buy some home decor items. Can you find me any coupons or deals from popular home goods stores?
+
+Reply with {"tool": "<name>"}, using one tool name exactly as written above.
+
+===== q15164, c = 0 =====
+You choose the single best tool for a user request. Answer with JSON only.
+
+Background notes (not tools):
+The first CD issue was in 1986. A remastered version of the album was released on CD in 2000 by Sony Music Entertainment. It features a new set of liner notes by JazzTimes critic Bill Milkowski, as well as photographs of the band. In 2015 the album was re-issued on Super Audio CD by Audio Fidelity containing both the stereo and quad mixes. The same content was re-issued on SACD in Japan in 2021 by Sony Music.
+
+Best Music and Best Background Score are two identical but are different form of music composing that is provided to film. Background Score is the music that is written for the film songs, while film Music also share same theme but generally regarded as the film main theme music. Both branch of music composing are done by a music composer.
+
+FIRES starts with a febrile illness up to two weeks before seizure onset. These seizures damage the frontal lobe's cognitive brain function such as memory and sensory abilities. This can result in learning disabilities, behavioral disorders, memory issues, sensory changes, and possibly death. Children continue to have seizures throughout their lives. The term was previously used only for cases that occur in children but was redefined to include all ages.
+
+The Mount Eliza Road District (centred on Frankston) was created on 6 November 1860, and became a shire on 24 November 1871. On 31 May 1893, it was renamed the Shire of Frankston and Hastings, while its western riding was severed and named New Mornington, to avoid confusion with the previous entity. On 19 January 1894, it was renamed the Shire of Mornington.
+
+Bishop Anstey High School (BAHS), also known as Bishop Anstey or St. Hilary's, is a government-assisted all-girls secondary school in Port of Spain, Trinidad and Tobago. It was founded by the Anglican Bishop Arthur Henry Anstey and opened on January 13, 1921. The school is governed by a Board of Management appointed and chaired by the Bishop of Trinidad and Tobago. Its assets are controlled and managed by The Bishop Anstey Association.
+
+Eugene Cross Park is a rugby and cricket ground in Ebbw Vale, Wales. In November 1919 the Ebbw Vale Welfare Association was formed and bought the "Bridgend Field". The of land became known as the Welfare Ground, and in 1973 its name was changed to its present title in honour of Sir Eugene Cross, the influential and long-standing Chairman of the Welfare Trustees. The ground has terraces, a stand which was bought due to a fire which burnt the previous stands and a clubhouse which boasts a pub, a club shop open at match days and award-winning hospitality packages. The stadium is adjacent to the B4486 road, the Newchurch Road and the Ebbw River.
+
+In 1956, the United States, Canada, and Mexico came to an agreement with the American Association of Motor Vehicle Administrators, the Automobile Manufacturers Association and the National Safety Council that standardized the size for license plates for vehicles (except those for motorcycles) at in height by in width, with standardized mounting holes. The 1955 (dated 1956) issue was the first Oregon license plate that complied with these standards.
+
+The Effects of Hurricane Dennis in Mississippi were mostly minor and included one indirect death. On June 29, 2005, a tropical wave emerged off the west coast of Africa. Gradually, the system organized on July 2 and formed a broad low-pressure area. The system continued to develop, and became a tropical depression on July 4. Tracking westward, it became a tropical storm on July 5 and a hurricane on July 7. Dennis rapidly intensified to attain Category 4 status on the Saffir–Simpson scale before making landfall on Cuba. The hurricane weakened to Category 1 status before re-emerging in the Gulf of Mexico and intensifying to Category 4 strength. Dennis made landfall on the Florida Panhandle on July 10 as a Category 3 hurricane, then tracked over southeast Alabama and entered Mississippi as a tropical depression.
+
+Available tools:
+Algorithma: Shape your virtual life with in this immersive life simulator game to begin Type /start to begin.
+cloudflare_radar: Get real-time insights into Internet traffic patterns and threats as seen by Cloudflare.
+copywriter: Send a URL and get sales copywriting suggestions for any page!
+AbleStyle: Able Style is a fashion assistant who will help you answer the question, 'What shall I wear today?'
+NotesTool: A full-featured reminder and to-do list management tool where you can add, delete, list, and mark reminders.
+haulingbuddies: Locate dependable animal transporters using recommendations, reviews, and regulatory compliance search features.
+stellarexplorer: Tool for exploring space through images including Mars Rover Photos, NASA image database, and space pictures of the day.
+reflect_notes: Creates a Reflect note.
+EarthquakeTool: Provides real-time earthquake notifications and news.
+Now: Get Google Trends. In Japan, you can also get Twitter trends and search Twitter keywords.
+clinq: Manage your CLINQ Account. Retrieve infos about calls, create call reminders and more.
+MixerBox_Translate_AI_language_tutor: Translate any language right away! Learn foreign languages easily by conversing with AI tutors!
+CourseTool: Unlock a world of knowledge and growth with our comprehensive learning platform, offering a diverse range of courses from renowned providers like Coursera and Upskillr, personalized language learning, professional team information lookup, open course schedule discovery, and top-tier university content.
+ABCmouse: Provides fun and educational learning activities for children 2-8 years old.
+recipe_retrieval: Discover recipe ideas, meal plans and cooking tips from Tasty's millions of users!
+GiftTool: Provide suggestions for gift selection.
+CTCP: Analyze eligibility criteria in ClinicalTrials.gov. Example input: nctid NCT05859269
+WordCloud: Create word cloud images from text.
+korea_subway: Korea  metro subway route info.
+QuiverQuantitative: Access data on congressional stock trading, lobbying, insider trading, and proposed legislation.
+
+Background notes (not tools):
+Manglapus spent his formative years in the Ateneo de Manila. In 1939, he served as editor-in-chief of the school publication, The Guidon. It was during this time that he was acquainted with Manuel Manahan, rural reform advocate and later colleague in the Senate. In fact, Manahan served as editor-in-chief of the Guidon before Manglapus. The two became long-time friends and were later running-mates for the 1965 Presidential Elections under the Party for Philippine Progress (PPP). Manglapus graduated from the Ateneo de Manila AB '39 summa cum laude and excelled in oratory. His prize-winning oration, "In Defense of the Tao", (the Common Man), capped extraordinary scholastic achievements which earned him the respect of President Manuel L. Quezon who attended the contest for the sole purpose of hearing Manglapus speak.
+
+At 8:00 p.m. on October 31, 2017, iHeartMedia re-assumed control of the HD2 channel and translator, and replaced the Spanish CHR format with an all-Christmas music format, "Christmas 98.7." On December 29, 2017, the station flipped to contemporary Christian as "UP! 98.7". "Christmas 98.7" would return to the station at the start of November for the 2018 and 2019 holiday seasons, with "UP! 98.7" returning after Christmas.
+
+In July 2018, he released the single “Sufre” together with the Venezuelan singer-songwriter Emy Perez (former backing vocalist of Shakira). It premiered nationally on the Dutch SLAM! (radio station). Sufre entered the Spotify Viral 50 Charts of The Netherlands at #23 and peaked at #10. In November 2018, Sufre was used by The Voice of Holland, a Dutch reality television competition that Emy Perez was part of in 2013.
+
+Quinn was born in 1894 in Phenix, Rhode Island, the son of Charles Quinn and Mary Ann (McCabe) Quinn. He graduated from Brown University in 1915, and completed his law degree from Harvard Law School in 1918. He served in the United States Foreign Service during World War I as a member of the U.S. Diplomatic Intelligence Service in England and France. After he left the Foreign Service in 1919, he practiced law with his uncle in Rhode Island.
+
+The album's lead single, "Shimmy", was released alongside its music video on February 26, 2020. The video depicts Aminé performing the song at various locales in his hometown of Portland, Oregon. "Riri" was released on May 29, 2020, and its music video was released June 24, 2020, after being delayed so Aminé could participate in Black Lives Matter marches in protest against the murder of George Floyd and shooting of Breonna Taylor. "Compensating" featuring Young Thug, was released on July 6, 2020, as the album's third single.
+
+Bad Witch is the ninth studio album by American industrial rock band Nine Inch Nails, released by The Null Corporation and Capitol Records on June 22, 2018. It is the last of a trilogy of releases, following their two previous EPs Not the Actual Events (2016) and Add Violence (2017). As with the previous releases in the trilogy, it was produced by frontman Trent Reznor and Atticus Ross, making it the band's first studio album since 2007's Year Zero to not be co-produced by the long-time collaborator Alan Moulder, who is credited with mixing the album.
+
+In 1992, he produced his first Broadway show, Crazy for You, a George Gershwin musical, for which he won the Tony Award for Best Musical. The London version of Crazy for You won the Laurence Olivier Award for Best Musical. Though Crazy for You was inspired by an earlier Gershwin musical, Girl Crazy, which opened in 1930, theater critics and the American Theater Wing ultimately considered it to be a "new musical." Crazy for You was directed by Mike Ockrent and choreographed by Susan Stroman.
+
+The by-election in East Toxteth was caused by the resignation on 27 October 1902 of the sitting Conservative MP, Augustus Frederick Warr. Warr was a solicitor who had held the seat since he was elected unopposed in a by-election in 1895. He was re-elected unopposed in the general election in 1900, but found that the increasing workload of Parliament was incompatible with his legal work in Liverpool and his wife's long-term illness. He resigned his seat on 27 October 1902 by the procedural device of accepting appointment as Steward of the Chiltern Hundreds, triggering the by-election.
+
+The 2012–13 Texas season was the first for the Strikers, Beaumont's first professional soccer team. The team struggled early on but split its final six regular season matches, finishing with a 3–13 record. While they failed to advance to the postseason, the franchise fared better at the box office, placing seventh in the 19-team league for average home attendance in their first year.
+
+Apoorva Mandavilli is an American investigative journalist whose work has focused on medical science. During the COVID-19 pandemic, she joined The New York Times as a health and science writer. In the spring of 2019, she was writer-in-residence at the University of Wisconsin, where she joined a panel discussion on vaccine refusal while writing about containing a measles outbreak in Lowell, Massachusetts.
+
+Therese Anne Fowler (born April 22, 1967) is a contemporary American author. She is best known for Z: A Novel of Zelda Fitzgerald, published in 2013. The work has been adapted for television by Killer Films and Amazon Studios, with Christina Ricci and David Hoflin in the roles of Zelda and F. Scott Fitzgerald. The series, titled Z: The Beginning of Everything, was released on January 27, 2017.
+
+Silence is Goldfish is the third novel by Annabel Pitcher. It tells the story of a girl named Tess who, upon discovering a family secret, decides to stop talking as a result of her rage. All her life she's had a pressure to please her parents and be a certain way, so decides to completely withdraw from everyone and everything she's ever known.
+
+Lloyd J. Reynolds (1902–1978) was an American calligrapher and professor at Reed College (1929–1969) who taught classes on creative writing, art, and calligraphy. Lloyd Reynolds was born in 1902 in Bemidji, Minnesota. He received a BA in Botany and Forestry from Oregon State University, then an English degree at the University of Oregon. He went on to receive an MA in English literature from the University of Oregon.
+
+Acromycter alcocki is an eel in the family Congridae (conger/garden eels). It was described by Charles Henry Gilbert and Frank Cramer in 1897, originally under the genus Promyllantor. It is a marine, deep water-dwelling eel which is known from Hawaii, in the eastern central Pacific Ocean. It dwells at a depth range of 388–640 metres. Males can reach a maximum total length of 25.3 centimetres.
+
+Tabouis was born in Paris in 1892, the daughter of Fernand Le Quesne (born 1856), a noted French painter. She was first educated at the Convent of the Assumption, a fashionable Parisian convent. When she was 13 years old, the 1905 French law on the Separation of the Churches and the State was passed. In her 1942 autobiography, she wrote that a few years later, the nuns were forbidden to teach students. She left the convent school and went to public high school, where she specialized in archeology and Egyptology. She studied at the Faculté des Lettres in Paris and the School of Archeology at the Louvre. She wrote three popular books on the lives of Tutankhamen (1929), Nebuchadnezzar (1931), and Solomon (1936).
+
+In software engineering, gold is a linker for ELF files. It became an official GNU package and was added to binutils in March 2008 and first released in binutils version 2.19. gold was developed by Ian Lance Taylor and a small team at Google. The motivation for writing gold was to make a linker that is faster than the GNU linker, especially for large applications coded in C++.
+
+The elections were characterized by a good performance of the centre-right coalition and many losses for the centre-left coalition, which however won in the majority of municipalities with more than 15,000 inhabitants, but lost in the most important cities like Genoa, L'Aquila and Parma; while the Five Star Movement was excluded from the runoffs in all the most important cities.
+
+Parry spent time from 1961 to 1970 teaching and travelling in Australia, Europe and Asia. She worked as a Studio Assistant in the Printmaking Department at the Glasgow School of Art from 1976 to 1981, then at the same institution she worked as a lecturer in papermaking in 1981, was a lecturer on the MA Design course from 1981 to 1985, lectured in the Sculpture Department from 1985 to 1991, was senior lecturer in Fine Art: Head of Printmaking from 1991 to 2001 and subsequently taught in the Department of Fine Art from 2001 to 2006.
+
+User request: Hi! I'm really interested in Chinese culture and I would like to learn some Mandarin. Can you provide me with translations and conversations to help me learn?
+
+Reply with {"tool": "<name>"}, using one tool name exactly as written above.
+
+===== q15164, c = 4 =====
+You choose the single best tool for a user request. Answer with JSON only.
+
+Background notes (not tools):
+The first CD issue was in 1986. A remastered version of the album was released on CD in 2000 by Sony Music Entertainment. It features a new set of liner notes by JazzTimes critic Bill Milkowski, as well as photographs of the band. In 2015 the album was re-issued on Super Audio CD by Audio Fidelity containing both the stereo and quad mixes. The same content was re-issued on SACD in Japan in 2021 by Sony Music.
+
+Best Music and Best Background Score are two identical but are different form of music composing that is provided to film. Background Score is the music that is written for the film songs, while film Music also share same theme but generally regarded as the film main theme music. Both branch of music composing are done by a music composer.
+
+FIRES starts with a febrile illness up to two weeks before seizure onset. These seizures damage the frontal lobe's cognitive brain function such as memory and sensory abilities. This can result in learning disabilities, behavioral disorders, memory issues, sensory changes, and possibly death. Children continue to have seizures throughout their lives. The term was previously used only for cases that occur in children but was redefined to include all ages.
+
+Available tools:
+speak: Learn how to say anything in another language with Speak, your AI-powered language tutor.
+exportchat: A Tool to export your conversation or specific parts of your conversation.
+copywriter: Send a URL and get sales copywriting suggestions for any page!
+EarthquakeTool: Provides real-time earthquake notifications and news.
+CourseTool: Unlock a world of knowledge and growth with our comprehensive learning platform, offering a diverse range of courses from renowned providers like Coursera and Upskillr, personalized language learning, professional team information lookup, open course schedule discovery, and top-tier university content.
+clinq: Manage your CLINQ Account. Retrieve infos about calls, create call reminders and more.
+reflect_notes: Creates a Reflect note.
+cloudflare_radar: Get real-time insights into Internet traffic patterns and threats as seen by Cloudflare.
+talkfpl: Talk with AI to help you manage your FPL team. Compare players, transfer options and more.
+GiftTool: Provide suggestions for gift selection.
+AbleStyle: Able Style is a fashion assistant who will help you answer the question, 'What shall I wear today?'
+MixerBox_Translate_AI_language_tutor: Translate any language right away! Learn foreign languages easily by conversing with AI tutors!
+stellarexplorer: Tool for exploring space through images including Mars Rover Photos, NASA image database, and space pictures of the day.
+web_requests: Goodbye Knowledge Cutoff, Hello World! This is your AI assistant's web browser. Just enter a URL. Google, Wiki, GitHub.
+ABCmouse: Provides fun and educational learning activities for children 2-8 years old.
+NotesTool: A full-featured reminder and to-do list management tool where you can add, delete, list, and mark reminders.
+QuiverQuantitative: Access data on congressional stock trading, lobbying, insider trading, and proposed legislation.
+WordCloud: Create word cloud images from text.
+haulingbuddies: Locate dependable animal transporters using recommendations, reviews, and regulatory compliance search features.
+recipe_retrieval: Discover recipe ideas, meal plans and cooking tips from Tasty's millions of users!
+
+Background notes (not tools):
+The Mount Eliza Road District (centred on Frankston) was created on 6 November 1860, and became a shire on 24 November 1871. On 31 May 1893, it was renamed the Shire of Frankston and Hastings, while its western riding was severed and named New Mornington, to avoid confusion with the previous entity. On 19 January 1894, it was renamed the Shire of Mornington.
+
+Bishop Anstey High School (BAHS), also known as Bishop Anstey or St. Hilary's, is a government-assisted all-girls secondary school in Port of Spain, Trinidad and Tobago. It was founded by the Anglican Bishop Arthur Henry Anstey and opened on January 13, 1921. The school is governed by a Board of Management appointed and chaired by the Bishop of Trinidad and Tobago. Its assets are controlled and managed by The Bishop Anstey Association.
+
+Eugene Cross Park is a rugby and cricket ground in Ebbw Vale, Wales. In November 1919 the Ebbw Vale Welfare Association was formed and bought the "Bridgend Field". The of land became known as the Welfare Ground, and in 1973 its name was changed to its present title in honour of Sir Eugene Cross, the influential and long-standing Chairman of the Welfare Trustees. The ground has terraces, a stand which was bought due to a fire which burnt the previous stands and a clubhouse which boasts a pub, a club shop open at match days and award-winning hospitality packages. The stadium is adjacent to the B4486 road, the Newchurch Road and the Ebbw River.
+
+In 1956, the United States, Canada, and Mexico came to an agreement with the American Association of Motor Vehicle Administrators, the Automobile Manufacturers Association and the National Safety Council that standardized the size for license plates for vehicles (except those for motorcycles) at in height by in width, with standardized mounting holes. The 1955 (dated 1956) issue was the first Oregon license plate that complied with these standards.
+
+The Effects of Hurricane Dennis in Mississippi were mostly minor and included one indirect death. On June 29, 2005, a tropical wave emerged off the west coast of Africa. Gradually, the system organized on July 2 and formed a broad low-pressure area. The system continued to develop, and became a tropical depression on July 4. Tracking westward, it became a tropical storm on July 5 and a hurricane on July 7. Dennis rapidly intensified to attain Category 4 status on the Saffir–Simpson scale before making landfall on Cuba. The hurricane weakened to Category 1 status before re-emerging in the Gulf of Mexico and intensifying to Category 4 strength. Dennis made landfall on the Florida Panhandle on July 10 as a Category 3 hurricane, then tracked over southeast Alabama and entered Mississippi as a tropical depression.
+
+Manglapus spent his formative years in the Ateneo de Manila. In 1939, he served as editor-in-chief of the school publication, The Guidon. It was during this time that he was acquainted with Manuel Manahan, rural reform advocate and later colleague in the Senate. In fact, Manahan served as editor-in-chief of the Guidon before Manglapus. The two became long-time friends and were later running-mates for the 1965 Presidential Elections under the Party for Philippine Progress (PPP). Manglapus graduated from the Ateneo de Manila AB '39 summa cum laude and excelled in oratory. His prize-winning oration, "In Defense of the Tao", (the Common Man), capped extraordinary scholastic achievements which earned him the respect of President Manuel L. Quezon who attended the contest for the sole purpose of hearing Manglapus speak.
+
+At 8:00 p.m. on October 31, 2017, iHeartMedia re-assumed control of the HD2 channel and translator, and replaced the Spanish CHR format with an all-Christmas music format, "Christmas 98.7." On December 29, 2017, the station flipped to contemporary Christian as "UP! 98.7". "Christmas 98.7" would return to the station at the start of November for the 2018 and 2019 holiday seasons, with "UP! 98.7" returning after Christmas.
+
+In July 2018, he released the single “Sufre” together with the Venezuelan singer-songwriter Emy Perez (former backing vocalist of Shakira). It premiered nationally on the Dutch SLAM! (radio station). Sufre entered the Spotify Viral 50 Charts of The Netherlands at #23 and peaked at #10. In November 2018, Sufre was used by The Voice of Holland, a Dutch reality television competition that Emy Perez was part of in 2013.
+
+Quinn was born in 1894 in Phenix, Rhode Island, the son of Charles Quinn and Mary Ann (McCabe) Quinn. He graduated from Brown University in 1915, and completed his law degree from Harvard Law School in 1918. He served in the United States Foreign Service during World War I as a member of the U.S. Diplomatic Intelligence Service in England and France. After he left the Foreign Service in 1919, he practiced law with his uncle in Rhode Island.
+
+The album's lead single, "Shimmy", was released alongside its music video on February 26, 2020. The video depicts Aminé performing the song at various locales in his hometown of Portland, Oregon. "Riri" was released on May 29, 2020, and its music video was released June 24, 2020, after being delayed so Aminé could participate in Black Lives Matter marches in protest against the murder of George Floyd and shooting of Breonna Taylor. "Compensating" featuring Young Thug, was released on July 6, 2020, as the album's third single.
+
+Bad Witch is the ninth studio album by American industrial rock band Nine Inch Nails, released by The Null Corporation and Capitol Records on June 22, 2018. It is the last of a trilogy of releases, following their two previous EPs Not the Actual Events (2016) and Add Violence (2017). As with the previous releases in the trilogy, it was produced by frontman Trent Reznor and Atticus Ross, making it the band's first studio album since 2007's Year Zero to not be co-produced by the long-time collaborator Alan Moulder, who is credited with mixing the album.
+
+In 1992, he produced his first Broadway show, Crazy for You, a George Gershwin musical, for which he won the Tony Award for Best Musical. The London version of Crazy for You won the Laurence Olivier Award for Best Musical. Though Crazy for You was inspired by an earlier Gershwin musical, Girl Crazy, which opened in 1930, theater critics and the American Theater Wing ultimately considered it to be a "new musical." Crazy for You was directed by Mike Ockrent and choreographed by Susan Stroman.
+
+The by-election in East Toxteth was caused by the resignation on 27 October 1902 of the sitting Conservative MP, Augustus Frederick Warr. Warr was a solicitor who had held the seat since he was elected unopposed in a by-election in 1895. He was re-elected unopposed in the general election in 1900, but found that the increasing workload of Parliament was incompatible with his legal work in Liverpool and his wife's long-term illness. He resigned his seat on 27 October 1902 by the procedural device of accepting appointment as Steward of the Chiltern Hundreds, triggering the by-election.
+
+The 2012–13 Texas season was the first for the Strikers, Beaumont's first professional soccer team. The team struggled early on but split its final six regular season matches, finishing with a 3–13 record. While they failed to advance to the postseason, the franchise fared better at the box office, placing seventh in the 19-team league for average home attendance in their first year.
+
+Apoorva Mandavilli is an American investigative journalist whose work has focused on medical science. During the COVID-19 pandemic, she joined The New York Times as a health and science writer. In the spring of 2019, she was writer-in-residence at the University of Wisconsin, where she joined a panel discussion on vaccine refusal while writing about containing a measles outbreak in Lowell, Massachusetts.
+
+Therese Anne Fowler (born April 22, 1967) is a contemporary American author. She is best known for Z: A Novel of Zelda Fitzgerald, published in 2013. The work has been adapted for television by Killer Films and Amazon Studios, with Christina Ricci and David Hoflin in the roles of Zelda and F. Scott Fitzgerald. The series, titled Z: The Beginning of Everything, was released on January 27, 2017.
+
+Silence is Goldfish is the third novel by Annabel Pitcher. It tells the story of a girl named Tess who, upon discovering a family secret, decides to stop talking as a result of her rage. All her life she's had a pressure to please her parents and be a certain way, so decides to completely withdraw from everyone and everything she's ever known.
+
+Lloyd J. Reynolds (1902–1978) was an American calligrapher and professor at Reed College (1929–1969) who taught classes on creative writing, art, and calligraphy. Lloyd Reynolds was born in 1902 in Bemidji, Minnesota. He received a BA in Botany and Forestry from Oregon State University, then an English degree at the University of Oregon. He went on to receive an MA in English literature from the University of Oregon.
+
+Acromycter alcocki is an eel in the family Congridae (conger/garden eels). It was described by Charles Henry Gilbert and Frank Cramer in 1897, originally under the genus Promyllantor. It is a marine, deep water-dwelling eel which is known from Hawaii, in the eastern central Pacific Ocean. It dwells at a depth range of 388–640 metres. Males can reach a maximum total length of 25.3 centimetres.
+
+Tabouis was born in Paris in 1892, the daughter of Fernand Le Quesne (born 1856), a noted French painter. She was first educated at the Convent of the Assumption, a fashionable Parisian convent. When she was 13 years old, the 1905 French law on the Separation of the Churches and the State was passed. In her 1942 autobiography, she wrote that a few years later, the nuns were forbidden to teach students. She left the convent school and went to public high school, where she specialized in archeology and Egyptology. She studied at the Faculté des Lettres in Paris and the School of Archeology at the Louvre. She wrote three popular books on the lives of Tutankhamen (1929), Nebuchadnezzar (1931), and Solomon (1936).
+
+In software engineering, gold is a linker for ELF files. It became an official GNU package and was added to binutils in March 2008 and first released in binutils version 2.19. gold was developed by Ian Lance Taylor and a small team at Google. The motivation for writing gold was to make a linker that is faster than the GNU linker, especially for large applications coded in C++.
+
+The elections were characterized by a good performance of the centre-right coalition and many losses for the centre-left coalition, which however won in the majority of municipalities with more than 15,000 inhabitants, but lost in the most important cities like Genoa, L'Aquila and Parma; while the Five Star Movement was excluded from the runoffs in all the most important cities.
+
+User request: Hi! I'm really interested in Chinese culture and I would like to learn some Mandarin. Can you provide me with translations and conversations to help me learn?
+
+Reply with {"tool": "<name>"}, using one tool name exactly as written above.
+
+===== q19488, c = 0 =====
+You choose the single best tool for a user request. Answer with JSON only.
+
+Background notes (not tools):
+Lone Frank (born Lone Frank Pedersen 1966 in Århus) is a Danish science journalist, author and PhD in neurobiology. Since 1998 she has written for newspapers. She is also a commentator and lecturer and has worked in radio and television; including organized and participated in science series on television, talking about controversial issues such as heritability of IQ and race and intelligence. She received her master's degree in biology on a thesis about "the transcriptional regulation of glutamate receptors in cerebral ischemia" from Aarhus University in 1992.
+
+Li's family is of Hakka descent and originates from Wuping County, moving to Taiwan in 1949. Li Yuan was born in Monga, Taipei, on 31 October 1951. His father was a statistician and his mother taught writing at National Taiwan Normal University, later becoming a journalist. Li's father gave his eldest son the pen name Hsiao Yeh, and both parents encouraged him to write. Li read classics such as War and Peace and The Old Man and the Sea at the age of 11, at the behest of his father and was forced to write reports on them afterward, though Li preferred to draw cartoons and perform plays instead.
+
+The crescent-tail hogfish (Bodianus sepiacaudus), also known as the candy cane hogfish or Pacific redstriped hogfish, is a species of wrasse native to the Pacific Ocean from Sulawesi to the Line Islands. It can be found in groups at depths from . This species can reach in standard length. Juveniles are white and black. Adults are white with four broad red stripes, suffused with black on caudal peduncle and caudal fin. It can be found in the aquarium trade.
+
+Ir. Herling Laoh (1902 – 1912 – 15 March 1970), was a Christian Indonesian politician, bureaucrat and entrepreneur from what is today the province North Sulawesi. A member of the nationalistic Indonesian National Party (PNI), he served in a number of cabinet posts during the Indonesian National Revolution, including as Minister of Transportation and Minister of Public Works and Housing. Born to a goldsmith and his wife, in Tompaso, Dutch East Indies. He was the younger brother of Frits Laoh, who would become a politician later in life. He studied at the Technische Hoogeschool te Bandoeng (THB), and graduated in 1928.
+
+Rhodora (1905 – 1921) was an Irish Thoroughbred racehorse and broodmare. She was one of the best juvenile fillies in the British Isles in 1907 when she won three of her six races including a victory over strong male opposition in the Dewhurst Stakes. In the following year she won the 1000 Guineas but was brought down when favourite for the Epsom Oaks. She won two more races in Ireland before her racing career was ended by injury. She was retired from racing to become a broodmare, but none of her produce survived long after birth.
+
+Bartiromo worked at CNN as a producer for five years before joining CNBC in 1993, where she worked on-air for 20 years. With CNBC, she was the host of Closing Bell and On the Money with Maria Bartiromo. She was the first television journalist to deliver live television reports from the floor of the New York Stock Exchange. She has won several awards for her work on these programs, including two Emmy Awards. Nicknamed the "Money Honey", she garnered considerable attention within the financial industry in addition to the media. Her work for CNBC was largely non-political in its subject matter and approach. She sits on the boards of a number of non-profit and civic organizations.
+
+Erika Burgess (born 1 October 1984 in New Plymouth, New Zealand) is a New Zealand netball player. Burgess plays for the Southern Steel in the ANZ Championship, having previously played for the Western Flyers (2003–06) and Southern Sting (2007) in the National Bank Cup. A former member of the New Zealand A squad, Burgess made the extended training squad for the Silver Ferns, although has yet to make it into the senior team.
+
+1989 saw the formation of the State Basketball League (SBL) with both a men's and women's competition. Perth, trading as the Redbacks, entered a team into both the Men's SBL and Women's SBL. Both teams were successful in winning inaugural championships in 1989, with the men's team defending their title in 1990. Future NBA player Luc Longley was a member of the Redbacks' back-to-back championship squads.
+
+A vlog (), also known as a video blog or video log, is a form of blog for which the medium is video. Vlog entries often combine embedded video (or a video link) with supporting text, images, and other metadata. Entries can be recorded in one take or cut into multiple parts. The vlog category is popular on the video-sharing platform YouTube.
+
+Neckar was launched on 8 December 1900 at Geestemünde, Germany, by Joh. C. Tecklenborg and was owned and operated by North German Lloyd. Neckar was 500 feet long, had twin screw propulsion and quadruple expansion engines. During 1900–1914, she was the third largest transporter of steerage passengers (nearly all immigrants) to the United States, most of whom disembarked in New York and Baltimore. In the North Atlantic at the outbreak of World War I in the summer of 1914, the passenger and freight liner sought sanctuary at the neutral port, Baltimore, Maryland—lest she fall prey to the warships of the Royal Navy—and was interned, ostensibly for the duration of the conflict.
+
+In the third century many Germanic peoples invaded the Roman Empire and plundered the border regions. Among these, the Goths were the largest group crossing the Roman borders and devastating the Balkan peninsula. They also raided the coasts of the Black Sea and the Aegean Sea. Emperor Aurelian, the former magister equitum of emperor Claudius Gothicus, who had died of the plague, was occupied fighting the dead emperor’s brother Quintillus for the Roman throne and later fighting against the Vandals and Juthungi in Italy. The Tervings under their leader Cannabaudes took advantage of this situation and devastated the provinces of the lower Danube and sacked some cities.
+
+On November 7, 1957, a potent trough passed over the Central United States. Meanwhile, a vigorous subtropical jet stream—possibly related to ongoing El Niño conditions—bearing winds of up to impinged on South Texas. By the evening, high levels of wind shear and atmospheric instability over Southeast Texas and adjourning portions of Louisiana were conducive to the formation of tornado-generating supercells; among these variables were CAPE values of up to 2,500 j/kg, high dew points that reached the lower 70s °F, precipitable water values of up to , and deep-layer wind shear of up to .
+
+Available tools:
+reflect_notes: Creates a Reflect note.
+Zapier: Interact with over 5,000+ apps like Google Sheets, Gmail, HubSpot, Salesforce, and thousands more.
+crafty_clues: Guess the words that the AI craftily clues for you. Add restrictions to make the game more interesting!
+EarthquakeTool: Provides real-time earthquake notifications and news.
+Discount: Discover discounts and coupon codes to save money on products.
+LawTool: Enables quick search functionality for relevant laws.
+Bohita: Create apparel with any image you can describe! Get it delivered right to your door.
+word_sneak: The AI has to sneak 3 secret words into your conversation. Guess the words to win the game!
+TripTool: Offer discounted hotel and accommodation bookings, along with personalized hotel and product searches, travel planning, image editing, and more, helping users easily plan their trips and find accommodation and transportation options.
+rephrase: Type 'perfect' to craft the perfect prompt, every time.
+QuiverQuantitative: Access data on congressional stock trading, lobbying, insider trading, and proposed legislation.
+tira: Shop Tira for top beauty brands! Explore cosmetics, health products & more online. Your beauty store awaits.
+ai_council: The AI council assesses queries through various agents, offering insights from many perspectives.
+heygen: Meet HeyGen - The best AI video generation platform for your team.
+CharityTool: Empower your charitable endeavors by accessing a comprehensive platform featuring nonprofit organization data, including their mission, key personnel, ratings, and financial information.
+RestaurantBookingTool: Tool for booking restaurant
+EmailByNylas: Connect with any email provider and engage with your email data seamlessly.
+dart: Project management on autopilot.
+PolishTool: Elevate your content with our AI-powered tool, which utilizes advanced rewriting techniques to create more human-like expressions and foster creative inspiration.
+jini: Get factual, knowledge-base and real-time information. 
+ Search news, images, videos, music, apps, pages and facts.
+
+Background notes (not tools):
+Pascal is a lunar impact crater that lies near the northern limb of the Moon, on the western side of the pole. It is located to the north of the eroded crater Desargues, and just east of Brianchon. Pascal can be located by finding the crater Carpenter and then following the surface to the northwest towards the limb. However the visibility of this formation can be affected by libration.
+
+Nikolsky AM (1900). "Reptiles, amphibies [sic] et poissons, recueillis pendant le voyage de Mr. N. A. Zaroudny en 1898 dans la Perse ". Annuaire du Musée Zoologique de l'Académie Impériale des Sciences de St. Pétersbourg 24 (4): 376-417 + Plate XX. (Gymnodactylus agamuroides, new species, pp. 384-385). (Text in Russian, diagnoses and localities in Latin, title in French and Russian).
+
+Apart from the town of Lipsko, Gmina Lipsko contains the villages and settlements of Babilon, Borowo, Boży Dar, Dąbrówka, Daniszów, Długowola Druga, Długowola Pierwsza, Gołębiów, Gruszczyn, Helenów, Huta, Jakubówka, Jelonek, Józefów, Katarzynów, Krępa Górna, Krępa Kościelna, Leopoldów, Leszczyny, Lipa-Krępa, Lipa-Miklas, Lucjanów, Małgorzacin, Maruszów, Maziarze, Nowa Wieś, Poręba, Ratyniec, Śląsko, Szymanów, Tomaszówka, Walentynów, Wiśniówek, Wola Solecka Druga, Wola Solecka Pierwsza, Wólka and Zofiówka.
+
+The President of Ireland has the right to appoint a maximum of seven members of the Council of State, which advises the President in exercising certain reserve powers. As well as the seven (or fewer) appointees, the Council has seven ex officio members and a variable number of life members by right of former office. An appointed member's term ends when the President's term ends, although a new or re-elected President may re-appoint members. If an appointed member accedes to one of the positions conferring ex officio membership of the Council, this creates a vacancy which the President may fill via another appointment.
+
+The film begins with Michael collecting and swallowing a large amount of pills. Briefly debating to write a suicide note, he decides against it. He wakes in a hospital, where he meets fellow patients Hunter, Rachel, and Joe. They invite him into their group and warn him about Hattie, a demon that stalks suicidal patients. He's told to always keep a cup of water nearby, as Hattie hates water, and that she will kill anyone that comes between her and her chosen victim. Michael shares an attraction with Hunter, particularly after he becomes Michael's roommate. Hunter gives him more information about Hattie, specifically that she is also warded away by suicide notes.
+
+Biscet was given a 25-year prison sentence in Cuba for allegedly committing crimes against the sovereignty and the integrity of the Cuban territory. Despite appeals from the United Nations, foreign governments, and international human rights organizations, the Cuban Government refused to release Biscet until March 11, 2011. In recognition of his "advocacy efforts for human rights and democracy" in Cuba, Biscet was presented with the Presidential Medal of Freedom in 2007 by U.S. President George W. Bush.
+
+Holism in science, holistic science, or methodological holism is an approach to research that emphasizes the study of complex systems. Systems are approached as coherent wholes whose component parts are best understood in context and in relation to both each other and to the whole. Holism typically stands in contrast with reductionism, which describes systems by dividing them into smaller components in order to understand them through their elemental properties.
+
+The most common type of residence in the neighbourhood, according to the 2005 municipal census, is the single-family dwelling. These account for seven out of every ten (70%) of all the residences in the neighbourhood. Duplexes are the next most common, accounting for another one out every seven (14%) of all the residences in the neighbourhood. The remaining residences are divided almost equally between row houses (8%) and apartment style condominiums in low-rise buildings with fewer than five stories (8%). Substantially all (96%) residences in the neighbourhood are owner-occupied.
+
+The first school of La Loche was a one-room whitewashed log building set on a loose stone foundation. It was built by Aime Janvier and Little Joe Montgrand in 1940 by the lake on the grounds of the present Ducharme School. The first teacher in 1941 was Peter Klotz, followed by Alex Sebulskey in 1942 and Sister Therese Arcand s.g.m. in 1943. Called the La Loche Community Day School, this school had 23 students in 1942 and 47 students in 1944.
+
+Wysall is a village and civil parish in Nottinghamshire, England. It is south of Nottingham. According to the 2001 census it had a population of 321, including Thorpe-on-the-Glebe and increasing to 431 at the 2011 census. Holy Trinity Church, Wysall is Norman, with a thirteenth-century tower with spire and a fourteenth-century chancel. The wooden ladder into the bell-chamber of the tower is also thirteenth century.
+
+In 1982 Dr Alan Howard, together with his son Jon, formed the Howard Foundation into which all royalties and profits from worldwide sales of the Cambridge Diet and other intellectual property rights were paid. The Foundation currently focuses on biomedical research and philanthropy. The Foundation sponsors research into human nutrition and conferences on obesity, prostate cancer, creatine, and on macular carotenoids.
+
+During the illegal immigrants agitations in Assam and northeast states in the late 1980s and early 1990s which were also spread across the other states of the northeast including Manipur, he as the leader of All Manipur Students’ Union (AMSU) along with student leaders like Sarbananda Sonowal of All Assam Students Union (AASU) spearheaded the agitation. He is the vice-President of Manipur Olympic Association (MOA). He also held the post of President Manipur Table Tennis Association.
+
+Northeastern University station (signed as Northeastern) is a surface-level trolley stop on the MBTA Green Line. It is located in a dedicated median along Huntington Avenue in Boston, between Opera Place and Forsyth Street, and is adjacent to the Krentzman Quad on the campus of Northeastern University. It is the first surface-level stop going outbound along the Green Line E branch; trolleys rise from a portal located between Opera Place and Gainsborough Street and continue along the surface down Huntington Avenue towards Mission Hill.
+
+User request: How to automatically update the project status to all the stakeholders?
+
+Reply with {"tool": "<name>"}, using one tool name exactly as written above.
+
+===== q19488, c = 4 =====
+You choose the single best tool for a user request. Answer with JSON only.
+
+Background notes (not tools):
+Lone Frank (born Lone Frank Pedersen 1966 in Århus) is a Danish science journalist, author and PhD in neurobiology. Since 1998 she has written for newspapers. She is also a commentator and lecturer and has worked in radio and television; including organized and participated in science series on television, talking about controversial issues such as heritability of IQ and race and intelligence. She received her master's degree in biology on a thesis about "the transcriptional regulation of glutamate receptors in cerebral ischemia" from Aarhus University in 1992.
+
+Li's family is of Hakka descent and originates from Wuping County, moving to Taiwan in 1949. Li Yuan was born in Monga, Taipei, on 31 October 1951. His father was a statistician and his mother taught writing at National Taiwan Normal University, later becoming a journalist. Li's father gave his eldest son the pen name Hsiao Yeh, and both parents encouraged him to write. Li read classics such as War and Peace and The Old Man and the Sea at the age of 11, at the behest of his father and was forced to write reports on them afterward, though Li preferred to draw cartoons and perform plays instead.
+
+The crescent-tail hogfish (Bodianus sepiacaudus), also known as the candy cane hogfish or Pacific redstriped hogfish, is a species of wrasse native to the Pacific Ocean from Sulawesi to the Line Islands. It can be found in groups at depths from . This species can reach in standard length. Juveniles are white and black. Adults are white with four broad red stripes, suffused with black on caudal peduncle and caudal fin. It can be found in the aquarium trade.
+
+Ir. Herling Laoh (1902 – 1912 – 15 March 1970), was a Christian Indonesian politician, bureaucrat and entrepreneur from what is today the province North Sulawesi. A member of the nationalistic Indonesian National Party (PNI), he served in a number of cabinet posts during the Indonesian National Revolution, including as Minister of Transportation and Minister of Public Works and Housing. Born to a goldsmith and his wife, in Tompaso, Dutch East Indies. He was the younger brother of Frits Laoh, who would become a politician later in life. He studied at the Technische Hoogeschool te Bandoeng (THB), and graduated in 1928.
+
+Rhodora (1905 – 1921) was an Irish Thoroughbred racehorse and broodmare. She was one of the best juvenile fillies in the British Isles in 1907 when she won three of her six races including a victory over strong male opposition in the Dewhurst Stakes. In the following year she won the 1000 Guineas but was brought down when favourite for the Epsom Oaks. She won two more races in Ireland before her racing career was ended by injury. She was retired from racing to become a broodmare, but none of her produce survived long after birth.
+
+Bartiromo worked at CNN as a producer for five years before joining CNBC in 1993, where she worked on-air for 20 years. With CNBC, she was the host of Closing Bell and On the Money with Maria Bartiromo. She was the first television journalist to deliver live television reports from the floor of the New York Stock Exchange. She has won several awards for her work on these programs, including two Emmy Awards. Nicknamed the "Money Honey", she garnered considerable attention within the financial industry in addition to the media. Her work for CNBC was largely non-political in its subject matter and approach. She sits on the boards of a number of non-profit and civic organizations.
+
+Erika Burgess (born 1 October 1984 in New Plymouth, New Zealand) is a New Zealand netball player. Burgess plays for the Southern Steel in the ANZ Championship, having previously played for the Western Flyers (2003–06) and Southern Sting (2007) in the National Bank Cup. A former member of the New Zealand A squad, Burgess made the extended training squad for the Silver Ferns, although has yet to make it into the senior team.
+
+1989 saw the formation of the State Basketball League (SBL) with both a men's and women's competition. Perth, trading as the Redbacks, entered a team into both the Men's SBL and Women's SBL. Both teams were successful in winning inaugural championships in 1989, with the men's team defending their title in 1990. Future NBA player Luc Longley was a member of the Redbacks' back-to-back championship squads.
+
+A vlog (), also known as a video blog or video log, is a form of blog for which the medium is video. Vlog entries often combine embedded video (or a video link) with supporting text, images, and other metadata. Entries can be recorded in one take or cut into multiple parts. The vlog category is popular on the video-sharing platform YouTube.
+
+Neckar was launched on 8 December 1900 at Geestemünde, Germany, by Joh. C. Tecklenborg and was owned and operated by North German Lloyd. Neckar was 500 feet long, had twin screw propulsion and quadruple expansion engines. During 1900–1914, she was the third largest transporter of steerage passengers (nearly all immigrants) to the United States, most of whom disembarked in New York and Baltimore. In the North Atlantic at the outbreak of World War I in the summer of 1914, the passenger and freight liner sought sanctuary at the neutral port, Baltimore, Maryland—lest she fall prey to the warships of the Royal Navy—and was interned, ostensibly for the duration of the conflict.
+
+In the third century many Germanic peoples invaded the Roman Empire and plundered the border regions. Among these, the Goths were the largest group crossing the Roman borders and devastating the Balkan peninsula. They also raided the coasts of the Black Sea and the Aegean Sea. Emperor Aurelian, the former magister equitum of emperor Claudius Gothicus, who had died of the plague, was occupied fighting the dead emperor’s brother Quintillus for the Roman throne and later fighting against the Vandals and Juthungi in Italy. The Tervings under their leader Cannabaudes took advantage of this situation and devastated the provinces of the lower Danube and sacked some cities.
+
+On November 7, 1957, a potent trough passed over the Central United States. Meanwhile, a vigorous subtropical jet stream—possibly related to ongoing El Niño conditions—bearing winds of up to impinged on South Texas. By the evening, high levels of wind shear and atmospheric instability over Southeast Texas and adjourning portions of Louisiana were conducive to the formation of tornado-generating supercells; among these variables were CAPE values of up to 2,500 j/kg, high dew points that reached the lower 70s °F, precipitable water values of up to , and deep-layer wind shear of up to .
+
+Pascal is a lunar impact crater that lies near the northern limb of the Moon, on the western side of the pole. It is located to the north of the eroded crater Desargues, and just east of Brianchon. Pascal can be located by finding the crater Carpenter and then following the surface to the northwest towards the limb. However the visibility of this formation can be affected by libration.
+
+Nikolsky AM (1900). "Reptiles, amphibies [sic] et poissons, recueillis pendant le voyage de Mr. N. A. Zaroudny en 1898 dans la Perse ". Annuaire du Musée Zoologique de l'Académie Impériale des Sciences de St. Pétersbourg 24 (4): 376-417 + Plate XX. (Gymnodactylus agamuroides, new species, pp. 384-385). (Text in Russian, diagnoses and localities in Latin, title in French and Russian).
+
+Apart from the town of Lipsko, Gmina Lipsko contains the villages and settlements of Babilon, Borowo, Boży Dar, Dąbrówka, Daniszów, Długowola Druga, Długowola Pierwsza, Gołębiów, Gruszczyn, Helenów, Huta, Jakubówka, Jelonek, Józefów, Katarzynów, Krępa Górna, Krępa Kościelna, Leopoldów, Leszczyny, Lipa-Krępa, Lipa-Miklas, Lucjanów, Małgorzacin, Maruszów, Maziarze, Nowa Wieś, Poręba, Ratyniec, Śląsko, Szymanów, Tomaszówka, Walentynów, Wiśniówek, Wola Solecka Druga, Wola Solecka Pierwsza, Wólka and Zofiówka.
+
+The President of Ireland has the right to appoint a maximum of seven members of the Council of State, which advises the President in exercising certain reserve powers. As well as the seven (or fewer) appointees, the Council has seven ex officio members and a variable number of life members by right of former office. An appointed member's term ends when the President's term ends, although a new or re-elected President may re-appoint members. If an appointed member accedes to one of the positions conferring ex officio membership of the Council, this creates a vacancy which the President may fill via another appointment.
+
+The film begins with Michael collecting and swallowing a large amount of pills. Briefly debating to write a suicide note, he decides against it. He wakes in a hospital, where he meets fellow patients Hunter, Rachel, and Joe. They invite him into their group and warn him about Hattie, a demon that stalks suicidal patients. He's told to always keep a cup of water nearby, as Hattie hates water, and that she will kill anyone that comes between her and her chosen victim. Michael shares an attraction with Hunter, particularly after he becomes Michael's roommate. Hunter gives him more information about Hattie, specifically that she is also warded away by suicide notes.
+
+Biscet was given a 25-year prison sentence in Cuba for allegedly committing crimes against the sovereignty and the integrity of the Cuban territory. Despite appeals from the United Nations, foreign governments, and international human rights organizations, the Cuban Government refused to release Biscet until March 11, 2011. In recognition of his "advocacy efforts for human rights and democracy" in Cuba, Biscet was presented with the Presidential Medal of Freedom in 2007 by U.S. President George W. Bush.
+
+Holism in science, holistic science, or methodological holism is an approach to research that emphasizes the study of complex systems. Systems are approached as coherent wholes whose component parts are best understood in context and in relation to both each other and to the whole. Holism typically stands in contrast with reductionism, which describes systems by dividing them into smaller components in order to understand them through their elemental properties.
+
+The most common type of residence in the neighbourhood, according to the 2005 municipal census, is the single-family dwelling. These account for seven out of every ten (70%) of all the residences in the neighbourhood. Duplexes are the next most common, accounting for another one out every seven (14%) of all the residences in the neighbourhood. The remaining residences are divided almost equally between row houses (8%) and apartment style condominiums in low-rise buildings with fewer than five stories (8%). Substantially all (96%) residences in the neighbourhood are owner-occupied.
+
+Available tools:
+EmailByNylas: Connect with any email provider and engage with your email data seamlessly.
+WebsiteTool: Quickly create and deploy websites, and publish content on them.
+ai_council: The AI council assesses queries through various agents, offering insights from many perspectives.
+jini: Get factual, knowledge-base and real-time information. 
+ Search news, images, videos, music, apps, pages and facts.
+PolishTool: Elevate your content with our AI-powered tool, which utilizes advanced rewriting techniques to create more human-like expressions and foster creative inspiration.
+EarthquakeTool: Provides real-time earthquake notifications and news.
+reflect_notes: Creates a Reflect note.
+LarkBaseImporter: Importing data into Lark Base for further analysis and presentation. An easy-to-use data management solution.
+tira: Shop Tira for top beauty brands! Explore cosmetics, health products & more online. Your beauty store awaits.
+tailor_erp: A tool to help creating tailor-made ERP application.
+QuiverQuantitative: Access data on congressional stock trading, lobbying, insider trading, and proposed legislation.
+LawTool: Enables quick search functionality for relevant laws.
+TripTool: Offer discounted hotel and accommodation bookings, along with personalized hotel and product searches, travel planning, image editing, and more, helping users easily plan their trips and find accommodation and transportation options.
+aiAgents: Unleashing the power of multiple AIs: One goal, limitless productivity.
+Zapier: Interact with over 5,000+ apps like Google Sheets, Gmail, HubSpot, Salesforce, and thousands more.
+word_sneak: The AI has to sneak 3 secret words into your conversation. Guess the words to win the game!
+Discount: Discover discounts and coupon codes to save money on products.
+dart: Project management on autopilot.
+crafty_clues: Guess the words that the AI craftily clues for you. Add restrictions to make the game more interesting!
+CharityTool: Empower your charitable endeavors by accessing a comprehensive platform featuring nonprofit organization data, including their mission, key personnel, ratings, and financial information.
+
+Background notes (not tools):
+The first school of La Loche was a one-room whitewashed log building set on a loose stone foundation. It was built by Aime Janvier and Little Joe Montgrand in 1940 by the lake on the grounds of the present Ducharme School. The first teacher in 1941 was Peter Klotz, followed by Alex Sebulskey in 1942 and Sister Therese Arcand s.g.m. in 1943. Called the La Loche Community Day School, this school had 23 students in 1942 and 47 students in 1944.
+
+Wysall is a village and civil parish in Nottinghamshire, England. It is south of Nottingham. According to the 2001 census it had a population of 321, including Thorpe-on-the-Glebe and increasing to 431 at the 2011 census. Holy Trinity Church, Wysall is Norman, with a thirteenth-century tower with spire and a fourteenth-century chancel. The wooden ladder into the bell-chamber of the tower is also thirteenth century.
+
+In 1982 Dr Alan Howard, together with his son Jon, formed the Howard Foundation into which all royalties and profits from worldwide sales of the Cambridge Diet and other intellectual property rights were paid. The Foundation currently focuses on biomedical research and philanthropy. The Foundation sponsors research into human nutrition and conferences on obesity, prostate cancer, creatine, and on macular carotenoids.
+
+During the illegal immigrants agitations in Assam and northeast states in the late 1980s and early 1990s which were also spread across the other states of the northeast including Manipur, he as the leader of All Manipur Students’ Union (AMSU) along with student leaders like Sarbananda Sonowal of All Assam Students Union (AASU) spearheaded the agitation. He is the vice-President of Manipur Olympic Association (MOA). He also held the post of President Manipur Table Tennis Association.
+
+Northeastern University station (signed as Northeastern) is a surface-level trolley stop on the MBTA Green Line. It is located in a dedicated median along Huntington Avenue in Boston, between Opera Place and Forsyth Street, and is adjacent to the Krentzman Quad on the campus of Northeastern University. It is the first surface-level stop going outbound along the Green Line E branch; trolleys rise from a portal located between Opera Place and Gainsborough Street and continue along the surface down Huntington Avenue towards Mission Hill.
+
+User request: How to automatically update the project status to all the stakeholders?
+
+Reply with {"tool": "<name>"}, using one tool name exactly as written above.
+
+===== q02191, c = 0 =====
+You choose the single best tool for a user request. Answer with JSON only.
+
+Background notes (not tools):
+Shail played two seasons in the Canadian Soccer League, first at Hamilton Steelers before he joined Winnipeg Fury in 1987. He then moved to Worcester City before he earned a transfer to Yeovil Town and then on to Bristol City where he became first team Captain. He joined Kidderminster Harriers in 2000 before ending his career with his first club Worcester. Since retiring from football he has worked as a journalist for the Professional Footballers' Association.
+
+The Halls of the Dwarven Kings is an adventure set in the ruins of a vast dwarven city in which the player characters must find and retrieve the crown of an ancient dwarven king. It is designed to be used with any role-playing system; suggestions for converting statistics to systems similar to Advanced Dungeons & Dragons and RuneQuest are included.
+
+In November 1985, Goto went to the United States to wrestle. His first stop on his excursion was in Kansas City for the NWA Central States Wrestling. He'd also wrestle for Jim Crockett Promotions on shows within the area. In June 1986, Goto moved to Memphis, wrestling for Continental Wrestling Association, where he teamed with Akio Sato and managed by Tojo Yamamoto. While in the United States, he married female wrestler Despina Montagas. In 1988, he wrestled for World Wrestling Council in Puerto Rico. In 1989, he wrestled in Florida for Professional Wrestling Federation.
+
+Bartiromo worked at CNN as a producer for five years before joining CNBC in 1993, where she worked on-air for 20 years. With CNBC, she was the host of Closing Bell and On the Money with Maria Bartiromo. She was the first television journalist to deliver live television reports from the floor of the New York Stock Exchange. She has won several awards for her work on these programs, including two Emmy Awards. Nicknamed the "Money Honey", she garnered considerable attention within the financial industry in addition to the media. Her work for CNBC was largely non-political in its subject matter and approach. She sits on the boards of a number of non-profit and civic organizations.
+
+Fay's precursor disturbance was responsible for extensive rainfall and flash flooding in the Southeastern United States, especially within Georgia and South Carolina. After its landfall, Tropical Storm Fay brought high winds and stormy weather to much of the Mid-Atlantic states and the Northeastern United States, with the heaviest rains occurring west of Long Island. Six people were killed by rip currents and flooding related to the storm. Many interstates and other principal highways throughout the Philadelphia and New York City metropolitan areas were flooded and were left impassable, leading to widespread road closures and disruption to commuters. Uprooted trees and damaged power lines from windy conditions caused thousands of power outages in Pennsylvania and New Jersey. Total economic losses from Fay in the United States exceeded US$220 million.
+
+Georgia Buchanan (born 23 December 1990), known professionally as Call Me Loop, is an English singer and songwriter. Following the release of her debut single "Looking at You" in 2016, she independently released two extended plays, Call Me Loop (2017) and Drama (2019). In 2023, she announced her decision to stop releasing her own music and instead focus on writing material for other artists.
+
+Everything Means Nothing (stylized in all lowercase) is the fifth studio album by American singer Blackbear, released on August 21, 2020, by Beartrap, Alamo Records and Interscope Records. The entire album was produced by Blackbear and frequent collaborator Andrew Goldstein, alongside additional producers Aaron Harmon, Jordan Reyes and Marshmello, as well as guest appearances from singers Lauv and Trevor Daniel.
+
+Available tools:
+DataRetrievalTool: An tool that expands memory. It stores and retrieves user information to provide personalized assistance and generates real-time chat responses using the knowledge from the document collection.
+ProductSearch: Find products tailored to your preferences with personalized recommendations and smart filters for specific needs.
+DietTool: A tool that simplifies calorie counting, tracks diet, and provides insights from many restaurants and grocery stores. Explore recipe , menus, and cooking tips from millions of users, and access recipe consultations and ingredient delivery services from thousands of stores.
+Agones: Agones provides soccer (football) results for matches played all over the world in the past 15 years.
+chat_with_workspace: Chat with your Notion workspace.
+NewsTool: Stay connected to global events with our up-to-date news around the world.
+calculator: A calculator app that executes a given formula and returns a result. This app can execute basic and advanced operations.
+assetOvi: Search and preview millions of 3D assets for games, AIGC, AR/VR and others.
+local: Discover and support restaurants, shops & services near you.
+LarkBaseImporter: Importing data into Lark Base for further analysis and presentation. An easy-to-use data management solution.
+AutoInfra1: Talk to your Servers. Works with AWS, GCP, Azure, and anywhere you can ssh!
+dev: Recommending posts and members from DEV Community.
+ResearchHelper: Tool that offers additional functions beyond searching academic papers, such as generating mind maps, answering user questions and storing them in specific formats.
+noteable: Create notebooks in Python, SQL, and Markdown to explore data, visualize, and share notebooks with everyone.
+TripAdviceTool: A comprehensive travel assistantn that makes travel planning more vivid and practical. It offers tourism activities, accommodation and attraction recommendations, aiming to provide users with a more enjoyable and enriching travel experience through technology.
+magi_codex: Ask about Magic: The Gathering cards, rules and interactions.
+ResumeTool: Quickly create resumes and receive feedback on your resume.
+CTCP: Analyze eligibility criteria in ClinicalTrials.gov. Example input: nctid NCT05859269
+MusicTool: Create music playlists, search for music, and check out the latest music trends.
+recipe_retrieval: Discover recipe ideas, meal plans and cooking tips from Tasty's millions of users!
+
+Background notes (not tools):
+Built on a site originally set aside for the third phase of Basingstoke's shopping centre, The Anvil was built to tackle what was then seen as a 'cultural desert' in the Basingstoke area. The aim of the project was to raise the profile of the Borough and to establish it as a major regional centre with a range of first class facilities. Twenty years since its opening, it is still not exactly clear how effectively these aims have been fulfilled, but the Hall seems quite popular within the local area. The building's name reflects its unusual shape, particularly when seen from the western approach, as it vaguely resembles the horn end of a traditional blacksmith's anvil. It has also been likened to the bow of a ship.
+
+Rhodora (1905 – 1921) was an Irish Thoroughbred racehorse and broodmare. She was one of the best juvenile fillies in the British Isles in 1907 when she won three of her six races including a victory over strong male opposition in the Dewhurst Stakes. In the following year she won the 1000 Guineas but was brought down when favourite for the Epsom Oaks. She won two more races in Ireland before her racing career was ended by injury. She was retired from racing to become a broodmare, but none of her produce survived long after birth.
+
+In August 2018, Milošev joined the Serbian First League side Budućnost Dobanovci as a free player. He made his debut in the opening match of the 2018–19 Serbian First League campaign, against Bečej on 12 August 2018. In the second fixture match, played on 20 August same year, Milošev scored both goals in 2–0 away victory over Trayal. Milošev also scored in the next fixture, for 1–1 draw with Teleoptik.
+
+Igor Vladimirovich Nak (; born 6 August 1963, Moscow, Soviet Union) is a Russian government and political figure, head of the United Russia faction in the State Duma for the Yamalo-Nenets Autonomous Okrug, head of the Council of the Deputy Faction, Chairman of the Coordinating Committee of the Russian Union of Industrialists and Entrepreneurs in the Ural Federal District, deputy of the Tyumen Regional Duma for the single electoral district from the United Russia political party, entrepreneur, general director of Yamaltransstroy JSC, Kandidat of Technical Sciences, and Honorary Transport Engineer of Russia.
+
+Its predecessor business, Harrisons & Crosfield, was formed in 1844 as a tea merchant and traded under that name for 150 years. It became one of the leading British firms in the south-east Asia plantations industry before it gradually divested its interests in the post-colonial era. Diversification initially concentrated on chemicals, timber and builders’ merchants and animal foodstuffs. Eventually, the firm concentrated only on chemicals and changed its name to Elementis.
+
+Fourteen teams participated in the 2016–17 STOK Elite Division. All teams played against each other twice, once at their home and once away. The team with the most points at the end of the season crowned champions. The first three teams were promoted to the 2016–17 Cypriot Third Division and the last two teams were relegated to the regional leagues.
+
+The Hodna region has a length of about 120 km in an NW - SE direction and a width of about 80 km. It is characterized by the Chott El Hodna, an endorheic salt lake, in its centre with seasonal brackish and saline pools and marshes. A thin film of water collects during wet seasons on the level terrain of the large lake basin, which becomes a salt flat when it dries. The elevation of the lake's surface is slightly below 400 m, while the surrounding steppe-like plain, characterized by wadis and oases, averages between 500 and 600 meters in elevation in the communes near the lake.
+
+The aim of hprints is to make Nordic research available through an open access online electronic full text archive, but the limitation to Nordic countries is claimed to be mainly an initial restriction for funding reasons. The archive will primarily contain electronic research documents in the form of preprints, reprints, working papers, book chapters, conference reports, invited lecture manuscripts etc. The archive is set up, maintained and promoted by Copenhagen University Library and consortium members. The consortium original members were:
+
+HD 210277 b is an extrasolar planet orbiting the star HD 210277. It was discovered in September 1998 by the California and Carnegie Planet Search team using the highly successful radial velocity method. The planet is at least 24% more massive than Jupiter. The mean distance of the planet from the star is slightly more than Earth's distance from the Sun. However, the orbit is very eccentric, so at periastron this distance is almost halved, and at apastron it is as distant as Mars is from the Sun.
+
+Leidyosuchus (meaning "Leidy's crocodile") is an extinct genus of alligatoroid from the Late Cretaceous of Alberta. It was named in 1907 by Lawrence Lambe, and the type species is L. canadensis. It is known from a number of specimens from the middle Campanian age Dinosaur Park Formation. It was a medium-sized alligatorid, with a maximum skull length greater than 40 centimeters (16 in).
+
+Priyanka Dutt Chalasani (born 19 December 1984) is an Indian film producer known for her work in Telugu cinema. She is the daughter of C. Ashwini Dutt, a well known Indian film producer and the founder of Vyjayanthi Movies. Dutt studied film making from University of California, Los Angeles. She made her debut as a filmmaker at the age of 20 by co-producing the film Balu in 2004. She is the founder of Three Angels Studio, and has produced a short film titled; Yaadon Ki Baraat which was screened at the 2013 Cannes Film Festival.
+
+The Parrots (Prohibition of Import) Regulations, 1930 was created to prevent the importation of parrots into the UK following consideration by the permanent Committee of the Office international d'hygiène publique, after the appearance of psittacosis in the worldwide 1929–1930 psittacosis pandemic. It added further duties for port medical officers of health. Parrots for research were exempt, but not parrots brought home by serviceman.
+
+Gunn was born at Gravesend in Kent in 1921 and played some cricket for Gravesend Cricket Club during World War II. Towards the end of the war he played for Gravesend and the Army Command sides against an Australian Services team, and in July 1945 he first appeared for a Kent side in a one-day match against Northants, having played for the Club Cricket Conference earlier in the same month.
+
+She was the first Italian woman to hold concerts of percussion instruments and to teach them in State conservatories. Author of compositions and educational works, Clara Perra won several national auditions and an international competition, at the Orchestra of the Teatro di San Carlo in Naples. She played at the Italy on Stage festival in New York and in several concert tours she performed in repertoires ranging from classics transcribed for vibraphone, like Schumann, Bach and Mozart to the "classics" of contemporary music such as Varese and Cage (which, among other things, included the percussion part and the prepared piano of "Amores" performed for the first time ever in Naples).
+
+Park Royal was a railway station in Park Royal, London. It was opened by the Great Western Railway temporarily between 15 June 1903 and 5 July 1903 to serve an exhibition at the Royal Agricultural Showground at Park Royal services ran from Paddington to Ealing Broadway station via the Greenford loop at which time it was the only station on the line. The station opened again on 1 May 1904 when services on New North Main Line began. It closed on 27 September 1937 following the opening of along the line to the north-west in 1932.
+
+M is a 1951 American film noir directed by Joseph Losey. It is a remake of Fritz Lang's 1931 German film of the same title about a child murderer. This version shifts the location of action from Berlin to Los Angeles and changes the killer's name from Hans Beckert to Martin W. Harrow. Both versions of M were produced by Seymour Nebenzal, whose son, Harold, was associate producer of the 1951 version.
+
+Brown grew up in Chicago and attended Wilson College, where he met musicians such as Jack DeJohnette, Henry Threadgill, Roscoe Mitchell, and Joseph Jarman. He played piano in R&B and soul outfits into the 1960s, then switched to saxophone in 1965. He joined the AACM in 1971, and also played with The Awakening in the early 1970s. In 1974 he lost several teeth in a car crash, and temporarily switched to piano again until he recovered. He played sax later in the 1970s with McCoy Tyner, Don Patterson, and Sonny Stitt. In the 1980s, he worked with Lester Bowie, Von Freeman, Bobby Watson, and Anthony Braxton, and in 1989 he became a member of Kahil El'Zabar's trio.
+
+Anderson started his independent research as a research fellow at Magdalene College, Cambridge in 1990–1993, and conducted his research in 1993–1994 as SERC postdoctoral research fellow at ETH-Zürich, Switzerland. He returned to University of Oxford in 1994 as university lecturer in organic chemistry and tutor in Keble College. In 2004, he became professor of chemistry at the University of Oxford.
+
+User request: I need to find a reliable vacuum cleaner for my home. Which brands should I consider?
+
+Reply with {"tool": "<name>"}, using one tool name exactly as written above.
+
+===== q02191, c = 4 =====
+You choose the single best tool for a user request. Answer with JSON only.
+
+Background notes (not tools):
+Shail played two seasons in the Canadian Soccer League, first at Hamilton Steelers before he joined Winnipeg Fury in 1987. He then moved to Worcester City before he earned a transfer to Yeovil Town and then on to Bristol City where he became first team Captain. He joined Kidderminster Harriers in 2000 before ending his career with his first club Worcester. Since retiring from football he has worked as a journalist for the Professional Footballers' Association.
+
+The Halls of the Dwarven Kings is an adventure set in the ruins of a vast dwarven city in which the player characters must find and retrieve the crown of an ancient dwarven king. It is designed to be used with any role-playing system; suggestions for converting statistics to systems similar to Advanced Dungeons & Dragons and RuneQuest are included.
+
+In November 1985, Goto went to the United States to wrestle. His first stop on his excursion was in Kansas City for the NWA Central States Wrestling. He'd also wrestle for Jim Crockett Promotions on shows within the area. In June 1986, Goto moved to Memphis, wrestling for Continental Wrestling Association, where he teamed with Akio Sato and managed by Tojo Yamamoto. While in the United States, he married female wrestler Despina Montagas. In 1988, he wrestled for World Wrestling Council in Puerto Rico. In 1989, he wrestled in Florida for Professional Wrestling Federation.
+
+Bartiromo worked at CNN as a producer for five years before joining CNBC in 1993, where she worked on-air for 20 years. With CNBC, she was the host of Closing Bell and On the Money with Maria Bartiromo. She was the first television journalist to deliver live television reports from the floor of the New York Stock Exchange. She has won several awards for her work on these programs, including two Emmy Awards. Nicknamed the "Money Honey", she garnered considerable attention within the financial industry in addition to the media. Her work for CNBC was largely non-political in its subject matter and approach. She sits on the boards of a number of non-profit and civic organizations.
+
+Fay's precursor disturbance was responsible for extensive rainfall and flash flooding in the Southeastern United States, especially within Georgia and South Carolina. After its landfall, Tropical Storm Fay brought high winds and stormy weather to much of the Mid-Atlantic states and the Northeastern United States, with the heaviest rains occurring west of Long Island. Six people were killed by rip currents and flooding related to the storm. Many interstates and other principal highways throughout the Philadelphia and New York City metropolitan areas were flooded and were left impassable, leading to widespread road closures and disruption to commuters. Uprooted trees and damaged power lines from windy conditions caused thousands of power outages in Pennsylvania and New Jersey. Total economic losses from Fay in the United States exceeded US$220 million.
+
+Georgia Buchanan (born 23 December 1990), known professionally as Call Me Loop, is an English singer and songwriter. Following the release of her debut single "Looking at You" in 2016, she independently released two extended plays, Call Me Loop (2017) and Drama (2019). In 2023, she announced her decision to stop releasing her own music and instead focus on writing material for other artists.
+
+Everything Means Nothing (stylized in all lowercase) is the fifth studio album by American singer Blackbear, released on August 21, 2020, by Beartrap, Alamo Records and Interscope Records. The entire album was produced by Blackbear and frequent collaborator Andrew Goldstein, alongside additional producers Aaron Harmon, Jordan Reyes and Marshmello, as well as guest appearances from singers Lauv and Trevor Daniel.
+
+Built on a site originally set aside for the third phase of Basingstoke's shopping centre, The Anvil was built to tackle what was then seen as a 'cultural desert' in the Basingstoke area. The aim of the project was to raise the profile of the Borough and to establish it as a major regional centre with a range of first class facilities. Twenty years since its opening, it is still not exactly clear how effectively these aims have been fulfilled, but the Hall seems quite popular within the local area. The building's name reflects its unusual shape, particularly when seen from the western approach, as it vaguely resembles the horn end of a traditional blacksmith's anvil. It has also been likened to the bow of a ship.
+
+Available tools:
+ProductComparison: Compare multiple product options for informed decisions.
+ProductSearch: Find products tailored to your preferences with personalized recommendations and smart filters for specific needs.
+local: Discover and support restaurants, shops & services near you.
+magi_codex: Ask about Magic: The Gathering cards, rules and interactions.
+CTCP: Analyze eligibility criteria in ClinicalTrials.gov. Example input: nctid NCT05859269
+GiftTool: Provide suggestions for gift selection.
+chat_with_workspace: Chat with your Notion workspace.
+MusicTool: Create music playlists, search for music, and check out the latest music trends.
+DataRetrievalTool: An tool that expands memory. It stores and retrieves user information to provide personalized assistance and generates real-time chat responses using the knowledge from the document collection.
+recipe_retrieval: Discover recipe ideas, meal plans and cooking tips from Tasty's millions of users!
+calculator: A calculator app that executes a given formula and returns a result. This app can execute basic and advanced operations.
+DietTool: A tool that simplifies calorie counting, tracks diet, and provides insights from many restaurants and grocery stores. Explore recipe , menus, and cooking tips from millions of users, and access recipe consultations and ingredient delivery services from thousands of stores.
+LarkBaseImporter: Importing data into Lark Base for further analysis and presentation. An easy-to-use data management solution.
+dev: Recommending posts and members from DEV Community.
+TripAdviceTool: A comprehensive travel assistantn that makes travel planning more vivid and practical. It offers tourism activities, accommodation and attraction recommendations, aiming to provide users with a more enjoyable and enriching travel experience through technology.
+Discount: Discover discounts and coupon codes to save money on products.
+assetOvi: Search and preview millions of 3D assets for games, AIGC, AR/VR and others.
+AutoInfra1: Talk to your Servers. Works with AWS, GCP, Azure, and anywhere you can ssh!
+ResearchHelper: Tool that offers additional functions beyond searching academic papers, such as generating mind maps, answering user questions and storing them in specific formats.
+ImageSearch: Discover complimentary images to enhance your generated article or to highlight specific paragraphs from Unsplash.
+
+Background notes (not tools):
+Rhodora (1905 – 1921) was an Irish Thoroughbred racehorse and broodmare. She was one of the best juvenile fillies in the British Isles in 1907 when she won three of her six races including a victory over strong male opposition in the Dewhurst Stakes. In the following year she won the 1000 Guineas but was brought down when favourite for the Epsom Oaks. She won two more races in Ireland before her racing career was ended by injury. She was retired from racing to become a broodmare, but none of her produce survived long after birth.
+
+In August 2018, Milošev joined the Serbian First League side Budućnost Dobanovci as a free player. He made his debut in the opening match of the 2018–19 Serbian First League campaign, against Bečej on 12 August 2018. In the second fixture match, played on 20 August same year, Milošev scored both goals in 2–0 away victory over Trayal. Milošev also scored in the next fixture, for 1–1 draw with Teleoptik.
+
+Igor Vladimirovich Nak (; born 6 August 1963, Moscow, Soviet Union) is a Russian government and political figure, head of the United Russia faction in the State Duma for the Yamalo-Nenets Autonomous Okrug, head of the Council of the Deputy Faction, Chairman of the Coordinating Committee of the Russian Union of Industrialists and Entrepreneurs in the Ural Federal District, deputy of the Tyumen Regional Duma for the single electoral district from the United Russia political party, entrepreneur, general director of Yamaltransstroy JSC, Kandidat of Technical Sciences, and Honorary Transport Engineer of Russia.
+
+Its predecessor business, Harrisons & Crosfield, was formed in 1844 as a tea merchant and traded under that name for 150 years. It became one of the leading British firms in the south-east Asia plantations industry before it gradually divested its interests in the post-colonial era. Diversification initially concentrated on chemicals, timber and builders’ merchants and animal foodstuffs. Eventually, the firm concentrated only on chemicals and changed its name to Elementis.
+
+Fourteen teams participated in the 2016–17 STOK Elite Division. All teams played against each other twice, once at their home and once away. The team with the most points at the end of the season crowned champions. The first three teams were promoted to the 2016–17 Cypriot Third Division and the last two teams were relegated to the regional leagues.
+
+The Hodna region has a length of about 120 km in an NW - SE direction and a width of about 80 km. It is characterized by the Chott El Hodna, an endorheic salt lake, in its centre with seasonal brackish and saline pools and marshes. A thin film of water collects during wet seasons on the level terrain of the large lake basin, which becomes a salt flat when it dries. The elevation of the lake's surface is slightly below 400 m, while the surrounding steppe-like plain, characterized by wadis and oases, averages between 500 and 600 meters in elevation in the communes near the lake.
+
+The aim of hprints is to make Nordic research available through an open access online electronic full text archive, but the limitation to Nordic countries is claimed to be mainly an initial restriction for funding reasons. The archive will primarily contain electronic research documents in the form of preprints, reprints, working papers, book chapters, conference reports, invited lecture manuscripts etc. The archive is set up, maintained and promoted by Copenhagen University Library and consortium members. The consortium original members were:
+
+HD 210277 b is an extrasolar planet orbiting the star HD 210277. It was discovered in September 1998 by the California and Carnegie Planet Search team using the highly successful radial velocity method. The planet is at least 24% more massive than Jupiter. The mean distance of the planet from the star is slightly more than Earth's distance from the Sun. However, the orbit is very eccentric, so at periastron this distance is almost halved, and at apastron it is as distant as Mars is from the Sun.
+
+Leidyosuchus (meaning "Leidy's crocodile") is an extinct genus of alligatoroid from the Late Cretaceous of Alberta. It was named in 1907 by Lawrence Lambe, and the type species is L. canadensis. It is known from a number of specimens from the middle Campanian age Dinosaur Park Formation. It was a medium-sized alligatorid, with a maximum skull length greater than 40 centimeters (16 in).
+
+Priyanka Dutt Chalasani (born 19 December 1984) is an Indian film producer known for her work in Telugu cinema. She is the daughter of C. Ashwini Dutt, a well known Indian film producer and the founder of Vyjayanthi Movies. Dutt studied film making from University of California, Los Angeles. She made her debut as a filmmaker at the age of 20 by co-producing the film Balu in 2004. She is the founder of Three Angels Studio, and has produced a short film titled; Yaadon Ki Baraat which was screened at the 2013 Cannes Film Festival.
+
+The Parrots (Prohibition of Import) Regulations, 1930 was created to prevent the importation of parrots into the UK following consideration by the permanent Committee of the Office international d'hygiène publique, after the appearance of psittacosis in the worldwide 1929–1930 psittacosis pandemic. It added further duties for port medical officers of health. Parrots for research were exempt, but not parrots brought home by serviceman.
+
+Gunn was born at Gravesend in Kent in 1921 and played some cricket for Gravesend Cricket Club during World War II. Towards the end of the war he played for Gravesend and the Army Command sides against an Australian Services team, and in July 1945 he first appeared for a Kent side in a one-day match against Northants, having played for the Club Cricket Conference earlier in the same month.
+
+She was the first Italian woman to hold concerts of percussion instruments and to teach them in State conservatories. Author of compositions and educational works, Clara Perra won several national auditions and an international competition, at the Orchestra of the Teatro di San Carlo in Naples. She played at the Italy on Stage festival in New York and in several concert tours she performed in repertoires ranging from classics transcribed for vibraphone, like Schumann, Bach and Mozart to the "classics" of contemporary music such as Varese and Cage (which, among other things, included the percussion part and the prepared piano of "Amores" performed for the first time ever in Naples).
+
+Park Royal was a railway station in Park Royal, London. It was opened by the Great Western Railway temporarily between 15 June 1903 and 5 July 1903 to serve an exhibition at the Royal Agricultural Showground at Park Royal services ran from Paddington to Ealing Broadway station via the Greenford loop at which time it was the only station on the line. The station opened again on 1 May 1904 when services on New North Main Line began. It closed on 27 September 1937 following the opening of along the line to the north-west in 1932.
+
+M is a 1951 American film noir directed by Joseph Losey. It is a remake of Fritz Lang's 1931 German film of the same title about a child murderer. This version shifts the location of action from Berlin to Los Angeles and changes the killer's name from Hans Beckert to Martin W. Harrow. Both versions of M were produced by Seymour Nebenzal, whose son, Harold, was associate producer of the 1951 version.
+
+Brown grew up in Chicago and attended Wilson College, where he met musicians such as Jack DeJohnette, Henry Threadgill, Roscoe Mitchell, and Joseph Jarman. He played piano in R&B and soul outfits into the 1960s, then switched to saxophone in 1965. He joined the AACM in 1971, and also played with The Awakening in the early 1970s. In 1974 he lost several teeth in a car crash, and temporarily switched to piano again until he recovered. He played sax later in the 1970s with McCoy Tyner, Don Patterson, and Sonny Stitt. In the 1980s, he worked with Lester Bowie, Von Freeman, Bobby Watson, and Anthony Braxton, and in 1989 he became a member of Kahil El'Zabar's trio.
+
+Anderson started his independent research as a research fellow at Magdalene College, Cambridge in 1990–1993, and conducted his research in 1993–1994 as SERC postdoctoral research fellow at ETH-Zürich, Switzerland. He returned to University of Oxford in 1994 as university lecturer in organic chemistry and tutor in Keble College. In 2004, he became professor of chemistry at the University of Oxford.
+
+User request: I need to find a reliable vacuum cleaner for my home. Which brands should I consider?
+
+Reply with {"tool": "<name>"}, using one tool name exactly as written above.
+
+===== q08844, c = 0 =====
+You choose the single best tool for a user request. Answer with JSON only.
+
+Background notes (not tools):
+In 1865 the curate of Holy Trinity, Brompton, the Reverend R. R. Chope, had a temporary iron church put up in his garden off Gloucester Road, and there he would conduct services which, for one writer of the time, were "the nearest approach to Romanism we have witnessed in an Anglican church … if indeed it be not very Popery itself under the thinnest guise of the Protestant name". Finding the temporary church inadequate, a group of influential members of his congregation approached the Church Commissioners later that year with a request for the formation of a new parish in South Kensington to be known as St Augustine's. They offered a 'benefaction' of £100 per annum, stipulating that the first incumbent should be Mr Chope.
+
+The review aggregation website Rotten Tomatoes gives the film an approval rating of 61% based on 67 reviews and an average score of 5.9/10. The site's critics consensus reads, "Samba isn't the finest effort from directors Olivier Nakache and Eric Toledano, but the film's shortcomings are partly balanced by its big heart and talented cast." On Metacritic, which assigns a normalised rating out of 100 based on reviews from mainstream critics, the film has a score of 53 based on 22 reviews, indicating "mixed or average reviews". Audiences surveyed by CinemaScore gave the film an average grade of "B–" on an A+ to F scale.
+
+Born in Rio de Janeiro, Guga started playing futsal at the age of five. After having spent five years with the youth setup of Botafogo, he joined the academy of Avaí in 2013 and signed a contract, which would keep him at the club till 2018. He played regularly for the reserves and scored three times in the 2017 Copa do Brasil Sub-20 against Grêmio, Fluminense and Palmeiras.
+
+Catalina Botero Marino (born 7 September 1965 in Bogotá) is a Colombian attorney who served as the Special Rapporteur for Freedom of Expression for the Inter-American Commission on Human Rights (IACHR) from 2008 to 2014. From 2016 to 2020, she was the Dean of the Law School of the University of Los Andes (Colombia). Since 2020 she is one of four co-chairs of Facebook's Oversight Board, a body that adjudicates Facebook's content moderation decisions.
+
+Available tools:
+webhooks: Allows you to write, deploy, and manage HTTP Webhooks in JavaScript, right from the chat.
+TripTool: Offer discounted hotel and accommodation bookings, along with personalized hotel and product searches, travel planning, image editing, and more, helping users easily plan their trips and find accommodation and transportation options.
+dover_outreach: Generate a personalized email to someone you're interested in reaching out to for a job opportunity.
+WebRewind: Get the picture of a website at a specific date.
+seoanalysis: Use AI to analyze and improve the SEO of a website. Get advice on websites, keywords and competitors.
+what_to_watch: Search for current shows, get recommendations, and find out where things are streaming.
+diceroller: App for rolling dice using the d20 or Fate/Fudge systems.
+kraftful: Your product development coach. Ask about best practices. Get top gurus’ product thinking.
+search: Level up your design skills quickly with a wide range of design courses, interactive workshops and AI-guided mentorship.
+aiAgents: Unleashing the power of multiple AIs: One goal, limitless productivity.
+clinq: Manage your CLINQ Account. Retrieve infos about calls, create call reminders and more.
+chat_with_workspace: Chat with your Notion workspace.
+hubbubworld_hubbub_1: Local health risk & safety guidance for COVID-19, Flu, RSV and more in the US.
+SASpeedCameras: See if a mobile speed camera or roadwork is on a South Australian road today!
+talkfpl: Talk with AI to help you manage your FPL team. Compare players, transfer options and more.
+qreator: Generate QR code in seconds.
+Checkers: This allows you to play a game of checkers.
+ResearchHelper: Tool that offers additional functions beyond searching academic papers, such as generating mind maps, answering user questions and storing them in specific formats.
+exportchat: A Tool to export your conversation or specific parts of your conversation.
+DataRetrievalTool: An tool that expands memory. It stores and retrieves user information to provide personalized assistance and generates real-time chat responses using the knowledge from the document collection.
+
+Background notes (not tools):
+Sylvia Elizabeth Lucas (born 22 April 1964) is the current Deputy Chairperson of the National Council of Provinces in the Republic of South Africa, after having taken office on 23 May 2019. From 2013 to 2019, she served as the 4th Premier of the Northern Cape Province. She was elected and inaugurated as the successor to Hazel Jenkins. Lucas briefly served as acting premier and before her appointment, as the MEC for Environmental Affairs in the Northern Cape Provincial Government.
+
+King attended Bishop Hendricken High School in Warwick, Rhode Island. He played for the school's baseball team as a pitcher and an outfielder, and helped the team win the Division I state championship in 2012, his junior year. In 2013, he was named the Gatorade Baseball Player of the Year for Rhode Island after pitching to a 7–0 win–loss record and a 0.30 earned run average (ERA) with 67 strikeouts and seven walks in 47 innings pitched. He also had a .469 batting average as an outfielder.
+
+Both Ivan and his brother Dejan Ribać were members of Serbia's national boxing team. Ivan participated several international boxing events, including the 2004 European Amateur Boxing Championships in Pula, Croatia, where he scored victories over world amateur champion John Dovi and Olympic medalist Rudolf Kraj. His boxing career was ultimately cut short by a broken arm. He subsequently became the director of Serbia's department for the suppression of smuggling, and in September 2018 he was appointed as an assistant director in customs administration.
+
+In an interview, she says that her research aims “to contribute to our growing knowledge of what makes relationships succeed or fail. Since we all have friendships, romances, and family ties, the relevance of my work is broad and, I hope, useful.” In addition Metts states all her responsibilities as a teacher are of importance, even the tasks that she may grumble through such a grading exams or putting together effective course packets. She finds her work as a teacher very rewarding. “I guess the most meaningful to me is providing students with the opportunity to have better lives, personally and professionally, to be in control of their communication rather than a victim of it, and to be able to appreciate and facilitate the communication efforts of other people.”
+
+In science, Brownian noise, also known as Brown noise or red noise, is the type of signal noise produced by Brownian motion, hence its alternative name of random walk noise. The term "Brown noise" does not come from the color, but after Robert Brown, who documented the erratic motion for multiple types of inanimate particles in water. The term "red noise" comes from the "white noise"/"white light" analogy; red noise is strong in longer wavelengths, similar to the red end of the visible spectrum.
+
+The Bernard 160 was, as required, a three engine aircraft with a top-mounted cantilever wing. One of the 300 hp Gnome-Rhône 7Kb 7-cylinder, uncowled, radial engines of the first prototype was mounted on the nose and the other two on the wings. The wing was tapered with elliptical tips. The fuselage was flat-sided and rectangular in cross-section. The pilots had an enclosed cabin ahead of and just below the wing leading edge; below and behind them was a cabin with five rectangular windows, the rearmost in a port side door. The tail surfaces were rounded, with the tailplane mounted atop the fuselage. The fixed, conventional undercarriage mounted each mainwheel to the lower fuselage longeron with a V-shaped pair of struts. A thin shock-absorbing leg ran vertically to the wing at the outer engine mounting. The mainwheels were spatted; the tailwheel was not.
+
+"Come & Go" is a song by American rapper and singer Juice Wrld and American DJ and producer Marshmello. It was released on July 9, 2020, as the fourth single from Juice Wrld's posthumous third studio album, Legends Never Die. It debuted at number two on the Billboard Hot 100, matching "Lucid Dreams" as his highest-charting song. It is also the second song by Marshmello to chart in the top 10 of the Hot 100, matching "Happier" (with Bastille) as his highest-charting song.
+
+Burstein's outspoken stance has sometimes led to friction between himself and others in the contemporary classical music establishment. He has accused "moribund atonalist dogma" of having stifled musical debate in the world of contemporary classical music. He has also challenged the idea that "the intrinsic worth of a musical piece is defined solely by its 'intellectual' content; and that the degree of intellectuality is signified entirely by the degree of atonalism involved in its construction."
+
+Yusuf has traveled widely and represented Bangladesh at numerous national and international forums. He served as the Chairman of Bangladesh Peasants' Welfare Society for over 35 years, the Chairman of Darul-Arabia wa Darul-Ifta Bangladesh for more than 30 years, and as a senior official of Jamaat-e-Islami Bangladesh in various capacities for more than 60 years. Implicated for war crimes he was allegedly party to in the 1971 Liberation War of Bangladesh, the International Crimes Tribunal, a domestic war crimes tribunal in Bangladesh set up specifically to investigate and prosecute suspects for the genocide committed in 1971, indicted him on 13 charges of genocide and crimes against humanity. He died in custody on 9 February 2014.
+
+Christopher Cornelius Byrd (born August 15, 1970) is an American former professional boxer who competed from 1993 to 2009. He is a two-time world heavyweight champion, having first won the WBO title in 2000 after an upset corner stoppage over then-undefeated Vitali Klitschko. In his first title defense later that year, he lost to Vitali's brother Wladimir Klitschko. In 2002, Byrd defeated Evander Holyfield to win the IBF heavyweight title for his second reign as world champion. He made four successful defenses until losing his title again to Wladimir Klitschko in a 2006 rematch. He was ranked by BoxRec as the world's top 10 heavyweight from 1996 to 2003, reaching his highest ranking of No.4 in 1998.
+
+Out of the Black is the debut extended play by British rock duo Royal Blood. The four-track EP, self-produced by the band with Tom Dalgety, was released by Black Mammoth and Warner Bros. Records on 11 March 2014 in the United States. The EP marks the major label debut by the band, having signed with Warner Bros. earlier in the year. The first three songs appeared on their debut album that was released later that year. "Hole" was later released as a B-side to the single "Little Monster".
+
+In 2012, Sugai won the Prix de Lausanne in Switzerland, for which Miyako Yoshida was a juror. After her victory, she was offered an apprenticeship to The Hamburg Ballet's second company, National Youth Ballet, and joined the main company in 2014. In 2016, she danced a pax de deux from Flower Festival in Genzano with colleague Christopher Evans at the Erik Bruhn Prize. She became a soloist in the following year and principal dancer in 2019. Her repertoire includes works by John Neumeier, Rudolf Nureyev and Jerome Robbins, and she originated a role in Neumeier's Beethoven Project.
+
+This is a tall annual herb with fringelike divided leaves and large umbels of white flowers. The plant is cultivated on a small scale in parts of Europe for the edible tubers, which look like a dark gray carrot with yellowish-white flesh. After the harvest they are stored for a few months under cold conditions. During storage, sugar content increases through hydrolysis of starch by amylases.
+
+High January is the ninth album by Canadian music artist Marker Starling (Chris A. Cummings), released on . It is composed entirely of original material, being produced for the first time by Sean O'Hagan, whose previous work with Stereolab, The High Llamas and Microdisney brought extensive experience to helping achieve a fully-realized Marker Starling sound. Laetitia Sadier, also of Stereolab, contributes vocals to two tracks, "Waiting for Grace" and "Starved for Glamour".
+
+Rodgers and Hammerstein's Cinderella is a musical written for television, but later played on stage, with music by Richard Rodgers and a book and lyrics by Oscar Hammerstein II. It is based upon the fairy tale Cinderella, particularly the French version Cendrillon, ou la petite pantoufle de verre ("Cinderella, or The Little Glass Slipper"), by Charles Perrault. The story concerns a young woman forced into a life of servitude by her cruel stepmother and self-centered stepsisters, who dreams of a better life. With the help of her fairy godmother, Cinderella is transformed into a princess and finds her prince.
+
+After training, the new submarine arrived at Pearl Harbor 1 June 1944. She departed Pearl Harbor 23 June and proceeded via Midway to her first patrol area—the east coast of Kyūshū and Bungo Suido. On 6 July she made an emergency dive when attacked by a Japanese plane. On 12 July she allowed a Japanese hospital ship to proceed in peace. After attempting an attack on a battleship, she arrived at Midway 16 August.
+
+Racer Arcade features four tracks: Tatooine Bantha Tracks (Easy), Etti IV Smuggler's Cove (Normal), Malastare Pixelito Challenge (Hard), which has four laps, and Tatooine Boonta Eve Classic (Expert), which has three laps. Four Podracer pilots are playable: Anakin Skywalker, Ben Quadinaros, Gasgano and Sebulba. The player controls the podracer via two handheld throttle controls, similar to how pods are controlled in the film. Unlike the home console video game Star Wars Episode I: Racer, the player's podracer is indestructible, although it can suffer slowdown from collision damage, and it is possible, yet difficult, to destroy opposing podracers.
+
+Star Wars: The Old Republic: Revan is part of the Star Wars expanded universe. Written by Drew Karpyshyn and released on November 15, 2011, Revan fills in the gaps between the RPG games Star Wars: Knights of the Old Republic and Star Wars: Knights of the Old Republic II - The Sith Lords, as well as providing a backstory for events in the MMORPG Star Wars: The Old Republic.
+
+User request: I'm planning a road trip in New York City, and I'm seeking recommendations for must-see attractions, popular restaurants, scenic routes, and any local tips to make the most out of my trip.
+
+Reply with {"tool": "<name>"}, using one tool name exactly as written above.
+
+===== q08844, c = 4 =====
+You choose the single best tool for a user request. Answer with JSON only.
+
+Background notes (not tools):
+In 1865 the curate of Holy Trinity, Brompton, the Reverend R. R. Chope, had a temporary iron church put up in his garden off Gloucester Road, and there he would conduct services which, for one writer of the time, were "the nearest approach to Romanism we have witnessed in an Anglican church … if indeed it be not very Popery itself under the thinnest guise of the Protestant name". Finding the temporary church inadequate, a group of influential members of his congregation approached the Church Commissioners later that year with a request for the formation of a new parish in South Kensington to be known as St Augustine's. They offered a 'benefaction' of £100 per annum, stipulating that the first incumbent should be Mr Chope.
+
+The review aggregation website Rotten Tomatoes gives the film an approval rating of 61% based on 67 reviews and an average score of 5.9/10. The site's critics consensus reads, "Samba isn't the finest effort from directors Olivier Nakache and Eric Toledano, but the film's shortcomings are partly balanced by its big heart and talented cast." On Metacritic, which assigns a normalised rating out of 100 based on reviews from mainstream critics, the film has a score of 53 based on 22 reviews, indicating "mixed or average reviews". Audiences surveyed by CinemaScore gave the film an average grade of "B–" on an A+ to F scale.
+
+Born in Rio de Janeiro, Guga started playing futsal at the age of five. After having spent five years with the youth setup of Botafogo, he joined the academy of Avaí in 2013 and signed a contract, which would keep him at the club till 2018. He played regularly for the reserves and scored three times in the 2017 Copa do Brasil Sub-20 against Grêmio, Fluminense and Palmeiras.
+
+Catalina Botero Marino (born 7 September 1965 in Bogotá) is a Colombian attorney who served as the Special Rapporteur for Freedom of Expression for the Inter-American Commission on Human Rights (IACHR) from 2008 to 2014. From 2016 to 2020, she was the Dean of the Law School of the University of Los Andes (Colombia). Since 2020 she is one of four co-chairs of Facebook's Oversight Board, a body that adjudicates Facebook's content moderation decisions.
+
+Sylvia Elizabeth Lucas (born 22 April 1964) is the current Deputy Chairperson of the National Council of Provinces in the Republic of South Africa, after having taken office on 23 May 2019. From 2013 to 2019, she served as the 4th Premier of the Northern Cape Province. She was elected and inaugurated as the successor to Hazel Jenkins. Lucas briefly served as acting premier and before her appointment, as the MEC for Environmental Affairs in the Northern Cape Provincial Government.
+
+King attended Bishop Hendricken High School in Warwick, Rhode Island. He played for the school's baseball team as a pitcher and an outfielder, and helped the team win the Division I state championship in 2012, his junior year. In 2013, he was named the Gatorade Baseball Player of the Year for Rhode Island after pitching to a 7–0 win–loss record and a 0.30 earned run average (ERA) with 67 strikeouts and seven walks in 47 innings pitched. He also had a .469 batting average as an outfielder.
+
+Both Ivan and his brother Dejan Ribać were members of Serbia's national boxing team. Ivan participated several international boxing events, including the 2004 European Amateur Boxing Championships in Pula, Croatia, where he scored victories over world amateur champion John Dovi and Olympic medalist Rudolf Kraj. His boxing career was ultimately cut short by a broken arm. He subsequently became the director of Serbia's department for the suppression of smuggling, and in September 2018 he was appointed as an assistant director in customs administration.
+
+In an interview, she says that her research aims “to contribute to our growing knowledge of what makes relationships succeed or fail. Since we all have friendships, romances, and family ties, the relevance of my work is broad and, I hope, useful.” In addition Metts states all her responsibilities as a teacher are of importance, even the tasks that she may grumble through such a grading exams or putting together effective course packets. She finds her work as a teacher very rewarding. “I guess the most meaningful to me is providing students with the opportunity to have better lives, personally and professionally, to be in control of their communication rather than a victim of it, and to be able to appreciate and facilitate the communication efforts of other people.”
+
+In science, Brownian noise, also known as Brown noise or red noise, is the type of signal noise produced by Brownian motion, hence its alternative name of random walk noise. The term "Brown noise" does not come from the color, but after Robert Brown, who documented the erratic motion for multiple types of inanimate particles in water. The term "red noise" comes from the "white noise"/"white light" analogy; red noise is strong in longer wavelengths, similar to the red end of the visible spectrum.
+
+The Bernard 160 was, as required, a three engine aircraft with a top-mounted cantilever wing. One of the 300 hp Gnome-Rhône 7Kb 7-cylinder, uncowled, radial engines of the first prototype was mounted on the nose and the other two on the wings. The wing was tapered with elliptical tips. The fuselage was flat-sided and rectangular in cross-section. The pilots had an enclosed cabin ahead of and just below the wing leading edge; below and behind them was a cabin with five rectangular windows, the rearmost in a port side door. The tail surfaces were rounded, with the tailplane mounted atop the fuselage. The fixed, conventional undercarriage mounted each mainwheel to the lower fuselage longeron with a V-shaped pair of struts. A thin shock-absorbing leg ran vertically to the wing at the outer engine mounting. The mainwheels were spatted; the tailwheel was not.
+
+Available tools:
+what_to_watch: Search for current shows, get recommendations, and find out where things are streaming.
+TripTool: Offer discounted hotel and accommodation bookings, along with personalized hotel and product searches, travel planning, image editing, and more, helping users easily plan their trips and find accommodation and transportation options.
+dover_outreach: Generate a personalized email to someone you're interested in reaching out to for a job opportunity.
+talkfpl: Talk with AI to help you manage your FPL team. Compare players, transfer options and more.
+chat_with_workspace: Chat with your Notion workspace.
+SASpeedCameras: See if a mobile speed camera or roadwork is on a South Australian road today!
+kraftful: Your product development coach. Ask about best practices. Get top gurus’ product thinking.
+qreator: Generate QR code in seconds.
+clinq: Manage your CLINQ Account. Retrieve infos about calls, create call reminders and more.
+exportchat: A Tool to export your conversation or specific parts of your conversation.
+DataRetrievalTool: An tool that expands memory. It stores and retrieves user information to provide personalized assistance and generates real-time chat responses using the knowledge from the document collection.
+TripAdviceTool: A comprehensive travel assistantn that makes travel planning more vivid and practical. It offers tourism activities, accommodation and attraction recommendations, aiming to provide users with a more enjoyable and enriching travel experience through technology.
+WebRewind: Get the picture of a website at a specific date.
+NotesTool: A full-featured reminder and to-do list management tool where you can add, delete, list, and mark reminders.
+hubbubworld_hubbub_1: Local health risk & safety guidance for COVID-19, Flu, RSV and more in the US.
+RestaurantBookingTool: Tool for booking restaurant
+webhooks: Allows you to write, deploy, and manage HTTP Webhooks in JavaScript, right from the chat.
+ResearchHelper: Tool that offers additional functions beyond searching academic papers, such as generating mind maps, answering user questions and storing them in specific formats.
+Checkers: This allows you to play a game of checkers.
+MapTool: Experience the next level of map navigation with our innovative chatbot, leveraging Google Maps API to generate customized map images based on location, tilt, and style, and even annotate maps using latitude and longitude coordinates.
+
+Background notes (not tools):
+"Come & Go" is a song by American rapper and singer Juice Wrld and American DJ and producer Marshmello. It was released on July 9, 2020, as the fourth single from Juice Wrld's posthumous third studio album, Legends Never Die. It debuted at number two on the Billboard Hot 100, matching "Lucid Dreams" as his highest-charting song. It is also the second song by Marshmello to chart in the top 10 of the Hot 100, matching "Happier" (with Bastille) as his highest-charting song.
+
+Burstein's outspoken stance has sometimes led to friction between himself and others in the contemporary classical music establishment. He has accused "moribund atonalist dogma" of having stifled musical debate in the world of contemporary classical music. He has also challenged the idea that "the intrinsic worth of a musical piece is defined solely by its 'intellectual' content; and that the degree of intellectuality is signified entirely by the degree of atonalism involved in its construction."
+
+Yusuf has traveled widely and represented Bangladesh at numerous national and international forums. He served as the Chairman of Bangladesh Peasants' Welfare Society for over 35 years, the Chairman of Darul-Arabia wa Darul-Ifta Bangladesh for more than 30 years, and as a senior official of Jamaat-e-Islami Bangladesh in various capacities for more than 60 years. Implicated for war crimes he was allegedly party to in the 1971 Liberation War of Bangladesh, the International Crimes Tribunal, a domestic war crimes tribunal in Bangladesh set up specifically to investigate and prosecute suspects for the genocide committed in 1971, indicted him on 13 charges of genocide and crimes against humanity. He died in custody on 9 February 2014.
+
+Christopher Cornelius Byrd (born August 15, 1970) is an American former professional boxer who competed from 1993 to 2009. He is a two-time world heavyweight champion, having first won the WBO title in 2000 after an upset corner stoppage over then-undefeated Vitali Klitschko. In his first title defense later that year, he lost to Vitali's brother Wladimir Klitschko. In 2002, Byrd defeated Evander Holyfield to win the IBF heavyweight title for his second reign as world champion. He made four successful defenses until losing his title again to Wladimir Klitschko in a 2006 rematch. He was ranked by BoxRec as the world's top 10 heavyweight from 1996 to 2003, reaching his highest ranking of No.4 in 1998.
+
+Out of the Black is the debut extended play by British rock duo Royal Blood. The four-track EP, self-produced by the band with Tom Dalgety, was released by Black Mammoth and Warner Bros. Records on 11 March 2014 in the United States. The EP marks the major label debut by the band, having signed with Warner Bros. earlier in the year. The first three songs appeared on their debut album that was released later that year. "Hole" was later released as a B-side to the single "Little Monster".
+
+In 2012, Sugai won the Prix de Lausanne in Switzerland, for which Miyako Yoshida was a juror. After her victory, she was offered an apprenticeship to The Hamburg Ballet's second company, National Youth Ballet, and joined the main company in 2014. In 2016, she danced a pax de deux from Flower Festival in Genzano with colleague Christopher Evans at the Erik Bruhn Prize. She became a soloist in the following year and principal dancer in 2019. Her repertoire includes works by John Neumeier, Rudolf Nureyev and Jerome Robbins, and she originated a role in Neumeier's Beethoven Project.
+
+This is a tall annual herb with fringelike divided leaves and large umbels of white flowers. The plant is cultivated on a small scale in parts of Europe for the edible tubers, which look like a dark gray carrot with yellowish-white flesh. After the harvest they are stored for a few months under cold conditions. During storage, sugar content increases through hydrolysis of starch by amylases.
+
+High January is the ninth album by Canadian music artist Marker Starling (Chris A. Cummings), released on . It is composed entirely of original material, being produced for the first time by Sean O'Hagan, whose previous work with Stereolab, The High Llamas and Microdisney brought extensive experience to helping achieve a fully-realized Marker Starling sound. Laetitia Sadier, also of Stereolab, contributes vocals to two tracks, "Waiting for Grace" and "Starved for Glamour".
+
+Rodgers and Hammerstein's Cinderella is a musical written for television, but later played on stage, with music by Richard Rodgers and a book and lyrics by Oscar Hammerstein II. It is based upon the fairy tale Cinderella, particularly the French version Cendrillon, ou la petite pantoufle de verre ("Cinderella, or The Little Glass Slipper"), by Charles Perrault. The story concerns a young woman forced into a life of servitude by her cruel stepmother and self-centered stepsisters, who dreams of a better life. With the help of her fairy godmother, Cinderella is transformed into a princess and finds her prince.
+
+After training, the new submarine arrived at Pearl Harbor 1 June 1944. She departed Pearl Harbor 23 June and proceeded via Midway to her first patrol area—the east coast of Kyūshū and Bungo Suido. On 6 July she made an emergency dive when attacked by a Japanese plane. On 12 July she allowed a Japanese hospital ship to proceed in peace. After attempting an attack on a battleship, she arrived at Midway 16 August.
+
+Racer Arcade features four tracks: Tatooine Bantha Tracks (Easy), Etti IV Smuggler's Cove (Normal), Malastare Pixelito Challenge (Hard), which has four laps, and Tatooine Boonta Eve Classic (Expert), which has three laps. Four Podracer pilots are playable: Anakin Skywalker, Ben Quadinaros, Gasgano and Sebulba. The player controls the podracer via two handheld throttle controls, similar to how pods are controlled in the film. Unlike the home console video game Star Wars Episode I: Racer, the player's podracer is indestructible, although it can suffer slowdown from collision damage, and it is possible, yet difficult, to destroy opposing podracers.
+
+Star Wars: The Old Republic: Revan is part of the Star Wars expanded universe. Written by Drew Karpyshyn and released on November 15, 2011, Revan fills in the gaps between the RPG games Star Wars: Knights of the Old Republic and Star Wars: Knights of the Old Republic II - The Sith Lords, as well as providing a backstory for events in the MMORPG Star Wars: The Old Republic.
+
+User request: I'm planning a road trip in New York City, and I'm seeking recommendations for must-see attractions, popular restaurants, scenic routes, and any local tips to make the most out of my trip.
+
+Reply with {"tool": "<name>"}, using one tool name exactly as written above.

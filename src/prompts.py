@@ -19,6 +19,26 @@ def build_messages(tool_block, query):
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
 
 
+PAD_HEADER = "Background notes (not tools):"
+
+
+def build_padded_messages(tool_block, query, before=(), after=()):
+    """build_messages with Wikipedia paragraphs before and after the tool block (length control, H5).
+
+    Each side of padding sits under its own "Background notes (not tools)" header, so it stays
+    separate from the tool list. With no paragraphs this is exactly build_messages.
+    """
+    parts = []
+    if before:
+        parts.append(PAD_HEADER + "\n" + "\n\n".join(before))
+    parts.append(f"Available tools:\n{tool_block}")
+    if after:
+        parts.append(PAD_HEADER + "\n" + "\n\n".join(after))
+    parts.append(f"User request: {query}")
+    parts.append('Reply with {"tool": "<name>"}, using one tool name exactly as written above.')
+    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": "\n\n".join(parts)}]
+
+
 def first_json_object(text):
     """The first JSON object in the text (code fences and surrounding prose are skipped)."""
     decoder = json.JSONDecoder()

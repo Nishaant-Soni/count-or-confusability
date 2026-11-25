@@ -141,6 +141,8 @@ The merge only adds keys the target cache is missing and never overwrites a row,
 - **MetaTool ToolE** ([HowieHwong/MetaTool](https://github.com/HowieHwong/MetaTool), MIT license, commit `35e81bb7576826e980c80fed8f8c0a2b4a1e6fbb`, Mar 22, 2024): 199 tools (`plugin_des.json`) and 20,614 single-tool queries (`all_clean_data.csv`). Query texts that appear with conflicting labels (11) and exact duplicates are dropped, leaving 20,539. The tool descriptions come from the OpenAI plugin store, and the queries were generated with ChatGPT and GPT-4. Huang et al., *MetaTool Benchmark for Large Language Models*, ICLR 2024.
 - **Wikipedia** padding text for the prompt-length control comes from `wikimedia/wikipedia` (config `20231101.en`) on Hugging Face, licensed CC BY-SA 3.0 and GFDL. Padded prompts published in this repository carry the same share-alike license.
 
+`03_make_padding.py` streams the split with a seeded shuffle (seed 0, buffer 10,000) and keeps one 60 to 150-word paragraph per article, 2,000 in all (from 3,805 articles read), with each article's title and URL in `data/processed/padding.jsonl`. Each padded prompt skips the 10% of paragraphs most similar to its query (bge; `PAD_SHARE` in `src/padding.py`), frozen on Nov 25 after a dev-set preview of 5 queries (`audits/padding_preview.txt`).
+
 ## Ownership
 
 Confirmed Nov 20.
@@ -171,4 +173,5 @@ Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and 
 - [x] Reuse rule (`reuse` field), description variants (`descs`), and the main Qwen, `repeat_check`, `abl_retriever`, and `abl_seed` entries in `experiments.yaml`
 - [x] `dev_check` on all four models (`results/dev_check.jsonl.gz`); bare-name scoring fallback
 - [x] `scripts/merge_cache.py`: merges response caches without overwriting rows (tests: `tests/test_merge_cache.py`)
-- [ ] `02_make_descriptions.py`, `03_make_padding.py`, `05_analyze.py`, `abl_simdef` support
+- [x] `02_make_descriptions.py` (description variants) and `03_make_padding.py` (padding pool and padded prompts)
+- [ ] `05_analyze.py`, `abl_simdef` support, padded items in `04_run.py` (task 20)
