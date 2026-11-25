@@ -1,0 +1,26 @@
+# Pre-registered analysis exclusion (agreed by the team Nov 24, before any test run).
+#
+# The week-1 mini-audit (task 13) found 11 of 30 errors at c = 4 to be valid alternatives
+# (37%, above the plan's ~25% threshold, whose fallback was to tighten the neighbor rule).
+# Most of the excess came from these general web-search tools: they all do the same job, so a
+# query's gold label among them is close to arbitrary. Excluding queries whose gold is one of
+# them gives 3 of 19 (16%). Tightening the neighbor rule was not chosen, because the
+# near-neighbor spot-check (task 9) already shows the neighbors are weaker than intended.
+#
+# How it is applied:
+#   - Every query is still run; candidate lists and prompts do not change.
+#   - Headline results exclude queries whose gold tool is listed here; a full-set table is
+#     reported alongside.
+#   - Defined by tool name, not query ID, so it also covers the test_300 extension:
+#     5 queries in test_200, 10 in test_300 (checked by tests/test_exclusions.py).
+#   - These tools still appear as candidates and distractors. Errors that *pick* one of them
+#     for another query are kept, and the ambiguity audit (task 29) reports their
+#     valid-alternative rate separately.
+
+excluded_gold_tools:
+  - web_requests
+  - internetSearch
+  - MixerBox_WebSearchG_web_search
+  - metaphor_search_api
+  - total_query_meta_search_engine
+  - jini
