@@ -43,7 +43,7 @@ All calls use temperature 0, reasoning off, and a pinned provider with no fallba
 
 **Scoring.** A reply is scored from the `"tool"` field of its first JSON object. If a reply has no JSON at all but is exactly one listed tool's name (after normalizing case, whitespace, quotes, and backticks), it is scored as that tool; anything else is invalid. Each results row stores the raw reply (`text`) and its `reply_format` (`json`, `bare`, or `none`), so tables report lenient accuracy (bare replies included) and strict accuracy (JSON only). In `dev_check`, only Nemotron Nano gave bare replies, on long prompts.
 
-**Pre-registered exclusion.** Queries whose gold tool is one of six general web-search tools (`configs/excluded_gold_tools.yaml`) are run like every other query but left out of headline results, with a full-set table alongside. These tools all do the same job, so their gold labels are close to arbitrary: in the week-1 mini-audit they accounted for most of the valid alternatives (11 of 30 errors overall, 3 of 19 without them). The list is defined by tool name and was agreed on Nov 24, before any test run; it covers 5 queries in test_200 and 10 in test_300.
+**Pre-registered exclusion.** Queries whose gold tool is one of six general web-search tools (`configs/preregistered.yaml`) are run like every other query but left out of headline results, with a full-set table alongside. These tools all do the same job, so their gold labels are close to arbitrary: in the week-1 mini-audit they accounted for most of the valid alternatives (11 of 30 errors overall, 3 of 19 without them). The list is defined by tool name and was agreed on Nov 24, before any test run; it covers 5 queries in test_200 and 10 in test_300. The same file pre-registers three confusability covariates, computed offline from the stored bge embeddings: `query_margin_4` (primary: how much closer a query is to its gold tool than to the nearest of its top-4 look-alikes), `query_margin_1`, and `gold_neighbor_sim`, each tested as an interaction with c.
 
 | Model | Reasoning off | Provider pin | Verified |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ The size ladder mixes quantizations (Nano fp8, Super bf16, Ultra not stated), be
 ```
 configs/      models.yaml (IDs, prices, rate limits, reasoning-off and provider settings),
               experiments.yaml (every condition, each with its spending cap),
-              excluded_gold_tools.yaml (pre-registered exclusion from headline results)
+              preregistered.yaml (pre-registered exclusion and confusability covariates)
 data/raw/     MetaTool files, copied in locally (not committed)
 data/processed/  outputs of scripts 01 to 03
 src/          data, embed, lists, retrieve, methods, prompts, llm, results, stats
