@@ -12,7 +12,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.llm import LLM, BudgetExceeded, cost_usd, load_models, model_manifest  # noqa: E402
+from src.llm import LLM, BudgetExceeded, cost_usd, load_models, model_manifest, run_status  # noqa: E402
 from src.methods import Context, apply_reuse, expand, load_queries, prepare, reuse_gaps  # noqa: E402
 from src.prompts import parse_output  # noqa: E402
 from src.results import (  # noqa: E402
@@ -134,7 +134,7 @@ def main():
     manifest_path = RESULTS / f"{args.exp}.manifest.json"
     called_models = sorted({it["model"] for it, p, _ in prepared if p["messages"]})
     manifest = None
-    status = "interrupted"
+    error = None  # whatever ended the run early; run_status turns it into the manifest status
     failed = new_calls = 0
     try:
         for i, (it, prep, tokens) in enumerate(prepared, 1):
@@ -159,12 +159,15 @@ def main():
             append_row(plain, make_row(it, prep, ctx.idx, out))
             if i % 50 == 0 or i == len(prepared):
                 print(f"  {i}/{len(prepared)} done, spent ${llm.spent_usd if llm else 0:.4f}")
-        status = "complete"
     except BudgetExceeded as err:
-        status = "stopped at budget cap"
+        error = err
         print(f"stopped: {err}")
+    except BaseException as err:  # Ctrl-C or a crash: record it in the manifest, then re-raise
+        error = err
+        raise
     finally:
         if manifest is not None:
+            status = run_status(error)
             manifest.update(status=status, new_calls=new_calls, spent_usd=round(llm.spent_usd, 6) if llm else 0,
                             ended=datetime.now(timezone.utc).isoformat(timespec="seconds"))
             update_last_manifest(manifest_path, manifest)

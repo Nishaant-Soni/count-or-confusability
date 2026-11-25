@@ -21,6 +21,21 @@ class BudgetExceeded(RuntimeError):
     pass
 
 
+def run_status(error):
+    """The manifest status for a run, from whatever ended it early (None if it finished).
+
+    A run that is hard-killed never reaches this, so its entry keeps the status "running"
+    with counts that are not final.
+    """
+    if error is None:
+        return "complete"
+    if isinstance(error, BudgetExceeded):
+        return "stopped at budget cap"
+    if isinstance(error, KeyboardInterrupt):
+        return "interrupted"
+    return f"crashed: {type(error).__name__}"
+
+
 class EmptyResponse(RuntimeError):
     pass
 

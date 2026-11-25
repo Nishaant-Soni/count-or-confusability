@@ -138,3 +138,12 @@ def test_pinned_endpoints_reads_the_served_snapshot():
     assert entry["snapshot"] == "deepseek/deepseek-v4.1-flash-20260910"
     assert entry["price_in"] == pytest.approx(0.09) and entry["price_out"] == pytest.approx(0.36)
     assert pinned_endpoints(listing, "Nebius") == []
+
+
+def test_run_status_tells_interruptions_from_crashes():
+    from src.llm import run_status
+    assert run_status(None) == "complete"
+    assert run_status(BudgetExceeded("cap")) == "stopped at budget cap"
+    assert run_status(KeyboardInterrupt()) == "interrupted"
+    assert run_status(OSError("disk full")) == "crashed: OSError"
+    assert run_status(KeyError("x")) == "crashed: KeyError"
