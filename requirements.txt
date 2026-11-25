@@ -14,3 +14,4 @@ statsmodels==0.15.0
 scikit-learn==1.9.1         # stopword list for word overlap; Cohen's kappa for audits
 matplotlib==3.11.2
 pytest==9.2.0               # unit tests
+certifi==2026.10.23         # CA certificates for the run manifest's endpoint lookup

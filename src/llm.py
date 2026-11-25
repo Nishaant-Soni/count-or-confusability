@@ -21,8 +21,59 @@ class BudgetExceeded(RuntimeError):
     pass
 
 
+def run_status(error):
+    """The manifest status for a run, from whatever ended it early (None if it finished).
+
+    A run that is hard-killed never reaches this, so its entry keeps the status "running"
+    with counts that are not final.
+    """
+    if error is None:
+        return "complete"
+    if isinstance(error, BudgetExceeded):
+        return "stopped at budget cap"
+    if isinstance(error, KeyboardInterrupt):
+        return "interrupted"
+    return f"crashed: {type(error).__name__}"
+
+
 class EmptyResponse(RuntimeError):
     pass
+
+
+def pinned_endpoints(endpoints, provider):
+    """The endpoints of one provider from an OpenRouter endpoints listing, as manifest entries.
+
+    Responses only echo the requested model ID, so the snapshot has to come from OpenRouter's
+    listing (the endpoint's `name`, e.g. "Alibaba | deepseek/deepseek-v4.1-flash-20260910").
+    That is OpenRouter's label for the endpoint, not something a response confirms.
+    """
+    return [{
+        "provider": e.get("provider_name"),
+        "snapshot": (e.get("name") or "").split("|")[-1].strip(),
+        "tag": e.get("tag"),
+        "quantization": e.get("quantization"),
+        "price_in": float((e.get("pricing") or {}).get("prompt", 0)) * 1e6,
+        "price_out": float((e.get("pricing") or {}).get("completion", 0)) * 1e6,
+    } for e in endpoints if e.get("provider_name") == provider]
+
+
+def model_manifest(model):
+    """What OpenRouter lists right now for a model's pinned provider (for results/<exp>.manifest.json)."""
+    import ssl
+    import urllib.request
+
+    import certifi  # python.org builds on macOS ship without system CA certificates
+
+    provider = ((model.get("extra_body") or {}).get("provider") or {}).get("order", [None])[0]
+    entry = {"id": model["id"], "pinned_provider": provider}
+    url = f"https://openrouter.ai/api/v1/models/{model['id']}/endpoints"
+    try:
+        with urllib.request.urlopen(url, timeout=20, context=ssl.create_default_context(cafile=certifi.where())) as r:
+            endpoints = json.load(r)["data"]["endpoints"]
+        entry["endpoints"] = pinned_endpoints(endpoints, provider)
+    except Exception as err:  # the manifest is a log; never block a run on it
+        entry["error"] = f"{type(err).__name__}: {err}"
+    return entry
 
 
 def load_models(path=ROOT / "configs" / "models.yaml"):

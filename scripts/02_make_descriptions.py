@@ -1,1 +1,1 @@
-"""Generate terse and detailed tool descriptions with the rewriter model."""
+"""Generate terse, contrastive, and examples tool descriptions with the rewriter model."""
