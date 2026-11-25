@@ -8,6 +8,7 @@ from pathlib import Path
 
 import tiktoken
 import yaml
+from openai import RateLimitError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -77,7 +78,12 @@ def main():
     ap.add_argument("--exp", required=True)
     ap.add_argument("--yes", action="store_true", help="run after printing the cost estimate")
     ap.add_argument("--fresh", action="store_true", help="separate cache keys (run-to-run check)")
+    ap.add_argument("--max-rate-limit-streak", type=int, default=10,
+                    help="stop after this many items in a row fail with rate-limit errors (the daily "
+                         "free-request cap); 0 disables the stop")
     args = ap.parse_args()
+    if args.max_rate_limit_streak < 0:
+        ap.error("--max-rate-limit-streak must be 0 (disabled) or positive")
 
     with open(ROOT / "configs" / "experiments.yaml") as f:
         all_cfgs = yaml.safe_load(f)
@@ -136,6 +142,10 @@ def main():
     manifest = None
     error = None  # whatever ended the run early; run_status turns it into the manifest status
     failed = new_calls = 0
+    # Items in a row whose call still failed with a rate-limit error after all retries. Any
+    # successful call (cache hits included) resets it; other failures leave it unchanged.
+    rate_limit_streak = 0
+    stopped_at_rate_limit = False  # a clean stop, not an error, so run_status doesn't see it
     try:
         for i, (it, prep, tokens) in enumerate(prepared, 1):
             out = None
@@ -145,10 +155,21 @@ def main():
                     out = llm.generate(it["model"], prep["messages"], tag=tag, est_prompt_tokens=tokens)
                 except BudgetExceeded:
                     raise
+                except RateLimitError as err:  # retried by llm.py first; the item is retried on the next run
+                    failed += 1
+                    rate_limit_streak += 1
+                    print(f"  failed {it['model']} {it['method']} {it['qid']} N={it['N']} c={it['c']}: {err}")
+                    if args.max_rate_limit_streak and rate_limit_streak >= args.max_rate_limit_streak:
+                        stopped_at_rate_limit = True
+                        print(f"Free-request cap likely reached: {rate_limit_streak} items in a row failed with "
+                              "rate-limit errors. Rerun tomorrow; finished items are saved.")
+                        break
+                    continue
                 except Exception as err:  # logged by llm.py; the item is retried on the next run
                     failed += 1
                     print(f"  failed {it['model']} {it['method']} {it['qid']} N={it['N']} c={it['c']}: {err}")
                     continue
+                rate_limit_streak = 0
                 if not out["cached"]:
                     new_calls += 1
                     if manifest is None:
@@ -167,7 +188,7 @@ def main():
         raise
     finally:
         if manifest is not None:
-            status = run_status(error)
+            status = "stopped at rate limit" if stopped_at_rate_limit else run_status(error)
             manifest.update(status=status, new_calls=new_calls, spent_usd=round(llm.spent_usd, 6) if llm else 0,
                             ended=datetime.now(timezone.utc).isoformat(timespec="seconds"))
             update_last_manifest(manifest_path, manifest)
