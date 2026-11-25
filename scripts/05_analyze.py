@@ -1,1 +1,245 @@
-"""Produce every table and figure from the committed results files."""
+"""Produce every table and figure from the committed results files.
+
+    python scripts/05_analyze.py                         # cell accuracy tables
+    python scripts/05_analyze.py --checks                # week-1 go/no-go checks
+    python scripts/05_analyze.py --make-audit nn_spotcheck
+    python scripts/05_analyze.py --make-audit mini_audit   # add --force to overwrite an existing sheet
+
+Reads results/*.jsonl.gz only (no API calls) and writes to results/summary/ and audits/.
+Audit sheets are written as audits/<name>.csv; fill in a copy saved as audits/<name>_filled.csv.
+"""
+
+import argparse
+import csv
+import gzip
+import json
+import random
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.stats import cell_table  # noqa: E402
+
+PROCESSED = ROOT / "data" / "processed"
+RESULTS = ROOT / "results"
+SUMMARY = RESULTS / "summary"
+AUDITS = ROOT / "audits"
+CHECK_SEED = 2  # same seed 01_prepare_data.py uses to print the spot-check sets
+AUDIT_SEED = 0
+MINI_AUDIT_EXPS = ("pilot", "dev_check")
+MINI_AUDIT_SIZE = 30
+CHECK_EXPS = ("pilot", "dev_check")
+COND_EXTRA = ["retriever", "k", "desc", "padded", "filler_seed"]
+# Gold tools treated as general web search in the mini-audit breakdown (decided after the Nov 24 audit review).
+WEB_SEARCH_TOOLS = {"web_requests", "internetSearch", "MixerBox_WebSearchG_web_search",
+                    "metaphor_search_api", "total_query_meta_search_engine", "jini"}
+
+
+# ---------- loading ----------
+
+def load_results(exps=None):
+    """All rows from results/<exp>.jsonl.gz, with derived scoring columns."""
+    frames = []
+    for path in sorted(RESULTS.glob("*.jsonl.gz")):
+        exp = path.name[: -len(".jsonl.gz")]
+        if exps and exp not in exps:
+            continue
+        with gzip.open(path, "rt") as f:
+            frames.append(pd.DataFrame([json.loads(line) for line in f]))
+    if not frames:
+        raise SystemExit("no results files found")
+    df = pd.concat(frames, ignore_index=True)
+    df = df[df["outcome"].notna()].copy()  # `random` rows have no outcome (analytic 1/N)
+    # Lenient accuracy is the recorded outcome (bare names already scored by parse_output).
+    df["correct"] = (df["outcome"] == "correct").astype(float)
+    # Strict accuracy counts JSON replies only; before reply_format existed, every scored reply was JSON.
+    fmt = df["reply_format"] if "reply_format" in df else pd.Series("json", index=df.index)
+    df["reply_format"] = fmt.fillna("json")
+    df["correct_strict"] = ((df["outcome"] == "correct") & (df["reply_format"] == "json")).astype(float)
+    for o in ("invalid", "hallucinated"):
+        df[o] = (df["outcome"] == o).astype(float)
+    df["bare"] = (df["reply_format"] == "bare").astype(float)
+    # Condition columns that are null for some methods; pivot tables drop null keys, so fill them.
+    for col in COND_EXTRA:
+        if col not in df:
+            df[col] = None
+        df[col] = [("-" if pd.isna(v) else int(v) if isinstance(v, float) and v.is_integer() else v)
+                   for v in df[col].astype(object)]
+    return df
+
+
+def load_tools():
+    with open(PROCESSED / "tools.json") as f:
+        return json.load(f)
+
+
+# ---------- cell accuracy ----------
+
+def cell_accuracy(df):
+    """One row per condition: lenient and strict accuracy with 95% CIs, plus error rates."""
+    cols = ["exp", "model", "method", *COND_EXTRA, "N", "c"]
+    acc = cell_table(df, "correct", cols)
+    strict = cell_table(df, "correct_strict", cols).rename(
+        columns={"acc": "acc_strict", "ci_lo": "strict_lo", "ci_hi": "strict_hi"}).drop(columns="n")
+    rates = df.groupby(cols)[["invalid", "hallucinated", "bare"]].mean().reset_index()
+    out = acc.merge(strict, on=cols).merge(rates, on=cols)
+    return out.sort_values(cols).reset_index(drop=True)
+
+
+def print_table(t):
+    with pd.option_context("display.max_rows", 500, "display.width", 160, "display.float_format", "{:.3f}".format):
+        print(t.to_string(index=False))
+
+
+# ---------- week-1 checks ----------
+
+def checks(df):
+    df = df[df.exp.isin(CHECK_EXPS)]
+    print("Check 1: accuracy at N = 150, c = 0, full list (continue if below about 0.95)")
+    sub = df[(df.method == "full_list") & (df.N == 150) & (df.c == 0)]
+    for (exp, model), g in sub.groupby(["exp", "model"]):
+        verdict = "OK" if g.correct.mean() < 0.95 else "NEAR CEILING"
+        print(f"  {exp:<10} {model:<6} acc {g.correct.mean():.2f} (n={len(g)})  {verdict}")
+
+    print("\nCheck 2: dense recall@5 on dev (continue if clearly below 1.00)")
+    if "recall_at_k" in df and df["recall_at_k"].notna().any():
+        # Recall is 1.00 by construction when the list is no longer than the shortlist.
+        r = df[(df.retriever == "dense") & (df.k == 5) & (df.N > 5) & df.recall_at_k.notna()]
+        r = r.drop_duplicates(["qid", "N", "c"])  # recall does not depend on the model
+        for (N, c), g in r.groupby(["N", "c"]):
+            verdict = "OK" if g.recall_at_k.mean() < 0.97 else "SATURATED"
+            print(f"  N={N:<4} c={c}  recall@5 {g.recall_at_k.mean():.2f} (n={len(g)})  {verdict}")
+    else:
+        print("  no retrieval results yet (needs dev_check with retrieve_select)")
+
+    print("\nCheck 3: mini-audit (continue if at most about a quarter are valid alternatives)")
+    filled = AUDITS / "mini_audit_filled.csv"
+    if filled.exists():
+        a = pd.read_csv(filled)
+        marked = a["valid_alternative"].astype(str).str.strip().str.lower()
+        done = marked.isin(["yes", "no"])
+        share = (marked[done] == "yes").mean() if done.any() else float("nan")
+        verdict = "GO" if share <= 0.25 else "TIGHTEN NEIGHBOR RULE"
+        print(f"  {done.sum()}/{len(a)} labeled; valid alternatives {share:.0%}  {verdict}")
+        # Breakdowns (descriptive only; the go/no-go verdict above uses the overall share).
+        a, marked = a[done], marked[done]
+        rank = pd.to_numeric(a["pred_neighbor_rank"], errors="coerce")
+        near = rank <= 4  # a prediction outside the top 4 (or missing) came from the fillers
+        web = a["gold"].isin(WEB_SEARCH_TOOLS)
+        for label, mask in [("near-neighbor errors (pred_neighbor_rank <= 4)", near),
+                            ("filler errors (pred_neighbor_rank > 4)", ~near),
+                            ("excluding general web-search gold tools", ~web)]:
+            n, k = int(mask.sum()), int((marked[mask] == "yes").sum())
+            print(f"    {label:<48} {k}/{n} valid" + (f" ({k / n:.0%})" if n else ""))
+    else:
+        print(f"  not filled in yet (expected {filled.relative_to(ROOT)})")
+
+
+# ---------- audit sheets ----------
+
+def make_nn_spotcheck():
+    """The same 20 near-neighbor sets 01_prepare_data.py prints, as a sheet to fill in."""
+    tools = load_tools()
+    names = list(tools)
+    with open(PROCESSED / "neighbors.json") as f:
+        neighbors = json.load(f)
+    sim = np.load(PROCESSED / "tool_sims.npy")
+    idx = {n: i for i, n in enumerate(names)}
+    rows = []
+    for name in random.Random(CHECK_SEED).sample(names, 20):
+        for rank, nb in enumerate(neighbors[name][:4], 1):
+            rows.append({"tool": name, "tool_description": tools[name], "rank": rank, "neighbor": nb,
+                         "similarity": round(float(sim[idx[name], idx[nb]]), 3),
+                         "neighbor_description": tools[nb], "same_function": "", "notes": ""})
+    return rows
+
+
+def make_mini_audit(df):
+    """Up to 30 distinct mistakes at c = 4 from the pilot and dev_check runs, with every model that made each."""
+    tools = load_tools()
+    names = list(tools)
+    with open(PROCESSED / "neighbors.json") as f:
+        neighbors = json.load(f)
+    queries = {}
+    for split in ("dev", "test"):
+        with open(PROCESSED / f"queries_{split}.jsonl") as f:
+            for line in f:
+                q = json.loads(line)
+                queries[q["qid"]] = q["query"]
+    errs = df[(df.c == 4) & (df.outcome == "wrong") & df.exp.isin(MINI_AUDIT_EXPS)]
+    if errs.empty:
+        raise SystemExit("no errors at c = 4 in pilot or dev_check results")
+    # One judgment per distinct mistake (query, wrong tool), listing every model and condition that made it.
+    errs = errs.assign(cond=errs.method + "@N" + errs.N.astype(str))
+    mistakes = (errs.groupby(["qid", "gold", "pred"])
+                .agg(models=("model", lambda m: ",".join(sorted(set(m)))),
+                     conditions=("cond", lambda c: ",".join(sorted(set(c)))),
+                     n_rows=("model", "size"))
+                .reset_index())
+    sample = mistakes.sample(n=min(MINI_AUDIT_SIZE, len(mistakes)), random_state=AUDIT_SEED)
+    rows = []
+    for _, e in sample.iterrows():
+        nn_rank = neighbors[e.gold].index(e.pred) + 1 if e.pred in neighbors[e.gold] else None
+        rows.append({"qid": e.qid, "query": queries.get(e.qid, ""), "gold": e.gold,
+                     "gold_description": tools[e.gold], "pred": e.pred,
+                     "pred_description": tools.get(e.pred, ""), "pred_neighbor_rank": nn_rank,
+                     "models": e.models, "conditions": e.conditions, "n_rows": e.n_rows,
+                     "valid_alternative": "", "notes": ""})
+    print(f"{len(mistakes)} distinct mistakes at c = 4 ({len(errs)} error rows); sampled {len(rows)}")
+    return rows
+
+
+def refuse_overwrite(name, force):
+    """Stop before building a sheet that would replace one already on disk (it may be half filled in)."""
+    path = AUDITS / f"{name}.csv"
+    if path.exists() and not force:
+        raise SystemExit(f"{path.relative_to(ROOT)} already exists; pass --force to overwrite it")
+
+
+def write_sheet(name, rows):
+    AUDITS.mkdir(exist_ok=True)
+    path = AUDITS / f"{name}.csv"
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print(f"wrote {path.relative_to(ROOT)} ({len(rows)} rows); save the filled copy as audits/{name}_filled.csv")
+
+
+# ---------- main ----------
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--checks", action="store_true", help="week-1 go/no-go checks")
+    ap.add_argument("--make-audit", choices=["nn_spotcheck", "mini_audit"])
+    ap.add_argument("--exp", nargs="*", help="limit to these experiments")
+    ap.add_argument("--force", action="store_true", help="let --make-audit overwrite an existing sheet")
+    args = ap.parse_args()
+
+    if args.make_audit:
+        refuse_overwrite(args.make_audit, args.force)
+    if args.make_audit == "nn_spotcheck":
+        write_sheet("nn_spotcheck", make_nn_spotcheck())
+        return
+    df = load_results(args.exp)
+    if args.make_audit == "mini_audit":
+        write_sheet("mini_audit", make_mini_audit(df))
+        return
+    if args.checks:
+        checks(df)
+        return
+
+    SUMMARY.mkdir(parents=True, exist_ok=True)
+    t = cell_accuracy(df)
+    t.to_csv(SUMMARY / "cell_accuracy.csv", index=False, float_format="%.4f")
+    print_table(t)
+    print(f"\nwrote {(SUMMARY / 'cell_accuracy.csv').relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
