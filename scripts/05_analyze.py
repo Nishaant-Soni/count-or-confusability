@@ -19,6 +19,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -35,9 +36,7 @@ MINI_AUDIT_EXPS = ("pilot", "dev_check")
 MINI_AUDIT_SIZE = 30
 CHECK_EXPS = ("pilot", "dev_check")
 COND_EXTRA = ["retriever", "k", "desc", "padded", "filler_seed"]
-# Gold tools treated as general web search in the mini-audit breakdown (decided after the Nov 24 audit review).
-WEB_SEARCH_TOOLS = {"web_requests", "internetSearch", "MixerBox_WebSearchG_web_search",
-                    "metaphor_search_api", "total_query_meta_search_engine", "jini"}
+PREREGISTERED = ROOT / "configs" / "preregistered.yaml"
 
 
 # ---------- loading ----------
@@ -76,6 +75,12 @@ def load_results(exps=None):
 def load_tools():
     with open(PROCESSED / "tools.json") as f:
         return json.load(f)
+
+
+def load_excluded_gold():
+    """Gold tools whose queries are left out of headline results (pre-registered Nov 24)."""
+    with open(PREREGISTERED) as f:
+        return set(yaml.safe_load(f)["excluded_gold_tools"])
 
 
 # ---------- cell accuracy ----------
@@ -130,10 +135,10 @@ def checks(df):
         a, marked = a[done], marked[done]
         rank = pd.to_numeric(a["pred_neighbor_rank"], errors="coerce")
         near = rank <= 4  # a prediction outside the top 4 (or missing) came from the fillers
-        web = a["gold"].isin(WEB_SEARCH_TOOLS)
+        excluded = a["gold"].isin(load_excluded_gold())
         for label, mask in [("near-neighbor errors (pred_neighbor_rank <= 4)", near),
                             ("filler errors (pred_neighbor_rank > 4)", ~near),
-                            ("excluding general web-search gold tools", ~web)]:
+                            ("excluding pre-registered gold tools", ~excluded)]:
             n, k = int(mask.sum()), int((marked[mask] == "yes").sum())
             print(f"    {label:<48} {k}/{n} valid" + (f" ({k / n:.0%})" if n else ""))
     else:
