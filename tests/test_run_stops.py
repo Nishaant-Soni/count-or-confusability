@@ -1,4 +1,6 @@
-"""The rate-limit stop in scripts/04_run.py: a run ends cleanly at the daily free-request cap.
+"""How scripts/04_run.py ends a run early, and what the manifest records for it.
+
+Covers the rate-limit stop (a clean stop at the daily free-request cap), Ctrl-C, and crashes.
 
 Drives the real 04_run.main() and the real LLM retry logic, with a fake OpenAI client and a small
 experiment (40 dev queries at N = 5, c = 0, so 40 items in a fixed order). Each item makes up to
@@ -39,9 +41,18 @@ def ok():
     )
 
 
-def rate_limited():
+def rate_limited(message="Rate limit exceeded: free-models-per-min."):
     req = httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
-    return RateLimitError("rate limited", response=httpx.Response(429, request=req), body=None)
+    return RateLimitError(message, response=httpx.Response(429, request=req), body=None)
+
+
+def daily_cap():
+    return rate_limited("Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model "
+                        "requests per day")
+
+
+def ctrl_c():
+    return KeyboardInterrupt()
 
 
 def bad_request():
@@ -52,6 +63,7 @@ def bad_request():
 RL_ITEM = [rate_limited] * MAX_ATTEMPTS   # one item that still fails after every retry
 BAD_ITEM = [bad_request]                  # not retried, so one attempt per item
 OK_ITEM = [ok]
+DAILY_CAP_ITEM = [daily_cap] * MAX_ATTEMPTS
 
 
 class FakeClient:
@@ -64,13 +76,13 @@ class FakeClient:
     def create(self, **kwargs):
         self.attempts += 1
         out = (self.script.pop(0) if self.script else self.after)()
-        if isinstance(out, Exception):
+        if isinstance(out, BaseException):
             raise out
         return out
 
 
-def run(tmp_path, monkeypatch, capsys, client, *flags):
-    """One 04_run.py --yes run of rl_test; returns (printed output, manifest runs, rows in the .gz)."""
+def setup(tmp_path, monkeypatch, client, *flags):
+    """Point 04_run.py at a temp root with the rl_test entry, the fake client, and a stub manifest lookup."""
     root = tmp_path / "root"
     (root / "configs").mkdir(parents=True, exist_ok=True)
     (root / "configs" / "experiments.yaml").write_text(yaml.safe_dump(EXP))
@@ -82,10 +94,20 @@ def run(tmp_path, monkeypatch, capsys, client, *flags):
         budget_usd=budget_usd, cache_path=tmp_path / "cache.sqlite", log_path=tmp_path / "calls.jsonl",
         client=client, sleep=lambda s: None))
     monkeypatch.setattr(sys, "argv", ["04_run.py", "--exp", "rl_test", "--yes", *flags])
+    return results
+
+
+def manifest_runs(results):
+    manifest = results / "rl_test.manifest.json"
+    return json.loads(manifest.read_text()) if manifest.exists() else []
+
+
+def run(tmp_path, monkeypatch, capsys, client, *flags):
+    """One 04_run.py --yes run of rl_test; returns (printed output, manifest runs, rows in the .gz)."""
+    results = setup(tmp_path, monkeypatch, client, *flags)
     run04.main()
     printed = capsys.readouterr().out
-    manifest = results / "rl_test.manifest.json"
-    runs = json.loads(manifest.read_text()) if manifest.exists() else []
+    runs = manifest_runs(results)
     gz = results / "rl_test.jsonl.gz"
     with gzip.open(gz, "rt") as f:
         rows = [json.loads(line) for line in f]
@@ -168,3 +190,51 @@ def test_negative_streak_is_rejected(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["04_run.py", "--exp", "pilot", "--max-rate-limit-streak", "-1"])
     with pytest.raises(SystemExit):
         run04.main()
+
+
+def test_daily_cap_message_stops_at_the_first_failed_item(tmp_path, monkeypatch, capsys):
+    client = FakeClient(OK_ITEM * 2 + DAILY_CAP_ITEM)
+    printed, runs, rows = run(tmp_path, monkeypatch, capsys, client)
+    assert client.attempts == 2 + MAX_ATTEMPTS               # no streak needed
+    assert "Free-request cap reached: OpenRouter reported free-models-per-day. " \
+           "Rerun tomorrow; finished items are saved." in printed
+    assert len(rows) == 2 and runs[0]["status"] == "stopped at rate limit" and runs[0]["new_calls"] == 2
+
+
+def test_zero_also_disables_the_daily_cap_stop(tmp_path, monkeypatch, capsys):
+    client = FakeClient(OK_ITEM + DAILY_CAP_ITEM * 3)
+    printed, runs, rows = run(tmp_path, monkeypatch, capsys, client, "--max-rate-limit-streak", "0")
+    assert "Free-request cap" not in printed
+    assert len(rows) == N_ITEMS - 3 and runs[0]["status"] == "complete"
+
+
+# ---- Interruptions and crashes (the manifest keeps its record; the plain results file is kept) ----
+
+def test_ctrl_c_after_three_calls_is_recorded_as_interrupted(tmp_path, monkeypatch, capsys):
+    client = FakeClient(OK_ITEM * 3 + [ctrl_c])
+    results = setup(tmp_path, monkeypatch, client)
+    with pytest.raises(KeyboardInterrupt):
+        run04.main()
+    (entry,) = manifest_runs(results)
+    assert entry["status"] == "interrupted" and entry["new_calls"] == 3
+    assert len((results / "rl_test.jsonl").read_text().splitlines()) == 3   # resumes from here next run
+
+
+def test_crash_after_three_calls_is_recorded_as_crashed(tmp_path, monkeypatch, capsys):
+    # A RuntimeError from the model call itself is a failed item (caught and retried next run), so the
+    # crash is raised outside the per-item handler: writing the third result fails (e.g. disk full).
+    client = FakeClient([])
+    results = setup(tmp_path, monkeypatch, client)
+    real_append = run04.append_row
+
+    def append_row(path, row):
+        if client.attempts == 3:
+            raise RuntimeError("disk full")
+        real_append(path, row)
+
+    monkeypatch.setattr(run04, "append_row", append_row)
+    with pytest.raises(RuntimeError, match="disk full"):
+        run04.main()
+    (entry,) = manifest_runs(results)
+    assert entry["status"] == "crashed: RuntimeError" and entry["new_calls"] == 3
+    assert len((results / "rl_test.jsonl").read_text().splitlines()) == 2   # the third call is cached, not saved

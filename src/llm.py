@@ -21,6 +21,10 @@ class BudgetExceeded(RuntimeError):
     pass
 
 
+class RateLimitStop(RuntimeError):
+    """Raised by 04_run.py when the daily free-request cap is likely reached; the run stops cleanly."""
+
+
 def run_status(error):
     """The manifest status for a run, from whatever ended it early (None if it finished).
 
@@ -31,6 +35,8 @@ def run_status(error):
         return "complete"
     if isinstance(error, BudgetExceeded):
         return "stopped at budget cap"
+    if isinstance(error, RateLimitStop):
+        return "stopped at rate limit"
     if isinstance(error, KeyboardInterrupt):
         return "interrupted"
     return f"crashed: {type(error).__name__}"

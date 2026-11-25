@@ -147,3 +147,8 @@ def test_run_status_tells_interruptions_from_crashes():
     assert run_status(KeyboardInterrupt()) == "interrupted"
     assert run_status(OSError("disk full")) == "crashed: OSError"
     assert run_status(KeyError("x")) == "crashed: KeyError"
+
+
+def test_run_status_for_a_rate_limit_stop():
+    from src.llm import RateLimitStop, run_status
+    assert run_status(RateLimitStop("cap")) == "stopped at rate limit"
