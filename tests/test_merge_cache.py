@@ -1,5 +1,6 @@
-"""Tests for scripts/06_merge_cache.py: rows are added, never overwritten, and conflicts are counted."""
+"""Tests for scripts/merge_cache.py: rows are added, never overwritten, and conflicts are counted."""
 
+import hashlib
 import importlib.util
 import json
 import sqlite3
@@ -25,11 +26,27 @@ def make_cache(path, rows):
     con.close()
 
 
+def make_other_sqlite(path):
+    """A SQLite file that is not a response cache."""
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE something (x)")
+    con.execute("INSERT INTO something VALUES (1)")
+    con.commit()
+    con.close()
+
+
 def read_cache(path):
     con = sqlite3.connect(path)
     rows = {k: json.loads(r) for k, r in con.execute("SELECT key, response FROM responses")}
     con.close()
     return rows
+
+
+def tables(path):
+    con = sqlite3.connect(path)
+    names = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    con.close()
+    return names
 
 
 @pytest.fixture
@@ -69,6 +86,13 @@ def test_second_merge_adds_nothing(caches):
     assert stats["written"] == 0 and stats["target_rows"] == 5
 
 
+def test_source_is_never_changed(caches):
+    source, target = caches
+    before = hashlib.sha256(source.read_bytes()).hexdigest()
+    merge_cache.merge(source, target)
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == before
+
+
 def test_dry_run_writes_nothing(caches):
     source, target = caches
     stats = merge_cache.merge(source, target, dry_run=True)
@@ -76,18 +100,45 @@ def test_dry_run_writes_nothing(caches):
     assert len(read_cache(target)) == 3
 
 
-def test_empty_target_is_created(tmp_path, caches):
+def test_dry_run_never_creates_missing_target(tmp_path, caches):
+    source, _ = caches
+    typo = tmp_path / "typo.sqlite"
+    stats = merge_cache.merge(source, typo, dry_run=True)
+    assert stats["added"] == 4 and stats["target_rows"] == 0
+    assert not typo.exists()
+
+
+def test_real_merge_creates_missing_target(tmp_path, caches):
     source, _ = caches
     new_target = tmp_path / "fresh.sqlite"
     stats = merge_cache.merge(source, new_target)
     assert stats["added"] == 4 and len(read_cache(new_target)) == 4
 
 
-def test_rejects_same_file_and_non_cache(tmp_path, caches):
+def test_rejects_existing_non_cache_target(tmp_path, caches):
     source, _ = caches
+    other = tmp_path / "other.sqlite"
+    make_other_sqlite(other)
+    with pytest.raises(ValueError):
+        merge_cache.merge(source, other)
+    assert tables(other) == {"something"}   # no responses table added
+
+
+def test_rejects_non_cache_source_without_touching_target(tmp_path):
+    other = tmp_path / "other.sqlite"
+    make_other_sqlite(other)
+    target = tmp_path / "t.sqlite"
+    with pytest.raises(ValueError):
+        merge_cache.merge(other, target)
+    assert not target.exists()
+
+
+def test_rejects_non_sqlite_file_and_same_file(tmp_path, caches):
+    source, _ = caches
+    text_file = tmp_path / "notes.txt"
+    text_file.write_text("not a database")
+    with pytest.raises(ValueError):
+        merge_cache.merge(source, text_file)
+    assert text_file.read_text() == "not a database"
     with pytest.raises(ValueError):
         merge_cache.merge(source, source)
-    other = tmp_path / "other.sqlite"
-    sqlite3.connect(other).execute("CREATE TABLE something (x)").connection.close()
-    with pytest.raises(ValueError):
-        merge_cache.merge(other, tmp_path / "t.sqlite")

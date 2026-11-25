@@ -36,24 +36,51 @@ LIST_CONFLICTS = """
 """
 
 
+def check_cache(path, role):
+    """Raise ValueError unless `path` is a SQLite file with a `responses` table.
+
+    Opened read-only, so checking never creates or changes the file.
+    """
+    try:
+        con = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)
+        try:
+            tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        finally:
+            con.close()
+    except sqlite3.DatabaseError as e:
+        raise ValueError(f"{role} {path} is not a SQLite file ({e})") from None
+    if "responses" not in tables:
+        raise ValueError(f"{role} {path} has no 'responses' table, so it is not a response cache")
+
+
 def merge(source, target, dry_run=False):
     """Copy the rows of `source` whose keys are missing from `target`.
 
-    Returns {"source_rows", "added", "duplicates", "conflicts", "target_rows", "conflict_keys"}.
+    Both files are checked before anything is opened for writing. A dry run writes nothing
+    and never creates a missing target; a real merge creates a missing target as an empty
+    cache. Returns {"source_rows", "added", "duplicates", "conflicts", "target_rows",
+    "conflict_keys", "written"}.
     """
     source, target = Path(source).resolve(), Path(target).resolve()
     if source == target:
         raise ValueError("source and target are the same file")
     if not source.exists():
         raise FileNotFoundError(source)
+    check_cache(source, "source")
+    target_exists = target.exists()
+    if target_exists:
+        check_cache(target, "target")  # never add a responses table to some other SQLite file
 
-    con = sqlite3.connect(target)
+    if not target_exists and dry_run:
+        con = sqlite3.connect(":memory:", uri=True)  # stands in for the missing target; no file is created
+    elif dry_run:
+        con = sqlite3.connect(f"{target.as_uri()}?mode=ro", uri=True)
+    else:
+        con = sqlite3.connect(target.as_uri(), uri=True)
     try:
-        con.execute(SCHEMA)  # a new target starts as an empty cache
-        con.execute("ATTACH DATABASE ? AS src", (str(source),))
-        tables = {r[0] for r in con.execute("SELECT name FROM src.sqlite_master WHERE type = 'table'")}
-        if "responses" not in tables:
-            raise ValueError(f"{source} has no 'responses' table, so it is not a response cache")
+        if not target_exists:
+            con.execute(SCHEMA)  # a new target starts as an empty cache
+        con.execute("ATTACH DATABASE ? AS src", (f"{source.as_uri()}?mode=ro",))  # source is only read
 
         source_rows = con.execute("SELECT COUNT(*) FROM src.responses").fetchone()[0]
         duplicates, conflicts = (n or 0 for n in con.execute(COUNT_SHARED).fetchone())
@@ -72,7 +99,7 @@ def merge(source, target, dry_run=False):
         "added": source_rows - duplicates - conflicts,  # what would be (or was) added
         "duplicates": duplicates,
         "conflicts": conflicts,
-        "target_rows": after if not dry_run else before,
+        "target_rows": after,
         "conflict_keys": conflict_keys,
         "written": after - before,
     }
@@ -89,7 +116,10 @@ def main():
         if "onedrive" in str(Path(path).resolve()).lower():
             sys.exit(f"Refusing to work on {path}: copy it out of OneDrive first (see the README cache rule).")
 
-    stats = merge(args.source, args.into, dry_run=args.dry_run)
+    try:
+        stats = merge(args.source, args.into, dry_run=args.dry_run)
+    except (ValueError, FileNotFoundError) as e:
+        sys.exit(f"Not merged: {e}")
     verb = "Would add" if args.dry_run else "Added"
     print(f"Source rows: {stats['source_rows']}")
     print(f"{verb}: {stats['added']}")
@@ -97,7 +127,7 @@ def main():
     print(f"Already present, different answer (kept the existing row): {stats['conflicts']}")
     for key in stats["conflict_keys"]:
         print(f"  conflict key: {key}")
-    print(f"Target rows now: {stats['target_rows']}")
+    print(f"Target rows {'(unchanged)' if args.dry_run else 'now'}: {stats['target_rows']}")
     if stats["conflicts"]:
         print("Conflicts mean the same call returned different text at temperature 0. Mention them to the team.")
 
