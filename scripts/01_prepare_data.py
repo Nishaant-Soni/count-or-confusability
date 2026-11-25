@@ -110,6 +110,23 @@ class Outputs:
         return self._save(name, arr, np.save, np.load, compare, recomputed)
 
 
+def row_count_alarms(tool_emb, n_tools, query_emb, ids):
+    """Each embedding row must belong to exactly one tool or query id; a mismatch is an alarm."""
+    alarms = {}
+    if tool_emb.shape[0] != n_tools:
+        alarms["tool_emb_bge.npy"] = ("alarm", f"{tool_emb.shape[0]} rows for {n_tools} tools")
+    if query_emb.shape[0] != len(ids):
+        alarms["query_emb_bge.npy"] = ("alarm", f"{query_emb.shape[0]} rows for {len(ids)} query ids")
+    return alarms
+
+
+def noise_note(name):
+    """What float noise in this file does and doesn't mean: ranks are only checked for the similarities."""
+    if name.startswith("tool_sims"):
+        return "neighbor ranks are checked separately (neighbors*.json)"
+    return "committed file kept"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true", help="rewrite outputs that already exist")
@@ -144,21 +161,24 @@ def main():
 
     # 7. Retrieval embeddings (bge), stored so every machine gets identical shortlists. Query
     # embeddings follow the query files on disk, in their order, and the id file must match.
-    out.npy("tool_emb_bge.npy", embed(tool_texts(tools), MODELS["bge"]).astype(np.float32))
+    tool_emb = out.npy("tool_emb_bge.npy", embed(tool_texts(tools), MODELS["bge"]).astype(np.float32))
     qrows = pd.concat([dev, test])
-    out.npy("query_emb_bge.npy", embed(query_texts(qrows["query"]), MODELS["bge"]).astype(np.float32))
+    query_emb = out.npy("query_emb_bge.npy", embed(query_texts(qrows["query"]), MODELS["bge"]).astype(np.float32))
     ids = out.json("query_emb_ids.json", list(qrows.qid))
     if ids != list(qrows.qid):
         out.drift["query_emb_ids.json"] = ("alarm", "does not match the committed query files' order")
+    out.drift.update(row_count_alarms(tool_emb, len(names), query_emb, ids))
 
     print(f"Written: {out.written or 'none'}")
     print(f"Kept (already existed; pass --force to rewrite): {out.kept or 'none'}")
     alarms = {n: d for n, (level, d) in out.drift.items() if level == "alarm"}
     noise = {n: d for n, (level, d) in out.drift.items() if level == "noise"}
     if noise:
-        print(f"Float noise only (below {FLOAT_TOL:g}; no neighbor rank or list changes): {noise}")
+        print(f"Float noise only (below {FLOAT_TOL:g}):")
+        for name, detail in noise.items():
+            print(f"  {name}: {detail}; {noise_note(name)}")
     if alarms:
-        print(f"WARNING: committed files differ from this machine's recomputation: {alarms}. "
+        print(f"WARNING: committed files differ from this machine's recomputation or from each other: {alarms}. "
               "The committed files were kept, so experiments are unaffected; do not pass --force unless "
               "the team agrees to change them.")
 

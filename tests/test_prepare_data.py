@@ -96,3 +96,18 @@ def test_regenerated_file_follows_the_kept_upstream_file(tmp_path):
     assert written == prep.rank_neighbors(names, committed_sim)  # matches the kept sims, not the drifted ones
     assert written["A"][0] == "B"
     assert out.drift["tool_sims.npy"][0] == "alarm"               # and the drift itself is still reported
+
+
+def test_row_count_alarms_flag_embeddings_that_do_not_match_their_ids():
+    tool_emb, query_emb = np.zeros((3, 4)), np.zeros((5, 4))
+    assert prep.row_count_alarms(tool_emb, 3, query_emb, ["q1", "q2", "q3", "q4", "q5"]) == {}
+    alarms = prep.row_count_alarms(tool_emb, 4, query_emb, ["q1", "q2"])   # e.g. ids rebuilt, embeddings kept
+    assert alarms["tool_emb_bge.npy"] == ("alarm", "3 rows for 4 tools")
+    assert alarms["query_emb_bge.npy"] == ("alarm", "5 rows for 2 query ids")
+
+
+def test_noise_note_only_claims_rank_checks_for_the_similarities():
+    assert "neighbor ranks" in prep.noise_note("tool_sims.npy")
+    assert "neighbor ranks" in prep.noise_note("tool_sims_alt.npy")
+    assert prep.noise_note("query_emb_bge.npy") == "committed file kept"
+    assert prep.noise_note("tool_emb_bge.npy") == "committed file kept"
