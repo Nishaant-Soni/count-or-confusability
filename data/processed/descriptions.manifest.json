@@ -1,0 +1,94 @@
+[
+ {
+  "started": "2026-11-25T18:20:33+00:00",
+  "status": "complete",
+  "new_calls": 11,
+  "spent_usd": 0.000322,
+  "models": [
+   {
+    "id": "deepseek/deepseek-v4.1-flash",
+    "pinned_provider": "Alibaba",
+    "endpoints": [
+     {
+      "provider": "Alibaba",
+      "snapshot": "deepseek/deepseek-v4.1-flash-20260910",
+      "tag": "alibaba",
+      "quantization": "unknown",
+      "price_in": 0.09,
+      "price_out": 0.36
+     }
+    ]
+   }
+  ],
+  "ended": "2026-11-25T18:20:46+00:00"
+ },
+ {
+  "started": "2026-11-25T18:25:15+00:00",
+  "status": "complete",
+  "new_calls": 5,
+  "spent_usd": 0.000184,
+  "models": [
+   {
+    "id": "deepseek/deepseek-v4.1-flash",
+    "pinned_provider": "Alibaba",
+    "endpoints": [
+     {
+      "provider": "Alibaba",
+      "snapshot": "deepseek/deepseek-v4.1-flash-20260910",
+      "tag": "alibaba",
+      "quantization": "unknown",
+      "price_in": 0.09,
+      "price_out": 0.36
+     }
+    ]
+   }
+  ],
+  "ended": "2026-11-25T18:25:19+00:00"
+ },
+ {
+  "started": "2026-11-25T18:25:50+00:00",
+  "status": "complete",
+  "new_calls": 770,
+  "spent_usd": 0.023144,
+  "models": [
+   {
+    "id": "deepseek/deepseek-v4.1-flash",
+    "pinned_provider": "Alibaba",
+    "endpoints": [
+     {
+      "provider": "Alibaba",
+      "snapshot": "deepseek/deepseek-v4.1-flash-20260910",
+      "tag": "alibaba",
+      "quantization": "unknown",
+      "price_in": 0.09,
+      "price_out": 0.36
+     }
+    ]
+   }
+  ],
+  "ended": "2026-11-25T18:39:20+00:00"
+ },
+ {
+  "started": "2026-11-25T18:46:02+00:00",
+  "status": "complete",
+  "new_calls": 3,
+  "spent_usd": 0.00017,
+  "models": [
+   {
+    "id": "deepseek/deepseek-v4.1-flash",
+    "pinned_provider": "Alibaba",
+    "endpoints": [
+     {
+      "provider": "Alibaba",
+      "snapshot": "deepseek/deepseek-v4.1-flash-20260910",
+      "tag": "alibaba",
+      "quantization": "unknown",
+      "price_in": 0.09,
+      "price_out": 0.36
+     }
+    ]
+   }
+  ],
+  "ended": "2026-11-25T18:46:04+00:00"
+ }
+]
