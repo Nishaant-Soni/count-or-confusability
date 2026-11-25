@@ -53,6 +53,14 @@ def append_manifest(path, entry):
     path.write_text(json.dumps(runs, indent=1) + "\n")
 
 
+def update_last_manifest(path, entry):
+    """Replace the last entry, the current run's, written by append_manifest at its first real call."""
+    path = Path(path)
+    runs = json.loads(path.read_text())
+    runs[-1] = entry
+    path.write_text(json.dumps(runs, indent=1) + "\n")
+
+
 def append_row(plain_path, row):
     with open(plain_path, "a") as f:
         f.write(json.dumps({k: _clean(v) for k, v in row.items()}) + "\n")

@@ -64,3 +64,14 @@ def test_append_manifest_keeps_runs_in_order(tmp_path):
     append_manifest(path, {"started": "t1", "new_calls": 5})
     append_manifest(path, {"started": "t2", "new_calls": 3})
     assert [r["started"] for r in json.loads(path.read_text())] == ["t1", "t2"]
+
+
+def test_update_last_manifest_replaces_only_the_current_run(tmp_path):
+    from src.results import append_manifest, update_last_manifest
+    path = tmp_path / "exp.manifest.json"
+    append_manifest(path, {"started": "t1", "status": "complete", "new_calls": 5})
+    append_manifest(path, {"started": "t2", "status": "running", "new_calls": 0})
+    update_last_manifest(path, {"started": "t2", "status": "interrupted", "new_calls": 3})
+    runs = json.loads(path.read_text())
+    assert runs == [{"started": "t1", "status": "complete", "new_calls": 5},
+                    {"started": "t2", "status": "interrupted", "new_calls": 3}]
