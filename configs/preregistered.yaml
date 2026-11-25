@@ -1,0 +1,77 @@
+# Pre-registered analysis choices, agreed by the team before any test run (Nov 24 to 25).
+# Nothing here changes a candidate list, prompt, or model call; it fixes how the results
+# will be analysed, so these choices cannot be tuned after seeing test results.
+# tests/test_preregistered.py checks this file stays as agreed.
+
+# ---- Exclusion from headline results ----
+#
+# The week-1 mini-audit (task 13) found 11 of 30 errors at c = 4 to be valid alternatives
+# (37%, above the plan's ~25% threshold, whose fallback was to tighten the neighbor rule).
+# Most of the excess came from these general web-search tools: they all do the same job, so a
+# query's gold label among them is close to arbitrary. Only 3 of the 40 dev queries have one of
+# them as gold, yet those 3 account for 11 of the 30 audited mistakes; excluding them gives
+# 3 of 19 (16%). Tightening the neighbor rule was not chosen, because the near-neighbor
+# spot-check (task 9) already shows the neighbors are weaker than intended.
+#
+# How it is applied:
+#   - Every query is still run; candidate lists and prompts do not change.
+#   - Headline results exclude queries whose gold tool is listed here; a full-set table is
+#     reported alongside.
+#   - Defined by tool name, not query ID, so it also covers the test_300 extension:
+#     5 queries in test_200, 10 in test_300 (3 in dev).
+#   - These tools still appear as candidates and distractors. Errors that *pick* one of them
+#     for another query are kept, and the ambiguity audit (task 29) reports their
+#     valid-alternative rate separately.
+
+excluded_gold_tools:
+  - web_requests
+  - internetSearch
+  - MixerBox_WebSearchG_web_search
+  - metaphor_search_api
+  - total_query_meta_search_engine
+  - jini
+
+# ---- Confusability covariates ----
+#
+# The near-neighbor spot-check found 49 of 80 bge neighbors functionally unrelated, so c = 4 is
+# a weaker manipulation for some queries than others. These covariates measure how confusable
+# each query actually is, so the analysis (task 30) can test whether the c effect grows with
+# it. All are computed offline from committed files, with no API calls, using the bge model that
+# defines the near neighbors (also for abl_simdef, whose MiniLM neighbors are an ablation).
+#
+# Embeddings: query_emb_bge.npy (queries embedded with bge's retrieval instruction) and
+# tool_emb_bge.npy (tools embedded as "name: description"), both normalized, so cos = dot product.
+# Neighbors: the gold tool's ranked neighbors in neighbors.json (the same ones inserted at c > 0).
+
+covariates:
+  query_margin_4:
+    role: primary
+    definition: >
+      cos(query, gold tool) minus the maximum of cos(query, n) over the gold tool's top-4 bge
+      neighbors n. Small or negative: the query is about as close to, or closer to, a look-alike
+      than to its gold tool.
+    scope: >
+      A property of the query, computed once per query and constant across N, c, method, and
+      model: it depends only on the query and its gold tool's top-4 neighbors, not on which tools
+      a given list contains. Every row of a query carries the same value, including c = 0 rows
+      (where those neighbors are not in the list), so the c x margin interaction is estimable
+      with c = 0 as the baseline.
+    test: >
+      Added to the H1 logistic model as C(c) x query_margin_4. The prediction is that the c = 4
+      penalty is larger for queries with a smaller margin.
+  query_margin_1:
+    role: sensitivity
+    definition: >
+      As query_margin_4, but over the top-1 neighbor only; the natural margin for c = 1.
+    scope: computed once per query, constant across N, c, method, and model, like query_margin_4.
+    test: Refit with C(c) x query_margin_1 in place of query_margin_4.
+  gold_neighbor_sim:
+    role: secondary
+    definition: >
+      Mean of tool_sims.npy[gold, n] over the gold tool's top-4 bge neighbors n. Independent of
+      the query: how crowded the gold tool's neighborhood is.
+    scope: one value per gold tool, so constant across N, c, method, and model.
+    test: Refit with C(c) x gold_neighbor_sim.
+  # Relation to max_filler_sim (implementation plan §4): that is a property of each list (the
+  # closest filler, which varies with N), used as the H1 covariate for count. The covariates
+  # above are per-query moderators of the c effect; all are reported together.
