@@ -19,7 +19,7 @@
 # Main and ablation entries use the first 200 test queries (test_200). To extend to test_300 after
 # the Nov 30 review, change limit to 300; completed items are skipped.
 #
-# Still to define: ladder_full, ladder_rts, ladder_ultra (P3), abl_desc, abl_length (P1, task 20),
+# Still to define: abl_desc, abl_length (P1, task 20),
 #   abl_simdef (needs the MiniLM neighbor option in 04_run.py).
 
 pilot:
@@ -107,6 +107,39 @@ repeat_check:
   N: [20, 150]
   c: [0, 4]
   budget_usd: 0.10
+
+# ---- Size ladder (P3, tasks 17 and 21) ----
+
+ladder_full:
+  models: [nano, super]
+  methods: [full_list]
+  split: test
+  limit: 200
+  N: [5, 20, 50, 100, 150]
+  c: [0, 1, 4]
+  budget_usd: 1.00
+
+ladder_rts:
+  models: [nano, super]
+  methods: [retrieve_select]
+  retrievers: [dense]
+  k: [5]
+  split: test
+  limit: 200
+  N: [5, 20, 50, 100, 150]
+  c: [0, 1, 4]
+  budget_usd: 0.30
+
+ladder_ultra:
+  models: [ultra]
+  methods: [full_list, retrieve_select]
+  retrievers: [dense]
+  k: [5]
+  split: test
+  limit: 200
+  N: [5, 20, 50, 100, 150]
+  c: [0, 4]          # plan §5: Ultra only at c in {0, 4} to fit the free quota
+  budget_usd: 0.00   # free endpoint; a cap of 0 stops the run if the ID is ever switched to a paid one
 
 # ---- P2 ablations (task 27) ----
 
