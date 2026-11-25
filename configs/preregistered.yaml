@@ -51,9 +51,11 @@ covariates:
       neighbors n. Small or negative: the query is about as close to, or closer to, a look-alike
       than to its gold tool.
     scope: >
-      A property of the query, computed for every query (including c = 0 rows, where those
-      neighbors are not in the list), so the c x margin interaction is estimable with c = 0 as
-      the baseline.
+      A property of the query, computed once per query and constant across N, c, method, and
+      model: it depends only on the query and its gold tool's top-4 neighbors, not on which tools
+      a given list contains. Every row of a query carries the same value, including c = 0 rows
+      (where those neighbors are not in the list), so the c x margin interaction is estimable
+      with c = 0 as the baseline.
     test: >
       Added to the H1 logistic model as C(c) x query_margin_4. The prediction is that the c = 4
       penalty is larger for queries with a smaller margin.
@@ -61,14 +63,14 @@ covariates:
     role: sensitivity
     definition: >
       As query_margin_4, but over the top-1 neighbor only; the natural margin for c = 1.
-    scope: computed for every query, like query_margin_4.
+    scope: computed once per query, constant across N, c, method, and model, like query_margin_4.
     test: Refit with C(c) x query_margin_1 in place of query_margin_4.
   gold_neighbor_sim:
     role: secondary
     definition: >
       Mean of tool_sims.npy[gold, n] over the gold tool's top-4 bge neighbors n. Independent of
       the query: how crowded the gold tool's neighborhood is.
-    scope: computed for every query (one value per gold tool).
+    scope: one value per gold tool, so constant across N, c, method, and model.
     test: Refit with C(c) x gold_neighbor_sim.
   # Relation to max_filler_sim (implementation plan §4): that is a property of each list (the
   # closest filler, which varies with N), used as the H1 covariate for count. The covariates
