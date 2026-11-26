@@ -1,7 +1,9 @@
 # Runs the unit tests on every pull request and on pushes to main.
 #
-# The tests need no API key and make no network calls: LLM tests use fake clients, and
+# The tests need no API key and make no API calls: LLM tests use fake clients, and
 # retrieval reads the committed embeddings in data/processed/ without loading any model.
+# The only download is tiktoken's cl100k_base encoding file, fetched on first use; if a
+# run fails while fetching it, rerun the job.
 # torch is installed from PyTorch's CPU index (the same pinned version as requirements.txt),
 # because the default PyPI build bundles GPU libraries that the tests don't need.
 
