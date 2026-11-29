@@ -163,36 +163,46 @@ H1_CONTRAST_MISSING = "H1 contrast needs N = 20; not available in this data"
 
 
 def h1_contrast(fit, d, logistic):
-    """The pre-registered H1 contrast on full list: N 20 -> 150 against c 0 -> 4, with joint delta-method SEs.
+    """The pre-registered H1 contrast on full list, with joint delta-method SEs.
 
-    count: every full-list row predicted at N = 150 minus at N = 20, averaged.
-    confusability: the c = 4 vs 0 average marginal effect on full list (every row set to full_list).
-    difference: count minus confusability; positive means c = 4 costs more than growing the list
-    from 20 to 150, as H1 predicts (both effects are usually negative).
-    Returns (dict, None), or (None, reason) when the data can't support it (no N = 20, say);
-    it never extrapolates to an N the data doesn't contain.
+    Headline (needs N = 20 and 150):
+      count_20_150: every full-list row predicted at N = 150 minus at N = 20, with c set to 0 for
+        every row (H1's "dissimilar tools"), averaged;
+      confusability_c4: the c = 4 vs 0 average marginal effect on full list (every row set to
+        full_list, averaged over N, i.e. at a fixed list size);
+      difference: count minus confusability; positive means c = 4 costs more than growing the list
+        from 20 to 150, as H1 predicts (both effects are usually negative).
+    Secondary: count_5_150 (as count_20_150 but from N = 5; needs N = 5 and 150) and per_doubling
+    (the log2(N) derivative on full list at c = 0).
+    Returns (dict of whatever the data supports, note). The note explains a missing headline; no
+    quantity is ever extrapolated to an N the data doesn't contain.
     """
     fl = d[d["method"] == "full_list"]
     if fl.empty:
         return None, "H1 contrast needs full-list rows; not available in this data"
-    if not {20, 150} <= set(fl["N"].astype(int)):
-        return None, H1_CONTRAST_MISSING if 20 not in set(fl["N"].astype(int)) else \
-            "H1 contrast needs N = 150; not available in this data"
     if not {0, 4} <= set(d["c"].astype(int)):
         return None, "H1 contrast needs c = 0 and c = 4; not available in this data"
+    ns = set(fl["N"].astype(int))
     e = _Effects(fit, d, logistic)
-    count, g_count = e.contrast(fl, {"log2N": np.log2(150.0)}, {"log2N": np.log2(20.0)})
-    conf, g_conf = e.contrast(d, {"method": "full_list", "c": 4}, {"method": "full_list", "c": 0})
-    diff, g_diff = count - conf, g_count - g_conf
+    log2 = {n: np.log2(float(n)) for n in (5, 20, 150)}
+    parts, note = [], None
+    if {20, 150} <= ns:
+        count, g_count = e.contrast(fl, {"log2N": log2[150], "c": 0}, {"log2N": log2[20], "c": 0})
+        conf, g_conf = e.contrast(d, {"method": "full_list", "c": 4}, {"method": "full_list", "c": 0})
+        parts += [("count_20_150", count, g_count), ("confusability_c4", conf, g_conf),
+                  ("difference", count - conf, g_count - g_conf)]
+    else:
+        note = H1_CONTRAST_MISSING if 20 not in ns else "H1 contrast needs N = 150; not available in this data"
+    if {5, 150} <= ns:
+        parts.append(("count_5_150", *e.contrast(fl, {"log2N": log2[150], "c": 0}, {"log2N": log2[5], "c": 0})))
     h = 1e-4
-    per_doubling, g_pd = e.contrast(d, {"method": "full_list", "log2N": d["log2N"] + h},
-                                    {"method": "full_list", "log2N": d["log2N"] - h}, 2 * h)
+    parts.append(("per_doubling", *e.contrast(fl, {"log2N": fl["log2N"] + h, "c": 0},
+                                               {"log2N": fl["log2N"] - h, "c": 0}, 2 * h)))
     out = {}
-    for name, value, grad in [("count_20_150", count, g_count), ("confusability_c4", conf, g_conf),
-                              ("difference", diff, g_diff), ("per_doubling", per_doubling, g_pd)]:
+    for name, value, grad in parts:
         se = e.se(grad)
         out[name] = {"ame": value, "se": se, "ci_lo": value - 1.96 * se, "ci_hi": value + 1.96 * se}
-    return out, None
+    return out, note
 
 
 def h1_regression(df, max_abs_coef, max_se):

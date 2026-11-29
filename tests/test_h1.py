@@ -170,13 +170,21 @@ def test_h1_contrast_matches_direct_predictions():
     k = r["fits"]["logit"]["contrast"]
     fit, dd = glm_for(r, d)
     fl = dd[dd["method"] == "full_list"]
-    count = (fit.predict(fl.assign(log2N=np.log2(150))) - fit.predict(fl.assign(log2N=np.log2(20)))).mean()
-    assert abs(k["count_20_150"]["ame"] - count) < 1e-6
+
+    def count(n0):  # every full-list row at c = 0 ("dissimilar tools"), N = 150 vs n0
+        return (fit.predict(fl.assign(log2N=np.log2(150), c=0)) - fit.predict(fl.assign(log2N=np.log2(n0), c=0))).mean()
+
+    assert abs(k["count_20_150"]["ame"] - count(20)) < 1e-6
+    assert abs(k["count_5_150"]["ame"] - count(5)) < 1e-6
+    averaged_over_c = (fit.predict(fl.assign(log2N=np.log2(150))) - fit.predict(fl.assign(log2N=np.log2(20)))).mean()
+    assert abs(k["count_20_150"]["ame"] - averaged_over_c) > 1e-4   # c is really set to 0, not left as observed
     assert abs(k["confusability_c4"]["ame"] - ame(r, "c = 4 vs 0", method="full_list")["ame"]) < 1e-9
     assert abs(k["difference"]["ame"] - (k["count_20_150"]["ame"] - k["confusability_c4"]["ame"])) < 1e-12
     assert k["difference"]["ci_lo"] < k["difference"]["ame"] < k["difference"]["ci_hi"]
     assert all(k[q]["se"] > 0 for q in k)
-    assert abs(k["per_doubling"]["ame"] - ame(r, "log2N (per doubling of N)", method="full_list")["ame"]) < 1e-9
+    h = 1e-4
+    direct_pd = (fit.predict(fl.assign(log2N=fl["log2N"] + h, c=0)) - fit.predict(fl.assign(log2N=fl["log2N"] - h, c=0))).mean() / (2 * h)
+    assert abs(k["per_doubling"]["ame"] - direct_pd) < 1e-6
 
 
 def test_h1_contrast_is_not_extrapolated_without_N_20():
@@ -184,8 +192,21 @@ def test_h1_contrast_is_not_extrapolated_without_N_20():
     d = synthetic()
     r = h1_regression(d[d["N"].isin([5, 50, 150])])
     for fit in r["fits"].values():
-        assert fit["contrast"] is None and fit["contrast_note"] == H1_CONTRAST_MISSING
+        assert fit["contrast_note"] == H1_CONTRAST_MISSING
+        assert {"count_20_150", "confusability_c4", "difference"}.isdisjoint(fit["contrast"])
+        assert {"count_5_150", "per_doubling"} <= set(fit["contrast"])   # the secondary columns still report
     assert H1_CONTRAST_MISSING == "H1 contrast needs N = 20; not available in this data"
+
+
+def test_without_exp_only_main_and_ladder_experiments_are_used():
+    df = analyze.load_results(["pilot", "dev_check"])
+    main = fake_test_rows(df)
+    abl = main.assign(exp="abl_simdef")   # same cell keys as the main run, as an N = 50 ablation would have
+    kept, notes = analyze.main_input(pd.concat([df, main, abl]), exps_given=False)
+    assert set(kept["exp"]) == {"main_full_qwen"}
+    assert any("abl_simdef" in n for n in notes)
+    kept_all, _ = analyze.main_input(pd.concat([main, abl]), exps_given=True)
+    assert set(kept_all["exp"]) == {"main_full_qwen", "abl_simdef"}
 
 
 def test_main_on_dev_prints_the_missing_N20_message_and_writes_full_set_tables(tmp_path, monkeypatch, capsys):
@@ -195,6 +216,7 @@ def test_main_on_dev_prints_the_missing_N20_message_and_writes_full_set_tables(t
     analyze.main()
     out = capsys.readouterr().out
     assert "H1 contrast needs N = 20; not available in this data" in out
+    assert "secondary (full list): count N 5->150 at c = 0" in out
     assert "a model fell back, so the linear-model AMEs are used for all models" in out
     for name in ("h1_ame_full.csv", "h1_regression_full.csv", "h1_ame.csv", "h1_regression.csv"):
         assert (tmp_path / name).exists(), name

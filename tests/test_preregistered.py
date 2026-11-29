@@ -87,6 +87,8 @@ def test_h1_contrast_and_cross_model_rule_are_recorded():
     a = prereg()["analysis"]
     assert "N = 150 minus at N = 20" in a["h1_contrast"]["headline"]
     assert "never extrapolated" in a["h1_contrast"]["headline"]
-    assert "per-doubling" in a["h1_contrast"]["secondary"]
+    assert "N = 5 to 150" in a["h1_contrast"]["secondary"] and "per-doubling" in a["h1_contrast"]["secondary"]
+    assert "c set to 0 for every row" in " ".join(a["h1_contrast"]["headline"].split())
+    assert "main_* and ladder_*" in a["input"]
     assert "If any model falls back, the cross-model comparison uses the linear-model AMEs for all models." \
         in " ".join(a["cross_model_comparison"].split())

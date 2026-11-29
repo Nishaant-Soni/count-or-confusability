@@ -107,10 +107,17 @@ analysis:
     H1 headline; retrieve-then-select supports H2. The pooled AMEs (method as observed) and
     retrieve_select vs full_list are reported as extra columns. Delta-method standard errors
     from the query-clustered covariance.
+  input: >
+    The headline set (see excluded_gold_tools) of the main_* and ladder_* experiments, on
+    test-split queries only. Experiments with fresh: true (repeat_check) and ablations are never
+    pooled in; --exp overrides the experiment default for dev checks.
   h1_contrast:
     headline: >
-      On full list: count effect = every full-list row predicted at N = 150 minus at N = 20,
-      averaged; confusability effect = the c = 4 vs 0 AME on full list (above). Both are reported
+      On full list: count effect = every full-list row predicted at N = 150 minus at N = 20, with
+      c set to 0 for every row (H1's "dissimilar tools"), averaged; confusability effect = the
+      c = 4 vs 0 AME on full list (above, averaged over N, i.e. at a fixed list size). The c = 0
+      choice on the count side was proposed in the Nov 29 review and is pending confirmation at
+      the same sign-off. Both are reported
       with query-clustered delta-method SEs, and so is their difference (count minus
       confusability; positive means c = 4 costs more than growing the list from 20 to 150) with a
       95% CI. If the data has no N = 20, the contrast is not reported; it is never extrapolated.
@@ -118,7 +125,10 @@ analysis:
       This is H1 exactly as stated in the M1 proposal and the project plan (adding four
       near-neighbor distractors vs growing the list from 20 to 150 dissimilar tools), fixed here
       before any test data exists, so the comparison unit is not chosen after seeing results.
-    secondary: the per-doubling log2(N) AME on full list.
+    secondary: >
+      Two columns next to the headline, computed the same way as the count side (full list, c set
+      to 0 for every row): the count effect from N = 5 to 150, and the per-doubling log2(N)
+      effect. Each is reported whenever the data contains the N values it needs.
   cross_model_comparison: >
     The per-method AMEs and the H1 contrast are compared across models; logistic coefficients
     are not, because their scale differs from model to model. If any model falls back, the

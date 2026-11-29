@@ -121,9 +121,11 @@ def main_input(df, exps_given):
     """The rows --main analyses, with a note on what was left out.
 
     Experiments with `fresh: true` (repeat_check) repeat main-run cells with new calls to measure
-    run-to-run variation, so they are never pooled with the main runs. Without --exp, only
-    test-split queries are used, so dev runs (pilot, dev_check, methods_smoke) can't enter the
-    headline figure or the H1 fit; pass --exp to analyse dev runs on purpose.
+    run-to-run variation, so they are never pooled with the main runs. Without --exp, only the
+    main_* and ladder_* experiments are used, and only their test-split queries, so dev runs
+    (pilot, dev_check, methods_smoke) and ablations (whose cells can share the main runs' cell
+    key, e.g. abl_simdef at N = 50) can't enter the headline figure or the H1 fit. --exp overrides
+    the experiment default, for dev checks or a deliberate comparison.
     """
     with open(ROOT / "configs" / "experiments.yaml") as f:
         cfgs = yaml.safe_load(f)
@@ -133,6 +135,11 @@ def main_input(df, exps_given):
         df = df[~df["exp"].isin(fresh)]
         notes.append(f"left out {', '.join(fresh)} (fresh: true; a run-to-run check, not a main run)")
     if not exps_given:
+        default = df["exp"].str.startswith(("main_", "ladder_"))
+        others = sorted(set(df.loc[~default, "exp"]))
+        df = df[default]
+        if others:
+            notes.append(f"left out {', '.join(others)} (only main_* and ladder_* by default; pass --exp to include)")
         splits = query_splits()
         is_test = df["qid"].map(splits).eq("test")
         dev_exps = sorted(set(df.loc[~is_test, "exp"]))
@@ -260,14 +267,19 @@ def run_h1(data, suffix, rules, verbose):
                 wide = wide[[m for m in ("full_list", "retrieve_select", "pooled") if m in wide.columns]].fillna("")
                 print(f"  {fit} ({role}) average marginal effects, probability scale, AME (SE):")
                 print("\n".join("    " + line for line in wide.to_string().splitlines()))
-                if f["contrast"]:
-                    k = f["contrast"]
-                    print(f"  {fit} H1 contrast (full list): count N 20->150 {_fmt(k['count_20_150'])}, "
+                k = f["contrast"] or {}
+                if "count_20_150" in k:
+                    print(f"  {fit} H1 contrast (full list): count N 20->150 at c = 0 {_fmt(k['count_20_150'])}, "
                           f"confusability c 0->4 {_fmt(k['confusability_c4'])}, difference "
                           f"{k['difference']['ame']:+.3f} (95% CI {k['difference']['ci_lo']:+.3f} to "
-                          f"{k['difference']['ci_hi']:+.3f}); per doubling {_fmt(k['per_doubling'])}")
-                else:
+                          f"{k['difference']['ci_hi']:+.3f})")
+                if f["contrast_note"]:
                     print(f"  {f['contrast_note']}")
+                secondary = [f"{label} {_fmt(k[q])}" for q, label in
+                             [("count_5_150", "count N 5->150 at c = 0"), ("per_doubling", "per doubling at c = 0")]
+                             if q in k]
+                if secondary:
+                    print(f"  {fit} secondary (full list): " + ", ".join(secondary))
         if verbose:
             primary = r["fits"][r["primary"]]["table"]
             with pd.option_context("display.width", 160, "display.float_format", "{:.3f}".format):
@@ -287,15 +299,17 @@ def run_h1(data, suffix, rules, verbose):
         for eff, col in [("log2N (per doubling of N)", "per_doubling_full_list"), ("c = 4 vs 0", "c4_full_list")]:
             if (eff, "full_list") in a.index:
                 row[col], row[col + "_se"] = a.loc[(eff, "full_list"), "ame"], a.loc[(eff, "full_list"), "se"]
-        if f["contrast"]:
-            for q in ("count_20_150", "confusability_c4", "difference"):
-                row[q], row[q + "_se"] = f["contrast"][q]["ame"], f["contrast"][q]["se"]
+        for q, col in [("count_20_150", "count_20_150"), ("confusability_c4", "confusability_c4"),
+                       ("difference", "difference"), ("count_5_150", "count_5_150"),
+                       ("per_doubling", "per_doubling_full_list_c0")]:
+            if f["contrast"] and q in f["contrast"]:
+                row[col], row[col + "_se"] = f["contrast"][q]["ame"], f["contrast"][q]["se"]
         rows.append(row)
     cross = pd.DataFrame(rows)
     print(f"\nCross-model comparison: {why}.")
     with pd.option_context("display.width", 160, "display.float_format", "{:.3f}".format):
         print(cross.to_string(index=False))
-    if not any(r["fits"][use]["contrast"] for r in results.values()):
+    if not any("count_20_150" in (r["fits"][use]["contrast"] or {}) for r in results.values()):
         print(f"  {H1_CONTRAST_MISSING}" if any(r["fits"][use]["contrast_note"] == H1_CONTRAST_MISSING
                                                   for r in results.values()) else "  H1 contrast not available")
 
