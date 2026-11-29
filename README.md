@@ -109,6 +109,8 @@ python scripts/04_run.py --exp <name>      # prints an estimated cost; add --yes
 python scripts/05_analyze.py
 ```
 
+The tests also run automatically on every pull request and every push to `main` (GitHub Actions, `.github/workflows/tests.yml`: Python 3.12, the pinned requirements with the CPU build of `torch`). They need no API key and make no API calls: LLM tests use fake clients, and no embedding model is loaded. The only download is tiktoken's `cl100k_base` encoding file, fetched on first use. So a red check on a PR almost always means a real failure; if the log shows that download failing, rerun the job.
+
 `data/processed/` is committed, and the experiments depend on it exactly (neighbor ranks and stored embeddings decide every candidate list and shortlist). `01_prepare_data.py` therefore never overwrites an existing output; pass `--force` only for a change the team has agreed on.
 
 - **Figures and tables only:** a fresh clone can run `05_analyze.py` on the committed `results/*.jsonl.gz` files with no API calls.
