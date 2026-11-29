@@ -2,6 +2,7 @@
 
     python scripts/05_analyze.py                         # cell accuracy tables
     python scripts/05_analyze.py --checks                # week-1 go/no-go checks
+    python scripts/05_analyze.py --main                  # main figure and H1 regression (headline set)
     python scripts/05_analyze.py --make-audit nn_spotcheck
     python scripts/05_analyze.py --make-audit mini_audit   # add --force to overwrite an existing sheet
 
@@ -24,7 +25,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.stats import cell_table  # noqa: E402
+from src.figures import main_figure  # noqa: E402
+from src.stats import cell_table, h1_regression  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
@@ -38,6 +40,13 @@ MINI_AUDIT_THRESHOLD = 0.25  # plan §11: at most about a quarter valid alternat
 CHECK_EXPS = ("pilot", "dev_check")
 COND_EXTRA = ["retriever", "k", "desc", "padded", "filler_seed"]
 PREREGISTERED = ROOT / "configs" / "preregistered.yaml"
+# An item's identity without the experiment name: the same cell in two experiments (pilot and
+# dev_check share 120 Qwen prompts) is one observation, not two.
+CELL_KEY = ["qid", "model", "method", *COND_EXTRA, "N", "c"]
+# The main conditions: dense k = 5 retrieval, original descriptions, unpadded, first filler draw.
+MAIN_CONDITION = {"retriever": {"-", "dense"}, "k": {"-", "5"}, "desc": {"-", "original"},
+                  "padded": {"-", "False"}, "filler_seed": {"-", "0"}}
+MAIN_METHODS = ("full_list", "retrieve_select", "oracle")
 
 
 # ---------- loading ----------
@@ -84,6 +93,45 @@ def load_excluded_gold():
         return set(yaml.safe_load(f)["excluded_gold_tools"])
 
 
+def load_analysis_rules():
+    """The H1 separation thresholds pre-registered in configs/preregistered.yaml (`analysis`)."""
+    with open(PREREGISTERED) as f:
+        rule = yaml.safe_load(f)["analysis"]["separation_rule"]
+    return {"max_abs_coef": float(rule["max_abs_coef"]), "max_se": float(rule["max_se"])}
+
+
+def data_source(exps, qids):
+    """'dev' or 'test' (or both) for a set of query ids, from the stored splits, plus the experiments."""
+    splits = set()
+    for split in ("dev", "test"):
+        with open(PROCESSED / f"queries_{split}.jsonl") as f:
+            if set(qids) & {json.loads(line)["qid"] for line in f}:
+                splits.add(split)
+    return f"{' + '.join(sorted(splits))}: {' + '.join(exps)}"
+
+
+def dedupe_cells(df):
+    """One row per cell across experiments; raises if two experiments disagree on a cell's outcome."""
+    dup = df.duplicated(CELL_KEY, keep=False)
+    conflicts = int((df[dup].groupby(CELL_KEY)["outcome"].nunique() > 1).sum())
+    if conflicts:
+        raise SystemExit(f"{conflicts} cells have different outcomes in different experiments")
+    return df.drop_duplicates(CELL_KEY), int(dup.sum() - df[dup].drop_duplicates(CELL_KEY).shape[0])
+
+
+def headline(df):
+    """Rows whose gold tool is not in the pre-registered exclusion (configs/preregistered.yaml)."""
+    return df[~df["gold"].isin(load_excluded_gold())]
+
+
+def main_rows(df):
+    """Rows in the main conditions only (see MAIN_CONDITION), for the main figure and H1."""
+    keep = df["method"].isin(MAIN_METHODS)
+    for col, allowed in MAIN_CONDITION.items():
+        keep &= df[col].astype(str).isin(allowed)
+    return df[keep]
+
+
 # ---------- cell accuracy ----------
 
 def cell_accuracy(df):
@@ -100,6 +148,63 @@ def cell_accuracy(df):
 def print_table(t):
     with pd.option_context("display.max_rows", 500, "display.width", 160, "display.float_format", "{:.3f}".format):
         print(t.to_string(index=False))
+
+
+# ---------- main figure and H1 regression (task 18) ----------
+
+def main_analysis(df):
+    """Main figure and H1 regression on the headline set; writes results/summary/main_*.{csv,png} and h1_*.csv."""
+    with open(ROOT / "configs" / "experiments.yaml") as f:
+        order = list(yaml.safe_load(f))
+    exps = sorted(df["exp"].unique(), key=lambda e: order.index(e) if e in order else len(order))
+    df, dropped = dedupe_cells(df)
+    full = main_rows(df)
+    head = headline(full)
+    source = data_source(exps, head["qid"].unique())
+    print(f"Main conditions: {len(full)} rows ({dropped} duplicate rows across experiments dropped); "
+          f"headline set {len(head)} rows, {head.qid.nunique()} queries "
+          f"({full.qid.nunique() - head.qid.nunique()} excluded by configs/preregistered.yaml); {source}")
+    SUMMARY.mkdir(parents=True, exist_ok=True)
+    cells = cell_table(head, "correct", ["model", "method", "N", "c"])
+    cells.to_csv(SUMMARY / "main_cells.csv", index=False, float_format="%.4f")
+    main_figure(cells, SUMMARY / "main_figure.png",
+                subtitle=f"{source}, {head.qid.nunique()} queries (headline set)")
+    print_table(cells)
+    print(f"wrote {(SUMMARY / 'main_cells.csv').relative_to(ROOT)} and {(SUMMARY / 'main_figure.png').relative_to(ROOT)}")
+
+    rules = load_analysis_rules()
+    coefs, ames = [], []
+    for model, g in head.groupby("model"):
+        r = h1_regression(g, **rules)
+        flag = "  FALLBACK (primary is the linear model)" if r["fell_back"] else ""
+        print(f"\nH1, {model}: primary {r['primary']}{flag}\n  {r['formula']}  n={r['n']}, "
+              f"{r['clusters']} query clusters")
+        if r["separation"]:
+            print(f"  separation: {'; '.join(r['separation'])}")
+        if r["boundary_cells"]:
+            print("  cells at 0% or 100%: " + ", ".join(f"{m} N={n} c={c} ({v:.0%})" for m, n, c, v in r["boundary_cells"]))
+        for fit in ("logit", "lpm"):
+            if fit not in r["fits"]:
+                print(f"  {fit}: not reported (separated)")
+                continue
+            role = "primary" if fit == r["primary"] else "robustness"
+            ame = r["fits"][fit]["ame"]
+            print(f"  {fit} ({role}) average marginal effects, probability scale:")
+            for _, e in ame.iterrows():
+                print(f"    {e.effect:<30} {e.ame:+.3f}  (SE {e.se:.3f}, 95% CI {e.ci_lo:+.3f} to {e.ci_hi:+.3f})")
+            common = dict(model=model, fit=fit, role=role, fell_back=r["fell_back"], n=r["n"], clusters=r["clusters"])
+            coefs.append(r["fits"][fit]["table"].assign(**common))
+            ames.append(ame.assign(**common))
+        logit_table = r["fits"].get("logit", r["fits"]["lpm"])["table"]
+        with pd.option_context("display.width", 160, "display.float_format", "{:.3f}".format):
+            print(f"  {'logit' if 'logit' in r['fits'] else 'lpm'} coefficients:")
+            print(logit_table.to_string(index=False))
+    lead = ["model", "fit", "role", "fell_back"]
+    pd.concat(coefs)[lead + ["term", "coef", "se", "p", "ci_lo", "ci_hi", "n", "clusters"]].to_csv(
+        SUMMARY / "h1_regression.csv", index=False, float_format="%.4f")
+    pd.concat(ames)[lead + ["effect", "ame", "se", "ci_lo", "ci_hi", "n", "clusters"]].to_csv(
+        SUMMARY / "h1_ame.csv", index=False, float_format="%.4f")
+    print(f"\nwrote {(SUMMARY / 'h1_regression.csv').relative_to(ROOT)} and {(SUMMARY / 'h1_ame.csv').relative_to(ROOT)}")
 
 
 # ---------- week-1 checks ----------
@@ -249,6 +354,7 @@ def write_sheet(name, rows):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--checks", action="store_true", help="week-1 go/no-go checks")
+    ap.add_argument("--main", action="store_true", help="main figure and H1 regression on the headline set")
     ap.add_argument("--make-audit", choices=["nn_spotcheck", "mini_audit"])
     ap.add_argument("--exp", nargs="*", help="limit to these experiments")
     ap.add_argument("--force", action="store_true", help="let --make-audit overwrite an existing sheet")
@@ -265,6 +371,9 @@ def main():
         return
     if args.checks:
         checks(df)
+        return
+    if args.main:
+        main_analysis(df)
         return
 
     SUMMARY.mkdir(parents=True, exist_ok=True)

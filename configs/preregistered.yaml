@@ -75,3 +75,30 @@ covariates:
   # Relation to max_filler_sim (implementation plan §4): that is a property of each list (the
   # closest filler, which varies with N), used as the H1 covariate for count. The covariates
   # above are per-query moderators of the c effect; all are reported together.
+
+# ---- H1 analysis (task 18) ----
+#
+# Recorded Nov 29, before any test-set run (results/ then held only pilot, dev_check, and
+# methods_smoke, all on dev queries). 05_analyze.py --main reads the separation thresholds from here.
+
+analysis:
+  primary:
+    model: logistic regression (binomial GLM), one fit per model, on the headline set
+    formula: correct ~ log2(N) x C(c) x C(method), on full_list and retrieve_select rows
+    standard_errors: clustered by query (qid)
+  cross_model_comparison: >
+    Average marginal effects on the probability scale (per doubling of N, c = 1 and 4 vs 0,
+    retrieve_select vs full_list), computed from each model's primary fit with delta-method
+    standard errors from the query-clustered covariance. Logistic coefficients are not compared
+    across models, because their scale differs from model to model.
+  robustness: >
+    A linear probability model (OLS) with the same formula and clustering, fitted for every
+    model, with the same marginal effects, as a common-scale check.
+  separation_rule:
+    rule: >
+      The primary logistic fit is treated as separated, and the model's primary results come from
+      the linear probability model instead, if statsmodels reports perfect separation, the fit
+      does not converge, any coefficient exceeds max_abs_coef in absolute value, or any standard
+      error exceeds max_se. Such models are marked as fallbacks in every table.
+    max_abs_coef: 10
+    max_se: 50

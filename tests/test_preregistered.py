@@ -68,3 +68,10 @@ def test_covariates_are_computable_for_every_query():
         gns = float(np.mean(sim[idx[q["tool"]], top4]))
         assert np.isfinite([margin_4, margin_1, gns]).all()
         assert margin_4 <= margin_1 + 1e-6   # the top-4 maximum is at least the top-1 value
+
+
+def test_analysis_rules_are_recorded():
+    a = prereg()["analysis"]
+    assert "clustered by query" in a["primary"]["standard_errors"]
+    rule = a["separation_rule"]
+    assert rule["max_abs_coef"] == 10 and rule["max_se"] == 50
