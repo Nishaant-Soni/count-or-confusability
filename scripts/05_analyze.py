@@ -1,6 +1,6 @@
 """Produce every table and figure from the committed results files.
 
-    python scripts/05_analyze.py                         # cell accuracy tables
+    python scripts/05_analyze.py                         # cell accuracy, full set (cell_accuracy_full.csv)
     python scripts/05_analyze.py --checks                # week-1 go/no-go checks
     python scripts/05_analyze.py --main                  # main figure and H1 regression (headline set)
     python scripts/05_analyze.py --make-audit nn_spotcheck
@@ -378,9 +378,10 @@ def main():
 
     SUMMARY.mkdir(parents=True, exist_ok=True)
     t = cell_accuracy(df)
-    t.to_csv(SUMMARY / "cell_accuracy.csv", index=False, float_format="%.4f")
+    t.to_csv(SUMMARY / "cell_accuracy_full.csv", index=False, float_format="%.4f")
+    print("full set (not headline)")
     print_table(t)
-    print(f"\nwrote {(SUMMARY / 'cell_accuracy.csv').relative_to(ROOT)}")
+    print(f"\nwrote {(SUMMARY / 'cell_accuracy_full.csv').relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

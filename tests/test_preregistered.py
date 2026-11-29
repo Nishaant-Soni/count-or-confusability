@@ -75,3 +75,9 @@ def test_analysis_rules_are_recorded():
     assert "clustered by query" in a["primary"]["standard_errors"]
     rule = a["separation_rule"]
     assert rule["max_abs_coef"] == 10 and rule["max_se"] == 50
+    assert a["primary"]["covariates"].startswith("None.")
+
+
+def test_covariates_are_separate_refits_not_part_of_the_primary_model():
+    for name, cov in prereg()["covariates"].items():
+        assert "separate refit in task 30" in cov["test"], name
