@@ -81,3 +81,12 @@ def test_analysis_rules_are_recorded():
 def test_covariates_are_separate_refits_not_part_of_the_primary_model():
     for name, cov in prereg()["covariates"].items():
         assert "separate refit in task 30" in cov["test"], name
+
+
+def test_h1_contrast_and_cross_model_rule_are_recorded():
+    a = prereg()["analysis"]
+    assert "N = 150 minus at N = 20" in a["h1_contrast"]["headline"]
+    assert "never extrapolated" in a["h1_contrast"]["headline"]
+    assert "per-doubling" in a["h1_contrast"]["secondary"]
+    assert "If any model falls back, the cross-model comparison uses the linear-model AMEs for all models." \
+        in " ".join(a["cross_model_comparison"].split())

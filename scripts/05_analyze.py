@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.figures import main_figure  # noqa: E402
-from src.stats import cell_table, h1_regression  # noqa: E402
+from src.stats import H1_CONTRAST_MISSING, cell_table, h1_regression  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
@@ -188,7 +188,7 @@ def print_table(t):
 # ---------- main figure and H1 regression (task 18) ----------
 
 def main_analysis(df, exps_given=False):
-    """Main figure and H1 regression on the headline set; writes results/summary/main_*.{csv,png} and h1_*.csv."""
+    """Main figure and H1 on the headline set, plus H1 on the full set; writes main_* and h1_*[_full] to results/summary/."""
     df, notes = main_input(df, exps_given)
     for note in notes:
         print(note)
@@ -208,41 +208,109 @@ def main_analysis(df, exps_given=False):
     main_figure(cells, SUMMARY / "main_figure.png",
                 subtitle=f"{source}, {head.qid.nunique()} queries (headline set)")
     print_table(cells)
-    print(f"wrote {(SUMMARY / 'main_cells.csv').relative_to(ROOT)} and {(SUMMARY / 'main_figure.png').relative_to(ROOT)}")
+    print(f"wrote {_shown(SUMMARY / 'main_cells.csv')} and {_shown(SUMMARY / 'main_figure.png')}")
 
     rules = load_analysis_rules()
-    coefs, ames = [], []
-    for model, g in head.groupby("model"):
-        r = h1_regression(g, **rules)
+    print("\n==== H1, headline set ====")
+    run_h1(head, "", rules, verbose=True)
+    print("\n==== H1, full set (not headline) ====")
+    run_h1(full, "_full", rules, verbose=False)
+
+
+def _shown(path):
+    """A path relative to the repo when it is inside it (it always is outside tests)."""
+    try:
+        return path.relative_to(ROOT)
+    except ValueError:
+        return path
+
+
+def _fmt(e):
+    return f"{e['ame']:+.3f} ({e['se']:.3f})"
+
+
+def run_h1(data, suffix, rules, verbose):
+    """Fit H1 per model; write h1_regression, h1_ame, h1_contrast and h1_cross_model CSVs with `suffix`."""
+    coefs, ames, contrasts, results = [], [], [], {}
+    for model, g in data.groupby("model"):
+        r = results[model] = h1_regression(g, **rules)
         flag = "  FALLBACK (primary is the linear model)" if r["fell_back"] else ""
-        print(f"\nH1, {model}: primary {r['primary']}{flag}\n  {r['formula']}  n={r['n']}, "
-              f"{r['clusters']} query clusters")
-        if r["separation"]:
-            print(f"  separation: {'; '.join(r['separation'])}")
-        if r["boundary_cells"]:
-            print("  cells at 0% or 100%: " + ", ".join(f"{m} N={n} c={c} ({v:.0%})" for m, n, c, v in r["boundary_cells"]))
+        print(f"\nH1, {model}: primary {r['primary']}{flag}  n={r['n']}, {r['clusters']} query clusters")
+        if verbose:
+            print(f"  {r['formula']}")
+            if r["separation"]:
+                print(f"  separation: {'; '.join(r['separation'])}")
+            if r["boundary_cells"]:
+                print("  cells at 0% or 100%: " + ", ".join(f"{m} N={n} c={c} ({v:.0%})" for m, n, c, v in r["boundary_cells"]))
         for fit in ("logit", "lpm"):
             if fit not in r["fits"]:
-                print(f"  {fit}: not reported (separated)")
+                if verbose:
+                    print(f"  {fit}: not reported (separated)")
                 continue
             role = "primary" if fit == r["primary"] else "robustness"
-            ame = r["fits"][fit]["ame"]
-            print(f"  {fit} ({role}) average marginal effects, probability scale:")
-            for _, e in ame.iterrows():
-                print(f"    {e.effect:<30} {e.ame:+.3f}  (SE {e.se:.3f}, 95% CI {e.ci_lo:+.3f} to {e.ci_hi:+.3f})")
+            f = r["fits"][fit]
             common = dict(model=model, fit=fit, role=role, fell_back=r["fell_back"], n=r["n"], clusters=r["clusters"])
-            coefs.append(r["fits"][fit]["table"].assign(**common))
-            ames.append(ame.assign(**common))
-        logit_table = r["fits"].get("logit", r["fits"]["lpm"])["table"]
-        with pd.option_context("display.width", 160, "display.float_format", "{:.3f}".format):
-            print(f"  {'logit' if 'logit' in r['fits'] else 'lpm'} coefficients:")
-            print(logit_table.to_string(index=False))
+            coefs.append(f["table"].assign(**common))
+            ames.append(f["ame"].assign(**common))
+            if f["contrast"]:
+                contrasts.append(pd.DataFrame([{"quantity": k, **v} for k, v in f["contrast"].items()]).assign(**common))
+            if verbose:
+                wide = f["ame"].assign(cell=[_fmt(e) for _, e in f["ame"].iterrows()]).pivot(
+                    index="effect", columns="method", values="cell")
+                wide = wide[[m for m in ("full_list", "retrieve_select", "pooled") if m in wide.columns]].fillna("")
+                print(f"  {fit} ({role}) average marginal effects, probability scale, AME (SE):")
+                print("\n".join("    " + line for line in wide.to_string().splitlines()))
+                if f["contrast"]:
+                    k = f["contrast"]
+                    print(f"  {fit} H1 contrast (full list): count N 20->150 {_fmt(k['count_20_150'])}, "
+                          f"confusability c 0->4 {_fmt(k['confusability_c4'])}, difference "
+                          f"{k['difference']['ame']:+.3f} (95% CI {k['difference']['ci_lo']:+.3f} to "
+                          f"{k['difference']['ci_hi']:+.3f}); per doubling {_fmt(k['per_doubling'])}")
+                else:
+                    print(f"  {f['contrast_note']}")
+        if verbose:
+            primary = r["fits"][r["primary"]]["table"]
+            with pd.option_context("display.width", 160, "display.float_format", "{:.3f}".format):
+                print(f"  {r['primary']} coefficients:")
+                print(primary.to_string(index=False))
+
+    # Cross-model comparison (H3): logistic AMEs, unless any model fell back, then linear AMEs for all.
+    any_fallback = any(r["fell_back"] for r in results.values())
+    use = "lpm" if any_fallback else "logit"
+    why = ("a model fell back, so the linear-model AMEs are used for all models" if any_fallback
+           else "no model fell back, so the logistic AMEs are used")
+    rows = []
+    for model, r in results.items():
+        f = r["fits"][use]
+        a = f["ame"].set_index(["effect", "method"])
+        row = {"model": model, "fit": use, "fell_back": r["fell_back"]}
+        for eff, col in [("log2N (per doubling of N)", "per_doubling_full_list"), ("c = 4 vs 0", "c4_full_list")]:
+            if (eff, "full_list") in a.index:
+                row[col], row[col + "_se"] = a.loc[(eff, "full_list"), "ame"], a.loc[(eff, "full_list"), "se"]
+        if f["contrast"]:
+            for q in ("count_20_150", "confusability_c4", "difference"):
+                row[q], row[q + "_se"] = f["contrast"][q]["ame"], f["contrast"][q]["se"]
+        rows.append(row)
+    cross = pd.DataFrame(rows)
+    print(f"\nCross-model comparison: {why}.")
+    with pd.option_context("display.width", 160, "display.float_format", "{:.3f}".format):
+        print(cross.to_string(index=False))
+    if not any(r["fits"][use]["contrast"] for r in results.values()):
+        print(f"  {H1_CONTRAST_MISSING}" if any(r["fits"][use]["contrast_note"] == H1_CONTRAST_MISSING
+                                                  for r in results.values()) else "  H1 contrast not available")
+
     lead = ["model", "fit", "role", "fell_back"]
     pd.concat(coefs)[lead + ["term", "coef", "se", "p", "ci_lo", "ci_hi", "n", "clusters"]].to_csv(
-        SUMMARY / "h1_regression.csv", index=False, float_format="%.4f")
-    pd.concat(ames)[lead + ["effect", "ame", "se", "ci_lo", "ci_hi", "n", "clusters"]].to_csv(
-        SUMMARY / "h1_ame.csv", index=False, float_format="%.4f")
-    print(f"\nwrote {(SUMMARY / 'h1_regression.csv').relative_to(ROOT)} and {(SUMMARY / 'h1_ame.csv').relative_to(ROOT)}")
+        SUMMARY / f"h1_regression{suffix}.csv", index=False, float_format="%.4f")
+    pd.concat(ames)[lead + ["effect", "method", "ame", "se", "ci_lo", "ci_hi", "n", "clusters"]].to_csv(
+        SUMMARY / f"h1_ame{suffix}.csv", index=False, float_format="%.4f")
+    written = [f"h1_regression{suffix}.csv", f"h1_ame{suffix}.csv", f"h1_cross_model{suffix}.csv"]
+    cross.to_csv(SUMMARY / f"h1_cross_model{suffix}.csv", index=False, float_format="%.4f")
+    if contrasts:
+        pd.concat(contrasts)[lead + ["quantity", "ame", "se", "ci_lo", "ci_hi", "n", "clusters"]].to_csv(
+            SUMMARY / f"h1_contrast{suffix}.csv", index=False, float_format="%.4f")
+        written.append(f"h1_contrast{suffix}.csv")
+    print(f"\nwrote {', '.join(str(_shown(SUMMARY / w)) for w in written)}")
 
 
 # ---------- week-1 checks ----------

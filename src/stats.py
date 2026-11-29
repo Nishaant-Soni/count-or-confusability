@@ -100,47 +100,99 @@ def coef_table(fit):
                          "ci_lo": ci[0], "ci_hi": ci[1]}).rename_axis("term").reset_index()
 
 
+class _Effects:
+    """Predicted-probability contrasts from one fit, with delta-method gradients for joint standard errors."""
+
+    def __init__(self, fit, d, logistic):
+        from patsy import build_design_matrices
+        from scipy.special import expit
+
+        self._build, self._expit = build_design_matrices, expit
+        self.info = fit.model.data.model_spec  # patsy DesignInfo of the fitted formula (statsmodels 0.15)
+        self.beta = fit.params.to_numpy()
+        self.cov = fit.cov_params().to_numpy()
+        self.d, self.logistic = d, logistic
+
+    def _prob(self, rows, changes):
+        X = np.asarray(self._build([self.info], rows.assign(**changes), return_type="matrix")[0])
+        eta = X @ self.beta
+        p = self._expit(eta) if self.logistic else eta
+        return p, (p * (1 - p) if self.logistic else np.ones_like(p))[:, None] * X
+
+    def contrast(self, rows, set1, set0, scale=1.0):
+        """(mean of P(set1) - P(set0) over `rows`) / scale, and its gradient in the coefficients."""
+        p1, g1 = self._prob(rows, set1)
+        p0, g0 = self._prob(rows, set0)
+        return (p1 - p0).mean() / scale, (g1 - g0).mean(axis=0) / scale
+
+    def se(self, grad):
+        return float(np.sqrt(grad @ self.cov @ grad))
+
+
 def average_marginal_effects(fit, d, logistic):
-    """Average marginal effects on the probability scale, with delta-method SEs from the fit's (clustered) covariance.
+    """Average marginal effects on the probability scale, per method and pooled, with delta-method SEs.
 
+    Each effect is averaged over every row of `d`, with `method` set to full_list for every row
+    (the H1 headline), then to retrieve_select (supports H2), and left as observed ("pooled").
     log2N: the average derivative of P(correct) with respect to log2(N), i.e. per doubling of N.
-    c and method: the average change in P(correct) when every row is set to that level instead of the
-    baseline (c = lowest level, method = full_list), holding everything else as observed.
+    c: the average change when every row is set to that c instead of the lowest c.
+    retrieve_select vs full_list: pooled only. Standard errors use the fit's (clustered) covariance.
     """
-    from patsy import build_design_matrices
-    from scipy.special import expit
-
-    info = fit.model.data.model_spec  # patsy DesignInfo of the fitted formula (statsmodels 0.15)
-    beta = fit.params.to_numpy()
-    cov = fit.cov_params().to_numpy()
-
-    def design(**changes):
-        return build_design_matrices([info], d.assign(**changes), return_type="matrix")[0]
-
-    def prob(X):
-        eta = np.asarray(X) @ beta
-        p = expit(eta) if logistic else eta
-        return p, (p * (1 - p) if logistic else np.ones_like(p))
-
-    def effect(X1, X0, scale=1.0):
-        p1, g1 = prob(X1)
-        p0, g0 = prob(X0)
-        ame = (p1 - p0).mean() / scale
-        grad = ((g1[:, None] * np.asarray(X1)) - (g0[:, None] * np.asarray(X0))).mean(axis=0) / scale
-        return ame, float(np.sqrt(grad @ cov @ grad))
-
+    e = _Effects(fit, d, logistic)
     h = 1e-4
-    rows = [("log2N (per doubling of N)",
-             *effect(design(log2N=d["log2N"] + h), design(log2N=d["log2N"] - h), 2 * h))]
     levels = sorted(d["c"].unique())
-    for c in levels[1:]:
-        rows.append((f"c = {c} vs {levels[0]}", *effect(design(c=c), design(c=levels[0]))))
-    if d["method"].nunique() > 1:
-        rows.append(("retrieve_select vs full_list",
-                     *effect(design(method="retrieve_select"), design(method="full_list"))))
-    out = pd.DataFrame(rows, columns=["effect", "ame", "se"])
+    methods = [m for m in ("full_list", "retrieve_select") if m in set(d["method"])]
+    rows = []
+    for label, base in [(m, {"method": m}) for m in methods] + [("pooled", {})]:
+        if label == "pooled" and len(methods) == 1:
+            continue  # with one method, pooled is the same numbers again
+        ame, g = e.contrast(d, {**base, "log2N": d["log2N"] + h}, {**base, "log2N": d["log2N"] - h}, 2 * h)
+        rows.append(("log2N (per doubling of N)", label, ame, e.se(g)))
+        for c in levels[1:]:
+            ame, g = e.contrast(d, {**base, "c": c}, {**base, "c": levels[0]})
+            rows.append((f"c = {c} vs {levels[0]}", label, ame, e.se(g)))
+    if len(methods) > 1:
+        ame, g = e.contrast(d, {"method": "retrieve_select"}, {"method": "full_list"})
+        rows.append(("retrieve_select vs full_list", "pooled", ame, e.se(g)))
+    out = pd.DataFrame(rows, columns=["effect", "method", "ame", "se"])
     out["ci_lo"], out["ci_hi"] = out["ame"] - 1.96 * out["se"], out["ame"] + 1.96 * out["se"]
     return out
+
+
+H1_CONTRAST_MISSING = "H1 contrast needs N = 20; not available in this data"
+
+
+def h1_contrast(fit, d, logistic):
+    """The pre-registered H1 contrast on full list: N 20 -> 150 against c 0 -> 4, with joint delta-method SEs.
+
+    count: every full-list row predicted at N = 150 minus at N = 20, averaged.
+    confusability: the c = 4 vs 0 average marginal effect on full list (every row set to full_list).
+    difference: count minus confusability; positive means c = 4 costs more than growing the list
+    from 20 to 150, as H1 predicts (both effects are usually negative).
+    Returns (dict, None), or (None, reason) when the data can't support it (no N = 20, say);
+    it never extrapolates to an N the data doesn't contain.
+    """
+    fl = d[d["method"] == "full_list"]
+    if fl.empty:
+        return None, "H1 contrast needs full-list rows; not available in this data"
+    if not {20, 150} <= set(fl["N"].astype(int)):
+        return None, H1_CONTRAST_MISSING if 20 not in set(fl["N"].astype(int)) else \
+            "H1 contrast needs N = 150; not available in this data"
+    if not {0, 4} <= set(d["c"].astype(int)):
+        return None, "H1 contrast needs c = 0 and c = 4; not available in this data"
+    e = _Effects(fit, d, logistic)
+    count, g_count = e.contrast(fl, {"log2N": np.log2(150.0)}, {"log2N": np.log2(20.0)})
+    conf, g_conf = e.contrast(d, {"method": "full_list", "c": 4}, {"method": "full_list", "c": 0})
+    diff, g_diff = count - conf, g_count - g_conf
+    h = 1e-4
+    per_doubling, g_pd = e.contrast(d, {"method": "full_list", "log2N": d["log2N"] + h},
+                                    {"method": "full_list", "log2N": d["log2N"] - h}, 2 * h)
+    out = {}
+    for name, value, grad in [("count_20_150", count, g_count), ("confusability_c4", conf, g_conf),
+                              ("difference", diff, g_diff), ("per_doubling", per_doubling, g_pd)]:
+        se = e.se(grad)
+        out[name] = {"ame": value, "se": se, "ci_lo": value - 1.96 * se, "ci_hi": value + 1.96 * se}
+    return out, None
 
 
 def h1_regression(df, max_abs_coef, max_se):
@@ -178,9 +230,12 @@ def h1_regression(df, max_abs_coef, max_se):
     except Exception as err:  # PerfectSeparationError and numerical failures
         reasons.append(f"the logistic fit failed ({type(err).__name__})")
     lpm = smf.ols(formula, d).fit(cov_type="cluster", cov_kwds=cluster)
-    fits = {"lpm": {"table": coef_table(lpm), "ame": average_marginal_effects(lpm, d, logistic=False)}}
-    if not reasons:
-        fits["logit"] = {"table": coef_table(logit), "ame": average_marginal_effects(logit, d, logistic=True)}
+    candidates = {"lpm": (lpm, False)} | ({} if reasons else {"logit": (logit, True)})
+    fits = {}
+    for name, (fit, logistic) in candidates.items():
+        contrast, note = h1_contrast(fit, d, logistic)
+        fits[name] = {"table": coef_table(fit), "ame": average_marginal_effects(fit, d, logistic),
+                      "contrast": contrast, "contrast_note": note}
     return {"primary": "lpm" if reasons else "logit", "fell_back": bool(reasons), "separation": reasons,
             "formula": formula, "n": len(d), "clusters": d["qid"].nunique(),
             "boundary_cells": boundary_cells(d), "fits": fits}

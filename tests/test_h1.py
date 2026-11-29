@@ -40,8 +40,8 @@ def coef(r, term, fit="logit"):
     return r["fits"][fit]["table"].set_index("term").loc[term, "coef"]
 
 
-def ame(r, effect, fit="logit"):
-    return r["fits"][fit]["ame"].set_index("effect").loc[effect]
+def ame(r, effect, fit="logit", method="pooled"):
+    return r["fits"][fit]["ame"].set_index(["effect", "method"]).loc[(effect, method)]
 
 
 def test_logistic_fit_recovers_the_effects():
@@ -141,3 +141,61 @@ def test_without_exp_only_test_split_rows_are_used():
     assert any("pilot" in n and "dev_check" in n for n in notes)
     kept_all, _ = analyze.main_input(mixed, exps_given=True)   # --exp keeps what was asked for
     assert len(kept_all) == len(mixed)
+
+
+def glm_for(r, d):
+    import statsmodels.api as sm
+    import statsmodels.formula.api as smf
+    dd = d.assign(log2N=np.log2(d["N"]))
+    return smf.glm(r["formula"], dd, family=sm.families.Binomial()).fit(), dd
+
+
+def test_per_method_ames_set_method_for_every_row():
+    d = synthetic()
+    r = h1_regression(d)
+    fit, dd = glm_for(r, d)
+    for m in ("full_list", "retrieve_select"):
+        direct = (fit.predict(dd.assign(method=m, c=4)) - fit.predict(dd.assign(method=m, c=0))).mean()
+        assert abs(ame(r, "c = 4 vs 0", method=m)["ame"] - direct) < 1e-6
+    methods = set(r["fits"]["logit"]["ame"]["method"])
+    assert methods == {"full_list", "retrieve_select", "pooled"}
+    # the pooled effect sits between the two per-method effects (rows are balanced across methods)
+    lo, hi = sorted(ame(r, "c = 4 vs 0", method=m)["ame"] for m in ("full_list", "retrieve_select"))
+    assert lo - 1e-9 <= ame(r, "c = 4 vs 0")["ame"] <= hi + 1e-9
+
+
+def test_h1_contrast_matches_direct_predictions():
+    d = synthetic()
+    r = h1_regression(d)
+    k = r["fits"]["logit"]["contrast"]
+    fit, dd = glm_for(r, d)
+    fl = dd[dd["method"] == "full_list"]
+    count = (fit.predict(fl.assign(log2N=np.log2(150))) - fit.predict(fl.assign(log2N=np.log2(20)))).mean()
+    assert abs(k["count_20_150"]["ame"] - count) < 1e-6
+    assert abs(k["confusability_c4"]["ame"] - ame(r, "c = 4 vs 0", method="full_list")["ame"]) < 1e-9
+    assert abs(k["difference"]["ame"] - (k["count_20_150"]["ame"] - k["confusability_c4"]["ame"])) < 1e-12
+    assert k["difference"]["ci_lo"] < k["difference"]["ame"] < k["difference"]["ci_hi"]
+    assert all(k[q]["se"] > 0 for q in k)
+    assert abs(k["per_doubling"]["ame"] - ame(r, "log2N (per doubling of N)", method="full_list")["ame"]) < 1e-9
+
+
+def test_h1_contrast_is_not_extrapolated_without_N_20():
+    from src.stats import H1_CONTRAST_MISSING
+    d = synthetic()
+    r = h1_regression(d[d["N"].isin([5, 50, 150])])
+    for fit in r["fits"].values():
+        assert fit["contrast"] is None and fit["contrast_note"] == H1_CONTRAST_MISSING
+    assert H1_CONTRAST_MISSING == "H1 contrast needs N = 20; not available in this data"
+
+
+def test_main_on_dev_prints_the_missing_N20_message_and_writes_full_set_tables(tmp_path, monkeypatch, capsys):
+    import sys
+    monkeypatch.setattr(analyze, "SUMMARY", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["05_analyze.py", "--main", "--exp", "pilot", "dev_check"])
+    analyze.main()
+    out = capsys.readouterr().out
+    assert "H1 contrast needs N = 20; not available in this data" in out
+    assert "a model fell back, so the linear-model AMEs are used for all models" in out
+    for name in ("h1_ame_full.csv", "h1_regression_full.csv", "h1_ame.csv", "h1_regression.csv"):
+        assert (tmp_path / name).exists(), name
+    assert not (tmp_path / "main_figure_full.png").exists()
