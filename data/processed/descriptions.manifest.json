@@ -90,5 +90,28 @@
    }
   ],
   "ended": "2026-11-25T18:46:04+00:00"
+ },
+ {
+  "started": "2026-11-27T16:33:55+00:00",
+  "status": "complete",
+  "new_calls": 6,
+  "spent_usd": 0.000241,
+  "models": [
+   {
+    "id": "deepseek/deepseek-v4.1-flash",
+    "pinned_provider": "Alibaba",
+    "endpoints": [
+     {
+      "provider": "Alibaba",
+      "snapshot": "deepseek/deepseek-v4.1-flash-20260910",
+      "tag": "alibaba",
+      "quantization": "unknown",
+      "price_in": 0.09,
+      "price_out": 0.36
+     }
+    ]
+   }
+  ],
+  "ended": "2026-11-27T16:34:00+00:00"
  }
 ]
