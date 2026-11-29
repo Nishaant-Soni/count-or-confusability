@@ -2,7 +2,8 @@
 #   - the exclusion from headline results and the confusability covariates: agreed by the team,
 #     Nov 24 to 25;
 #   - the H1 analysis (`analysis`): added Nov 29 (task 18), pending team sign-off at the Nov 30
-#     review.
+#     review. The covariates' `test` lines were reworded the same day to say they are separate
+#     refits, not part of the primary H1 model; that edit is pending the same sign-off.
 # Nothing here changes a candidate list, prompt, or model call; it fixes how the results
 # will be analysed, so these choices cannot be tuned after seeing test results.
 # tests/test_preregistered.py checks this file stays as recorded.

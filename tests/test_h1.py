@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.stats import h1_regression as _h1
 
@@ -107,3 +108,36 @@ def test_thresholds_come_from_the_preregistered_config():
     d = synthetic()
     assert h1_regression(d)["primary"] == "logit"
     assert _h1(d, max_abs_coef=0.01, max_se=50)["fell_back"]   # a stricter rule would trip on the same data
+
+
+def fake_test_rows(df, n_queries=3):
+    """dev_check rows relabelled onto test-split qids, standing in for main-run results."""
+    test_qids = [q for q, s in analyze.query_splits().items() if s == "test"][:n_queries]
+    dev_qids = sorted(df[df["exp"] == "dev_check"]["qid"].unique())[:n_queries]
+    rows = df[(df["exp"] == "dev_check") & df["qid"].isin(dev_qids)].copy()
+    rows["qid"] = rows["qid"].map(dict(zip(dev_qids, test_qids)))
+    return rows.assign(exp="main_full_qwen")
+
+
+def test_fresh_runs_are_left_out_so_differing_repeats_dont_crash():
+    df = analyze.load_results(["pilot", "dev_check"])
+    rep = df[df["exp"] == "dev_check"].head(5).copy()
+    rep["exp"] = "repeat_check"
+    rep["outcome"] = rep["outcome"].map(lambda o: "wrong" if o == "correct" else "correct")   # a run-to-run difference
+    rep["correct"] = (rep["outcome"] == "correct").astype(float)
+    kept, notes = analyze.main_input(pd.concat([df, rep]), exps_given=True)
+    assert "repeat_check" not in set(kept["exp"]) and any("repeat_check" in n for n in notes)
+    analyze.dedupe_cells(kept)   # no longer exits on the differing repeat
+
+
+def test_without_exp_only_test_split_rows_are_used():
+    df = analyze.load_results(["pilot", "dev_check"])
+    with pytest.raises(SystemExit, match="no test-split results yet"):
+        analyze.main_input(df, exps_given=False)
+    mixed = pd.concat([df, fake_test_rows(df)])
+    kept, notes = analyze.main_input(mixed, exps_given=False)
+    assert set(kept["exp"]) == {"main_full_qwen"}
+    assert set(kept["qid"].map(analyze.query_splits())) == {"test"}
+    assert any("pilot" in n and "dev_check" in n for n in notes)
+    kept_all, _ = analyze.main_input(mixed, exps_given=True)   # --exp keeps what was asked for
+    assert len(kept_all) == len(mixed)

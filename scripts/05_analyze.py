@@ -2,7 +2,8 @@
 
     python scripts/05_analyze.py                         # cell accuracy, full set (cell_accuracy_full.csv)
     python scripts/05_analyze.py --checks                # week-1 go/no-go checks
-    python scripts/05_analyze.py --main                  # main figure and H1 regression (headline set)
+    python scripts/05_analyze.py --main                  # main figure and H1 regression (headline set, test split)
+    python scripts/05_analyze.py --main --exp pilot dev_check   # the same on dev runs, on purpose
     python scripts/05_analyze.py --make-audit nn_spotcheck
     python scripts/05_analyze.py --make-audit mini_audit   # add --force to overwrite an existing sheet
 
@@ -100,14 +101,48 @@ def load_analysis_rules():
     return {"max_abs_coef": float(rule["max_abs_coef"]), "max_se": float(rule["max_se"])}
 
 
-def data_source(exps, qids):
-    """'dev' or 'test' (or both) for a set of query ids, from the stored splits, plus the experiments."""
-    splits = set()
+def query_splits():
+    """{qid: "dev" or "test"} from the stored query files."""
+    out = {}
     for split in ("dev", "test"):
         with open(PROCESSED / f"queries_{split}.jsonl") as f:
-            if set(qids) & {json.loads(line)["qid"] for line in f}:
-                splits.add(split)
-    return f"{' + '.join(sorted(splits))}: {' + '.join(exps)}"
+            out.update({json.loads(line)["qid"]: split for line in f})
+    return out
+
+
+def data_source(exps, qids):
+    """'dev' or 'test' (or both) for a set of query ids, from the stored splits, plus the experiments."""
+    splits = query_splits()
+    found = sorted({splits[q] for q in qids if q in splits})
+    return f"{' + '.join(found)}: {' + '.join(exps)}"
+
+
+def main_input(df, exps_given):
+    """The rows --main analyses, with a note on what was left out.
+
+    Experiments with `fresh: true` (repeat_check) repeat main-run cells with new calls to measure
+    run-to-run variation, so they are never pooled with the main runs. Without --exp, only
+    test-split queries are used, so dev runs (pilot, dev_check, methods_smoke) can't enter the
+    headline figure or the H1 fit; pass --exp to analyse dev runs on purpose.
+    """
+    with open(ROOT / "configs" / "experiments.yaml") as f:
+        cfgs = yaml.safe_load(f)
+    notes = []
+    fresh = sorted(set(df["exp"]) & {e for e, c in cfgs.items() if c.get("fresh")})
+    if fresh:
+        df = df[~df["exp"].isin(fresh)]
+        notes.append(f"left out {', '.join(fresh)} (fresh: true; a run-to-run check, not a main run)")
+    if not exps_given:
+        splits = query_splits()
+        is_test = df["qid"].map(splits).eq("test")
+        dev_exps = sorted(set(df.loc[~is_test, "exp"]))
+        df = df[is_test]
+        if dev_exps:
+            notes.append(f"left out dev-query rows from {', '.join(dev_exps)} (pass --exp to analyse dev runs)")
+        if df.empty:
+            raise SystemExit("no test-split results yet; pass --exp (for example --exp pilot dev_check) "
+                             "to run --main on dev data")
+    return df, notes
 
 
 def dedupe_cells(df):
@@ -152,8 +187,11 @@ def print_table(t):
 
 # ---------- main figure and H1 regression (task 18) ----------
 
-def main_analysis(df):
+def main_analysis(df, exps_given=False):
     """Main figure and H1 regression on the headline set; writes results/summary/main_*.{csv,png} and h1_*.csv."""
+    df, notes = main_input(df, exps_given)
+    for note in notes:
+        print(note)
     with open(ROOT / "configs" / "experiments.yaml") as f:
         order = list(yaml.safe_load(f))
     exps = sorted(df["exp"].unique(), key=lambda e: order.index(e) if e in order else len(order))
@@ -373,7 +411,7 @@ def main():
         checks(df)
         return
     if args.main:
-        main_analysis(df)
+        main_analysis(df, exps_given=bool(args.exp))
         return
 
     SUMMARY.mkdir(parents=True, exist_ok=True)
