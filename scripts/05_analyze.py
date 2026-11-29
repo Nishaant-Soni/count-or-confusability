@@ -34,6 +34,7 @@ CHECK_SEED = 2  # same seed 01_prepare_data.py uses to print the spot-check sets
 AUDIT_SEED = 0
 MINI_AUDIT_EXPS = ("pilot", "dev_check")
 MINI_AUDIT_SIZE = 30
+MINI_AUDIT_THRESHOLD = 0.25  # plan §11: at most about a quarter valid alternatives
 CHECK_EXPS = ("pilot", "dev_check")
 COND_EXTRA = ["retriever", "k", "desc", "padded", "filler_seed"]
 PREREGISTERED = ROOT / "configs" / "preregistered.yaml"
@@ -125,24 +126,51 @@ def checks(df):
     print("\nCheck 3: mini-audit (continue if at most about a quarter are valid alternatives)")
     filled = AUDITS / "mini_audit_filled.csv"
     if filled.exists():
-        a = pd.read_csv(filled)
-        marked = a["valid_alternative"].astype(str).str.strip().str.lower()
-        done = marked.isin(["yes", "no"])
-        share = (marked[done] == "yes").mean() if done.any() else float("nan")
-        verdict = "GO" if share <= 0.25 else "TIGHTEN NEIGHBOR RULE"
-        print(f"  {done.sum()}/{len(a)} labeled; valid alternatives {share:.0%}  {verdict}")
-        # Breakdowns (descriptive only; the go/no-go verdict above uses the overall share).
-        a, marked = a[done], marked[done]
-        rank = pd.to_numeric(a["pred_neighbor_rank"], errors="coerce")
-        near = rank <= 4  # a prediction outside the top 4 (or missing) came from the fillers
-        excluded = a["gold"].isin(load_excluded_gold())
-        for label, mask in [("near-neighbor errors (pred_neighbor_rank <= 4)", near),
-                            ("filler errors (pred_neighbor_rank > 4)", ~near),
-                            ("excluding pre-registered gold tools", ~excluded)]:
-            n, k = int(mask.sum()), int((marked[mask] == "yes").sum())
-            print(f"    {label:<48} {k}/{n} valid" + (f" ({k / n:.0%})" if n else ""))
+        for line in mini_audit_lines(pd.read_csv(filled), load_excluded_gold()):
+            print(line)
     else:
         print(f"  not filled in yet (expected {filled.relative_to(ROOT)})")
+
+
+def mini_audit_lines(a, excluded_gold):
+    """Check 3's report: the original rule, three breakdowns, and the decision after the pre-registered exclusion.
+
+    The original rule (plan §11) tightens the neighbor rule if more than about a quarter of the audited
+    errors are valid alternatives. The team decided on Nov 24 to keep the rule and instead exclude the
+    gold tools in configs/preregistered.yaml from headline results, so the decision line applies the
+    same threshold to the errors that remain after that exclusion.
+    """
+    marked = a["valid_alternative"].astype(str).str.strip().str.lower()
+    done = marked.isin(["yes", "no"])
+    lines = [] if done.all() else [f"  {done.sum()}/{len(a)} labeled; shares below use the labeled rows only"]
+    a, marked = a[done], marked[done]
+
+    def share(mask):
+        n, k = int(mask.sum()), int((marked[mask] == "yes").sum())
+        return k, n, (k / n if n else float("nan"))
+
+    def verdict(x):
+        return "GO" if x <= MINI_AUDIT_THRESHOLD else "TIGHTEN"
+
+    k, n, x = share(pd.Series(True, index=a.index))
+    lines.append(f"  Original rule: {k}/{n} valid ({x:.0%}), would {verdict(x)}")
+    rank = pd.to_numeric(a["pred_neighbor_rank"], errors="coerce")
+    near = rank <= 4  # a prediction outside the top 4 (or missing) came from the fillers
+    excluded = a["gold"].isin(excluded_gold)
+    for label, mask in [("near-neighbor errors (pred_neighbor_rank <= 4)", near),
+                        ("filler errors (pred_neighbor_rank > 4)", ~near),
+                        ("excluding pre-registered gold tools", ~excluded)]:
+        bk, bn, bx = share(mask)
+        lines.append(f"    {label:<48} {bk}/{bn} valid" + (f" ({bx:.0%})" if bn else ""))
+    k, n, x = share(~excluded)
+    after = f"{k}/{n} valid ({x:.0%}) after exclusion."
+    if verdict(x) == "GO":
+        lines.append("  Decision (team, Nov 24): GO, with the gold tools in configs/preregistered.yaml excluded "
+                     f"from headline results; {after}")
+    else:
+        lines.append("  Decision (team, Nov 24): TIGHTEN, even with the gold tools in configs/preregistered.yaml "
+                     f"excluded from headline results; {after}")
+    return lines
 
 
 # ---------- audit sheets ----------
