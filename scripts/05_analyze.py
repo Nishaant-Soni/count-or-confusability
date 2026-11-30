@@ -1,7 +1,9 @@
 """Produce every table and figure from the committed results files.
 
-    python scripts/05_analyze.py                         # cell accuracy tables
+    python scripts/05_analyze.py                         # cell accuracy, full set (cell_accuracy_full.csv)
     python scripts/05_analyze.py --checks                # week-1 go/no-go checks
+    python scripts/05_analyze.py --main                  # main figure and H1 regression (headline set, test split)
+    python scripts/05_analyze.py --main --exp pilot dev_check   # the same on dev runs, on purpose
     python scripts/05_analyze.py --make-audit nn_spotcheck
     python scripts/05_analyze.py --make-audit mini_audit   # add --force to overwrite an existing sheet
 
@@ -24,7 +26,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.stats import cell_table  # noqa: E402
+from src.figures import main_figure  # noqa: E402
+from src.stats import H1_CONTRAST_MISSING, cell_table, h1_regression  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
@@ -38,6 +41,13 @@ MINI_AUDIT_THRESHOLD = 0.25  # plan §11: at most about a quarter valid alternat
 CHECK_EXPS = ("pilot", "dev_check")
 COND_EXTRA = ["retriever", "k", "desc", "padded", "filler_seed"]
 PREREGISTERED = ROOT / "configs" / "preregistered.yaml"
+# An item's identity without the experiment name: the same cell in two experiments (pilot and
+# dev_check share 120 Qwen prompts) is one observation, not two.
+CELL_KEY = ["qid", "model", "method", *COND_EXTRA, "N", "c"]
+# The main conditions: dense k = 5 retrieval, original descriptions, unpadded, first filler draw.
+MAIN_CONDITION = {"retriever": {"-", "dense"}, "k": {"-", "5"}, "desc": {"-", "original"},
+                  "padded": {"-", "False"}, "filler_seed": {"-", "0"}}
+MAIN_METHODS = ("full_list", "retrieve_select", "oracle")
 
 
 # ---------- loading ----------
@@ -84,6 +94,86 @@ def load_excluded_gold():
         return set(yaml.safe_load(f)["excluded_gold_tools"])
 
 
+def load_analysis_rules():
+    """The H1 separation thresholds pre-registered in configs/preregistered.yaml (`analysis`)."""
+    with open(PREREGISTERED) as f:
+        rule = yaml.safe_load(f)["analysis"]["separation_rule"]
+    return {"max_abs_coef": float(rule["max_abs_coef"]), "max_se": float(rule["max_se"])}
+
+
+def query_splits():
+    """{qid: "dev" or "test"} from the stored query files."""
+    out = {}
+    for split in ("dev", "test"):
+        with open(PROCESSED / f"queries_{split}.jsonl") as f:
+            out.update({json.loads(line)["qid"]: split for line in f})
+    return out
+
+
+def data_source(exps, qids):
+    """'dev' or 'test' (or both) for a set of query ids, from the stored splits, plus the experiments."""
+    splits = query_splits()
+    found = sorted({splits[q] for q in qids if q in splits})
+    return f"{' + '.join(found)}: {' + '.join(exps)}"
+
+
+def main_input(df, exps_given):
+    """The rows --main analyses, with a note on what was left out.
+
+    Experiments with `fresh: true` (repeat_check) repeat main-run cells with new calls to measure
+    run-to-run variation, so they are never pooled with the main runs. Without --exp, only the
+    main_* and ladder_* experiments are used, and only their test-split queries, so dev runs
+    (pilot, dev_check, methods_smoke) and ablations (whose cells can share the main runs' cell
+    key, e.g. abl_simdef at N = 50) can't enter the headline figure or the H1 fit. --exp overrides
+    the experiment default, for dev checks or a deliberate comparison.
+    """
+    with open(ROOT / "configs" / "experiments.yaml") as f:
+        cfgs = yaml.safe_load(f)
+    notes = []
+    fresh = sorted(set(df["exp"]) & {e for e, c in cfgs.items() if c.get("fresh")})
+    if fresh:
+        df = df[~df["exp"].isin(fresh)]
+        notes.append(f"left out {', '.join(fresh)} (fresh: true; a run-to-run check, not a main run)")
+    if not exps_given:
+        default = df["exp"].str.startswith(("main_", "ladder_"))
+        others = sorted(set(df.loc[~default, "exp"]))
+        df = df[default]
+        if others:
+            notes.append(f"left out {', '.join(others)} (only main_* and ladder_* by default; pass --exp to include)")
+        splits = query_splits()
+        is_test = df["qid"].map(splits).eq("test")
+        dev_exps = sorted(set(df.loc[~is_test, "exp"]))
+        df = df[is_test]
+        if dev_exps:
+            notes.append(f"left out dev-query rows from {', '.join(dev_exps)} (pass --exp to analyse dev runs)")
+        if df.empty:
+            raise SystemExit("no test-split results yet; pass --exp (for example --exp pilot dev_check) "
+                             "to run --main on dev data")
+    return df, notes
+
+
+def dedupe_cells(df):
+    """One row per cell across experiments; raises if two experiments disagree on a cell's outcome."""
+    dup = df.duplicated(CELL_KEY, keep=False)
+    conflicts = int((df[dup].groupby(CELL_KEY)["outcome"].nunique() > 1).sum())
+    if conflicts:
+        raise SystemExit(f"{conflicts} cells have different outcomes in different experiments")
+    return df.drop_duplicates(CELL_KEY), int(dup.sum() - df[dup].drop_duplicates(CELL_KEY).shape[0])
+
+
+def headline(df):
+    """Rows whose gold tool is not in the pre-registered exclusion (configs/preregistered.yaml)."""
+    return df[~df["gold"].isin(load_excluded_gold())]
+
+
+def main_rows(df):
+    """Rows in the main conditions only (see MAIN_CONDITION), for the main figure and H1."""
+    keep = df["method"].isin(MAIN_METHODS)
+    for col, allowed in MAIN_CONDITION.items():
+        keep &= df[col].astype(str).isin(allowed)
+    return df[keep]
+
+
 # ---------- cell accuracy ----------
 
 def cell_accuracy(df):
@@ -100,6 +190,141 @@ def cell_accuracy(df):
 def print_table(t):
     with pd.option_context("display.max_rows", 500, "display.width", 160, "display.float_format", "{:.3f}".format):
         print(t.to_string(index=False))
+
+
+# ---------- main figure and H1 regression (task 18) ----------
+
+def main_analysis(df, exps_given=False):
+    """Main figure and H1 on the headline set, plus H1 on the full set; writes main_* and h1_*[_full] to results/summary/."""
+    df, notes = main_input(df, exps_given)
+    for note in notes:
+        print(note)
+    with open(ROOT / "configs" / "experiments.yaml") as f:
+        order = list(yaml.safe_load(f))
+    exps = sorted(df["exp"].unique(), key=lambda e: order.index(e) if e in order else len(order))
+    df, dropped = dedupe_cells(df)
+    full = main_rows(df)
+    head = headline(full)
+    source = data_source(exps, head["qid"].unique())
+    print(f"Main conditions: {len(full)} rows ({dropped} duplicate rows across experiments dropped); "
+          f"headline set {len(head)} rows, {head.qid.nunique()} queries "
+          f"({full.qid.nunique() - head.qid.nunique()} excluded by configs/preregistered.yaml); {source}")
+    SUMMARY.mkdir(parents=True, exist_ok=True)
+    cells = cell_table(head, "correct", ["model", "method", "N", "c"])
+    cells.to_csv(SUMMARY / "main_cells.csv", index=False, float_format="%.4f")
+    main_figure(cells, SUMMARY / "main_figure.png",
+                subtitle=f"{source}, {head.qid.nunique()} queries (headline set)")
+    print_table(cells)
+    print(f"wrote {_shown(SUMMARY / 'main_cells.csv')} and {_shown(SUMMARY / 'main_figure.png')}")
+
+    rules = load_analysis_rules()
+    print("\n==== H1, headline set ====")
+    run_h1(head, "", rules, verbose=True)
+    print("\n==== H1, full set (not headline) ====")
+    run_h1(full, "_full", rules, verbose=False)
+
+
+def _shown(path):
+    """A path relative to the repo when it is inside it (it always is outside tests)."""
+    try:
+        return path.relative_to(ROOT)
+    except ValueError:
+        return path
+
+
+def _fmt(e):
+    return f"{e['ame']:+.3f} ({e['se']:.3f})"
+
+
+def run_h1(data, suffix, rules, verbose):
+    """Fit H1 per model; write h1_regression, h1_ame, h1_contrast and h1_cross_model CSVs with `suffix`."""
+    coefs, ames, contrasts, results = [], [], [], {}
+    for model, g in data.groupby("model"):
+        r = results[model] = h1_regression(g, **rules)
+        flag = "  FALLBACK (primary is the linear model)" if r["fell_back"] else ""
+        print(f"\nH1, {model}: primary {r['primary']}{flag}  n={r['n']}, {r['clusters']} query clusters")
+        if verbose:
+            print(f"  {r['formula']}")
+            if r["separation"]:
+                print(f"  separation: {'; '.join(r['separation'])}")
+            if r["boundary_cells"]:
+                print("  cells at 0% or 100%: " + ", ".join(f"{m} N={n} c={c} ({v:.0%})" for m, n, c, v in r["boundary_cells"]))
+        for fit in ("logit", "lpm"):
+            if fit not in r["fits"]:
+                if verbose:
+                    print(f"  {fit}: not reported (separated)")
+                continue
+            role = "primary" if fit == r["primary"] else "robustness"
+            f = r["fits"][fit]
+            common = dict(model=model, fit=fit, role=role, fell_back=r["fell_back"], n=r["n"], clusters=r["clusters"])
+            coefs.append(f["table"].assign(**common))
+            ames.append(f["ame"].assign(**common))
+            if f["contrast"]:
+                contrasts.append(pd.DataFrame([{"quantity": k, **v} for k, v in f["contrast"].items()]).assign(**common))
+            if verbose:
+                wide = f["ame"].assign(cell=[_fmt(e) for _, e in f["ame"].iterrows()]).pivot(
+                    index="effect", columns="method", values="cell")
+                wide = wide[[m for m in ("full_list", "retrieve_select", "pooled") if m in wide.columns]].fillna("")
+                print(f"  {fit} ({role}) average marginal effects, probability scale, AME (SE):")
+                print("\n".join("    " + line for line in wide.to_string().splitlines()))
+                k = f["contrast"] or {}
+                if "count_20_150" in k:
+                    print(f"  {fit} H1 contrast (full list): count N 20->150 at c = 0 {_fmt(k['count_20_150'])}, "
+                          f"confusability c 0->4 {_fmt(k['confusability_c4'])}, difference "
+                          f"{k['difference']['ame']:+.3f} (95% CI {k['difference']['ci_lo']:+.3f} to "
+                          f"{k['difference']['ci_hi']:+.3f})")
+                if f["contrast_note"]:
+                    print(f"  {f['contrast_note']}")
+                secondary = [f"{label} {_fmt(k[q])}" for q, label in
+                             [("count_5_150", "count N 5->150 at c = 0"), ("per_doubling", "per doubling at c = 0")]
+                             if q in k]
+                if secondary:
+                    print(f"  {fit} secondary (full list): " + ", ".join(secondary))
+        if verbose:
+            primary = r["fits"][r["primary"]]["table"]
+            with pd.option_context("display.width", 160, "display.float_format", "{:.3f}".format):
+                print(f"  {r['primary']} coefficients:")
+                print(primary.to_string(index=False))
+
+    # Cross-model comparison (H3): logistic AMEs, unless any model fell back, then linear AMEs for all.
+    any_fallback = any(r["fell_back"] for r in results.values())
+    use = "lpm" if any_fallback else "logit"
+    why = ("a model fell back, so the linear-model AMEs are used for all models" if any_fallback
+           else "no model fell back, so the logistic AMEs are used")
+    rows = []
+    for model, r in results.items():
+        f = r["fits"][use]
+        a = f["ame"].set_index(["effect", "method"])
+        row = {"model": model, "fit": use, "fell_back": r["fell_back"]}
+        for eff, col in [("log2N (per doubling of N)", "per_doubling_full_list"), ("c = 4 vs 0", "c4_full_list")]:
+            if (eff, "full_list") in a.index:
+                row[col], row[col + "_se"] = a.loc[(eff, "full_list"), "ame"], a.loc[(eff, "full_list"), "se"]
+        for q, col in [("count_20_150", "count_20_150"), ("confusability_c4", "confusability_c4"),
+                       ("difference", "difference"), ("count_5_150", "count_5_150"),
+                       ("per_doubling", "per_doubling_full_list_c0")]:
+            if f["contrast"] and q in f["contrast"]:
+                row[col], row[col + "_se"] = f["contrast"][q]["ame"], f["contrast"][q]["se"]
+        rows.append(row)
+    cross = pd.DataFrame(rows)
+    print(f"\nCross-model comparison: {why}.")
+    with pd.option_context("display.width", 160, "display.float_format", "{:.3f}".format):
+        print(cross.to_string(index=False))
+    if not any("count_20_150" in (r["fits"][use]["contrast"] or {}) for r in results.values()):
+        print(f"  {H1_CONTRAST_MISSING}" if any(r["fits"][use]["contrast_note"] == H1_CONTRAST_MISSING
+                                                  for r in results.values()) else "  H1 contrast not available")
+
+    lead = ["model", "fit", "role", "fell_back"]
+    pd.concat(coefs)[lead + ["term", "coef", "se", "p", "ci_lo", "ci_hi", "n", "clusters"]].to_csv(
+        SUMMARY / f"h1_regression{suffix}.csv", index=False, float_format="%.4f")
+    pd.concat(ames)[lead + ["effect", "method", "ame", "se", "ci_lo", "ci_hi", "n", "clusters"]].to_csv(
+        SUMMARY / f"h1_ame{suffix}.csv", index=False, float_format="%.4f")
+    written = [f"h1_regression{suffix}.csv", f"h1_ame{suffix}.csv", f"h1_cross_model{suffix}.csv"]
+    cross.to_csv(SUMMARY / f"h1_cross_model{suffix}.csv", index=False, float_format="%.4f")
+    if contrasts:
+        pd.concat(contrasts)[lead + ["quantity", "ame", "se", "ci_lo", "ci_hi", "n", "clusters"]].to_csv(
+            SUMMARY / f"h1_contrast{suffix}.csv", index=False, float_format="%.4f")
+        written.append(f"h1_contrast{suffix}.csv")
+    print(f"\nwrote {', '.join(str(_shown(SUMMARY / w)) for w in written)}")
 
 
 # ---------- week-1 checks ----------
@@ -249,6 +474,7 @@ def write_sheet(name, rows):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--checks", action="store_true", help="week-1 go/no-go checks")
+    ap.add_argument("--main", action="store_true", help="main figure and H1 regression on the headline set")
     ap.add_argument("--make-audit", choices=["nn_spotcheck", "mini_audit"])
     ap.add_argument("--exp", nargs="*", help="limit to these experiments")
     ap.add_argument("--force", action="store_true", help="let --make-audit overwrite an existing sheet")
@@ -266,12 +492,16 @@ def main():
     if args.checks:
         checks(df)
         return
+    if args.main:
+        main_analysis(df, exps_given=bool(args.exp))
+        return
 
     SUMMARY.mkdir(parents=True, exist_ok=True)
     t = cell_accuracy(df)
-    t.to_csv(SUMMARY / "cell_accuracy.csv", index=False, float_format="%.4f")
+    t.to_csv(SUMMARY / "cell_accuracy_full.csv", index=False, float_format="%.4f")
+    print("full set (not headline)")
     print_table(t)
-    print(f"\nwrote {(SUMMARY / 'cell_accuracy.csv').relative_to(ROOT)}")
+    print(f"\nwrote {(SUMMARY / 'cell_accuracy_full.csv').relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

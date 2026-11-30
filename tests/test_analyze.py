@@ -44,3 +44,14 @@ def test_unlabeled_rows_are_reported_and_left_out():
     lines = analyze.mini_audit_lines(a, set())
     assert lines[0] == "  3/4 labeled; shares below use the labeled rows only"
     assert lines[1] == "  Original rule: 1/3 valid (33%), would TIGHTEN"
+
+
+def test_default_output_is_labelled_as_the_full_set(tmp_path, monkeypatch, capsys):
+    import sys
+    monkeypatch.setattr(analyze, "SUMMARY", tmp_path)
+    monkeypatch.setattr(analyze, "ROOT", tmp_path.parent)
+    monkeypatch.setattr(sys, "argv", ["05_analyze.py", "--exp", "pilot"])
+    analyze.main()
+    out = capsys.readouterr().out
+    assert out.splitlines()[0] == "full set (not headline)"
+    assert (tmp_path / "cell_accuracy_full.csv").exists() and not (tmp_path / "cell_accuracy.csv").exists()

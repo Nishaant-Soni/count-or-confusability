@@ -11,6 +11,8 @@ rank-bm25==0.2.2
 tiktoken==0.14.0            # model-agnostic token counts for length matching
 datasets==5.2.0             # streaming Wikipedia for padding
 statsmodels==0.15.0
+patsy==1.0.3                # design matrices for the H1 marginal effects (installed with statsmodels)
+scipy==1.18.1               # expit for the H1 marginal effects (installed with statsmodels)
 scikit-learn==1.9.1         # stopword list for word overlap; Cohen's kappa for audits
 matplotlib==3.11.2
 pytest==9.2.0               # unit tests
