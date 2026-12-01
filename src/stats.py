@@ -249,3 +249,61 @@ def h1_regression(df, max_abs_coef, max_se):
     return {"primary": "lpm" if reasons else "logit", "fell_back": bool(reasons), "separation": reasons,
             "formula": formula, "n": len(d), "clusters": d["qid"].nunique(),
             "boundary_cells": boundary_cells(d), "fits": fits}
+
+
+# ---------- H2 (exploratory) ----------
+# The pre-registered H2 analysis is task 30. These tables describe the same quantities (plan,
+# IMPLEMENTATION_PLAN.md step 5) so they can be looked at early; they are labelled exploratory.
+
+H2_COLUMNS = ["model", "N", "c", "n", "rts_acc", "recall_at_k", "rts_errors", "retrieval_misses",
+              "selection_errors", "selection_share", "n_paired", "oracle_acc", "oracle_minus_rts",
+              "ci_lo", "ci_hi", "only_oracle", "only_rts", "mcnemar_p"]
+
+
+def h2_split(d, n_boot=N_BOOT, seed=SEED):
+    """Per model, N, and c: retrieve-then-select errors split by whether the gold tool was in the shortlist.
+
+    A retrieval miss is a wrong answer with recall_at_k = 0 (gold not shortlisted); a selection error
+    is a wrong answer with recall_at_k = 1. Where the oracle shortlist ran for the same model, N, and c,
+    the row also has oracle minus retrieve-then-select accuracy on the shared queries, with a paired
+    bootstrap interval over queries and an exact McNemar test (only_oracle / only_rts count the
+    discordant queries). Models without oracle runs get NaN in those columns.
+    """
+    rows = []
+    oracle = d[d["method"] == "oracle"]
+    for (model, N, c), g in d[d["method"] == "retrieve_select"].groupby(["model", "N", "c"]):
+        r = g.drop_duplicates("qid").set_index("qid")
+        hit = r["recall_at_k"].astype(float) == 1
+        wrong = ~r["correct"].astype(bool)
+        row = {"model": model, "N": N, "c": c, "n": len(r), "rts_acc": float(1 - wrong.mean()),
+               "recall_at_k": float(hit.mean()), "rts_errors": int(wrong.sum()),
+               "retrieval_misses": int((wrong & ~hit).sum()), "selection_errors": int((wrong & hit).sum())}
+        row["selection_share"] = row["selection_errors"] / row["rts_errors"] if row["rts_errors"] else np.nan
+        o = oracle[(oracle["model"] == model) & (oracle["N"] == N) & (oracle["c"] == c)]
+        o = o.drop_duplicates("qid").set_index("qid")
+        shared = r.index.intersection(o.index)
+        if len(shared):
+            pair = pd.concat([o.loc[shared, ["method", "correct"]], r.loc[shared, ["method", "correct"]]]).reset_index()
+            diff = paired_difference(pair, {"method": "oracle"}, {"method": "retrieve_select"}, n_boot=n_boot, seed=seed)
+            only_o, only_r, p = mcnemar_exact(o.loc[shared, "correct"].astype(bool), r.loc[shared, "correct"].astype(bool))
+            row.update(n_paired=len(shared), oracle_acc=float(o.loc[shared, "correct"].mean()),
+                       oracle_minus_rts=diff["diff"], ci_lo=diff["ci_lo"], ci_hi=diff["ci_hi"],
+                       only_oracle=only_o, only_rts=only_r, mcnemar_p=p)
+        else:
+            row.update(n_paired=0, oracle_acc=np.nan, oracle_minus_rts=np.nan, ci_lo=np.nan, ci_hi=np.nan,
+                       only_oracle=np.nan, only_rts=np.nan, mcnemar_p=np.nan)
+        rows.append(row)
+    out = pd.DataFrame(rows, columns=H2_COLUMNS)
+    return out.astype({"only_oracle": "Int64", "only_rts": "Int64"})  # counts stay integers next to NaN
+
+
+def h2_by_c(split, k=5):
+    """The error split summed over N per model and c, for N above k only.
+
+    At N <= k the shortlist is the whole list, so retrieval cannot miss and every error is a
+    selection error by construction; those cells would inflate the selection share.
+    """
+    t = split[split["N"] > k].groupby(["model", "c"], as_index=False)[
+        ["rts_errors", "retrieval_misses", "selection_errors"]].sum()
+    t["selection_share"] = t["selection_errors"] / t["rts_errors"].where(t["rts_errors"] > 0)
+    return t
