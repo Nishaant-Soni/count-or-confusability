@@ -1,0 +1,10 @@
+model,method,c,n_rows,n_errors,near_neighbor,filler,hallucinated,invalid,near_neighbor_share,chance_share
+qwen,full_list,0,975,86,0,84,2,0,0.0000,0.0000
+qwen,full_list,1,975,136,65,70,1,0,0.4815,0.0532
+qwen,full_list,4,975,142,80,61,1,0,0.5674,0.1868
+qwen,oracle,0,975,50,0,50,0,0,0.0000,0.0000
+qwen,oracle,1,975,102,58,44,0,0,0.5686,0.1765
+qwen,oracle,4,975,107,65,42,0,0,0.6075,0.4159
+qwen,retrieve_select,0,975,120,0,120,0,0,0.0000,0.0000
+qwen,retrieve_select,1,975,175,67,104,4,0,0.3918,0.1301
+qwen,retrieve_select,4,975,184,81,101,2,0,0.4451,0.3159

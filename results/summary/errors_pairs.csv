@@ -1,0 +1,321 @@
+model,method,gold,pred,n_errors,n_queries,cells,pred_neighbor_rank,inserted_share,pred_is_excluded_tool
+qwen,full_list,ResearchHelper,ResearchFinder,18,2,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,full_list,CompanyInfoTool,FinanceTool,17,2,"N20 c0, N20 c1, N20 c4, N50 c0, N50 c1, N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",51,0.0000,False
+qwen,retrieve_select,ResearchHelper,ResearchFinder,16,2,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,oracle,ResearchHelper,ResearchFinder,14,2,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,retrieve_select,SEOTool,bramework,13,2,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c4",1,1.0000,False
+qwen,retrieve_select,StrologyTool,Horoscopes_by_Inner_Self,12,2,"N50 c0, N50 c1, N50 c4, N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",48,0.0000,False
+qwen,oracle,SEOTool,bramework,11,2,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c4",1,1.0000,False
+qwen,full_list,StrologyTool,Horoscopes_by_Inner_Self,11,2,"N50 c0, N50 c1, N50 c4, N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",48,0.0000,False
+qwen,oracle,HousePurchasingTool,HouseRentingTool,10,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,retrieve_select,HousePurchasingTool,HouseRentingTool,10,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,oracle,NASATool,stellarexplorer,10,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,retrieve_select,NASATool,stellarexplorer,10,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,full_list,TalentOrg,JobTool,10,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,oracle,TalentOrg,JobTool,10,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,retrieve_select,TalentOrg,JobTool,10,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,full_list,TripAdviceTool,TripTool,10,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,retrieve_select,reflect_notes,AppyPieAIAppBuilder,10,1,"N20 c1, N20 c4, N50 c0, N50 c1, N50 c4, N100 c0, N100 c4, N150 c0, N150 c1, N150 c4",46,0.0000,False
+qwen,full_list,SEOTool,bramework,9,2,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c4, N150 c4",1,1.0000,False
+qwen,retrieve_select,TripAdviceTool,TripTool,9,2,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4",1,1.0000,False
+qwen,full_list,AutoInfra1,SSH,9,1,"N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,retrieve_select,ChartTool,web_requests,9,1,"N50 c0, N50 c1, N50 c4, N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",71,0.0000,True
+qwen,oracle,CourseTool,JobTool,9,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N150 c1, N150 c4",1,1.0000,False
+qwen,full_list,HousePurchasingTool,HouseRentingTool,9,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c4",1,1.0000,False
+qwen,full_list,ProductSearch,KalendarAI,9,1,"N50 c0, N50 c1, N50 c4, N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",120,0.0000,False
+qwen,full_list,ai_council,TripAdviceTool,9,1,"N50 c0, N50 c1, N50 c4, N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",155,0.0000,False
+qwen,oracle,ai_council,TripAdviceTool,9,1,"N50 c0, N50 c1, N50 c4, N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",155,0.0000,False
+qwen,retrieve_select,ai_council,TripAdviceTool,9,1,"N50 c0, N50 c1, N50 c4, N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",155,0.0000,False
+qwen,full_list,ph_ai_news_query,portfoliopilot,9,1,"N5 c1, N5 c4, N20 c4, N50 c1, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,retrieve_select,ph_ai_news_query,portfoliopilot,9,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,full_list,video_highlight,VideoSummarizeTool,9,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,full_list,qreator,create_qr_code,8,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,oracle,qreator,create_qr_code,8,1,"N5 c4, N20 c1, N20 c4, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,retrieve_select,qreator,create_qr_code,8,1,"N5 c4, N20 c1, N20 c4, N50 c4, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,full_list,universal,web_requests,8,1,"N50 c0, N50 c1, N50 c4, N100 c0, N100 c1, N100 c4, N150 c0, N150 c1",38,0.0000,True
+qwen,retrieve_select,CourseTool,JobTool,7,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4, N100 c1",1,1.0000,False
+qwen,oracle,PDF&URLTool,web_scraper,7,1,"N20 c0, N20 c1, N20 c4, N50 c0, N50 c1, N50 c4, N100 c4",36,0.0000,False
+qwen,full_list,Visla,video_highlight,7,1,"N5 c1, N5 c4, N20 c1, N20 c4, N100 c1, N100 c4, N150 c1",1,1.0000,False
+qwen,oracle,crafty_clues,word_sneak,7,1,"N5 c1, N5 c4, N20 c1, N50 c1, N100 c1, N100 c4, N150 c1",1,1.0000,False
+qwen,retrieve_select,crafty_clues,word_sneak,7,1,"N5 c1, N5 c4, N20 c1, N50 c1, N100 c1, N100 c4, N150 c1",1,1.0000,False
+qwen,full_list,tira,ProductSearch,7,1,"N5 c1, N20 c1, N50 c1, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,oracle,AutoInfra1,SSH,6,1,"N20 c1, N20 c4, N50 c1, N100 c1, N100 c4, N150 c4",1,1.0000,False
+qwen,retrieve_select,AutoInfra1,SSH,6,1,"N20 c1, N20 c4, N50 c1, N100 c1, N100 c4, N150 c4",1,1.0000,False
+qwen,full_list,CourseTool,JobTool,6,1,"N5 c1, N5 c4, N20 c4, N50 c1, N100 c4, N150 c1",1,1.0000,False
+qwen,retrieve_select,CourseTool,search,6,1,"N50 c0, N100 c0, N100 c4, N150 c0, N150 c1, N150 c4",31,0.0000,False
+qwen,oracle,DataRetrievalTool,ph_ai_news_query,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",51,0.0000,False
+qwen,full_list,Man_of_Many,AbleStyle,6,1,"N50 c0, N50 c1, N50 c4, N100 c1, N100 c4, N150 c4",50,0.0000,False
+qwen,full_list,NASATool,stellarexplorer,6,1,"N5 c1, N20 c1, N20 c4, N50 c4, N100 c1, N100 c4",1,1.0000,False
+qwen,retrieve_select,PDF&URLTool,web_scraper,6,1,"N20 c0, N20 c1, N20 c4, N50 c0, N50 c1, N50 c4",36,0.0000,False
+qwen,retrieve_select,PolishTool,MixerBox_Translate_AI_language_tutor,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",60,0.0000,False
+qwen,retrieve_select,ProductSearch,Now,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",81,0.0000,False
+qwen,full_list,RoboAd,Google_Ads_Shopping_Microsoft_Ads_pay_per_click,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",56,0.0000,False
+qwen,oracle,RoboAd,Google_Ads_Shopping_Microsoft_Ads_pay_per_click,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",56,0.0000,False
+qwen,retrieve_select,RoboAd,Google_Ads_Shopping_Microsoft_Ads_pay_per_click,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",56,0.0000,False
+qwen,retrieve_select,SceneXplain,MapTool,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",21,0.0000,False
+qwen,oracle,TripAdviceTool,TripTool,6,1,"N5 c1, N5 c4, N20 c1, N20 c4, N50 c1, N50 c4",1,1.0000,False
+qwen,oracle,Visla,video_highlight,6,1,"N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N150 c1",1,1.0000,False
+qwen,retrieve_select,Visla,video_highlight,6,1,"N20 c1, N20 c4, N50 c1, N50 c4, N100 c1, N150 c1",1,1.0000,False
+qwen,oracle,buildbetter,clinq,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",26,0.0000,False
+qwen,retrieve_select,buildbetter,clinq,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",26,0.0000,False
+qwen,full_list,dart,Zapier,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",60,0.0000,False
+qwen,full_list,hadith,CreditYelp,6,1,"N5 c1, N20 c0, N20 c1, N20 c4, N50 c0, N50 c4",85,0.0000,False
+qwen,oracle,hadith,CreditYelp,6,1,"N5 c0, N5 c1, N20 c1, N20 c4, N50 c1, N50 c4",85,0.0000,False
+qwen,retrieve_select,hadith,CreditYelp,6,1,"N5 c0, N5 c1, N20 c1, N20 c4, N50 c1, N50 c4",85,0.0000,False
+qwen,retrieve_select,local,jini,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",33,0.0000,True
+qwen,oracle,ph_ai_news_query,CompanyInfoTool,6,1,"N50 c1, N100 c0, N100 c1, N100 c4, N150 c1, N150 c4",27,0.0000,False
+qwen,retrieve_select,ph_ai_news_query,CompanyInfoTool,6,1,"N50 c1, N100 c0, N100 c1, N100 c4, N150 c0, N150 c4",27,0.0000,False
+qwen,oracle,reflect_notes,AppyPieAIAppBuilder,6,1,"N20 c4, N50 c4, N100 c0, N100 c4, N150 c0, N150 c1",46,0.0000,False
+qwen,retrieve_select,web_scraper,PDF&URLTool,6,1,"N50 c0, N50 c1, N50 c4, N100 c0, N100 c1, N100 c4",26,0.0000,False
+qwen,full_list,word_sneak,MusicTool,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",150,0.0000,False
+qwen,oracle,word_sneak,MusicTool,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",150,0.0000,False
+qwen,retrieve_select,word_sneak,MusicTool,6,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",150,0.0000,False
+qwen,oracle,StrologyTool,Horoscopes_by_Inner_Self,5,2,"N50 c0, N50 c4, N150 c0, N150 c1, N150 c4",48,0.0000,False
+qwen,oracle,Checkers,TicTacToe,5,1,"N5 c4, N20 c4, N50 c4, N100 c4, N150 c4",3,1.0000,False
+qwen,retrieve_select,Checkers,TicTacToe,5,1,"N5 c4, N20 c4, N50 c4, N100 c4, N150 c4",3,1.0000,False
+qwen,full_list,CourseTool,search,5,1,"N50 c0, N100 c0, N100 c1, N150 c0, N150 c4",31,0.0000,False
+qwen,retrieve_select,DataRetrievalTool,lsongai,5,1,"N50 c0, N50 c1, N50 c4, N100 c4, N150 c1",88,0.0000,False
+qwen,oracle,Glowing,Planfit,5,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1",147,0.0000,False
+qwen,retrieve_select,Glowing,Planfit,5,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1",147,0.0000,False
+qwen,full_list,LawTool,jini,5,1,"N50 c0, N50 c1, N50 c4, N100 c0, N150 c1",90,0.0000,True
+qwen,retrieve_select,MediaTool,Review,5,1,"N100 c0, N100 c1, N150 c0, N150 c1, N150 c4",119,0.0000,False
+qwen,retrieve_select,MyWritingCompanion,copywriter,5,1,"N50 c1, N100 c1, N100 c4, N150 c1, N150 c4",1,1.0000,False
+qwen,retrieve_select,MyWritingCompanion,kraftful,5,1,"N20 c0, N20 c1, N20 c4, N50 c0, N50 c4",45,0.0000,False
+qwen,retrieve_select,PDF&URLTool,PodcastTool,5,1,"N100 c0, N100 c1, N100 c4, N150 c0, N150 c1",32,0.0000,False
+qwen,full_list,PDF&URLTool,web_requests,5,1,"N100 c0, N100 c1, N150 c0, N150 c1, N150 c4",27,0.0000,True
+qwen,oracle,PDF&URLTool,web_requests,5,1,"N100 c0, N100 c1, N150 c0, N150 c1, N150 c4",27,0.0000,True
+qwen,full_list,PDF&URLTool,web_scraper,5,1,"N20 c0, N20 c1, N20 c4, N50 c0, N50 c1",36,0.0000,False
+qwen,full_list,PolishTool,jini,5,1,"N50 c0, N50 c1, N50 c4, N100 c0, N100 c1",159,0.0000,True
+qwen,retrieve_select,TripAdviceTool,ProductSearch,5,1,"N100 c0, N100 c1, N150 c0, N150 c1, N150 c4",77,0.0000,False
+qwen,oracle,ph_ai_news_query,FinanceTool,5,1,"N50 c0, N50 c1, N50 c4, N100 c0, N150 c0",83,0.0000,False
+qwen,full_list,ph_ai_news_query,jini,5,1,"N50 c1, N50 c4, N100 c1, N150 c0, N150 c1",97,0.0000,True
+qwen,oracle,ph_ai_news_query,portfoliopilot,5,1,"N5 c1, N5 c4, N20 c1, N20 c4, N100 c4",1,1.0000,False
+qwen,full_list,reflect_notes,universal,5,1,"N100 c1, N100 c4, N150 c0, N150 c1, N150 c4",90,0.0000,False
+qwen,full_list,ChartTool,universal,4,1,"N100 c0, N100 c1, N150 c1, N150 c4",77,0.0000,False
+qwen,full_list,DataRetrievalTool,Man_of_Many,4,1,"N20 c0, N20 c1, N20 c4, N50 c0",160,0.0000,False
+qwen,retrieve_select,DataRetrievalTool,ph_ai_news_query,4,1,"N100 c0, N100 c1, N150 c0, N150 c4",51,0.0000,False
+qwen,retrieve_select,PDF&URLTool,web_requests,4,1,"N100 c1, N150 c0, N150 c1, N150 c4",27,0.0000,True
+qwen,retrieve_select,ProductSearch,portfoliopilot,4,1,"N100 c1, N100 c4, N150 c1, N150 c4",52,0.0000,False
+qwen,retrieve_select,SEOTool,SummarizeAnything_pr,4,1,"N100 c0, N100 c1, N100 c4, N150 c1",101,0.0000,False
+qwen,retrieve_select,SEOTool,VideoSummarizeTool,4,1,"N50 c0, N50 c1, N50 c4, N150 c4",44,0.0000,False
+qwen,oracle,TripAdviceTool,ProductSearch,4,1,"N100 c0, N100 c1, N150 c0, N150 c1",77,0.0000,False
+qwen,retrieve_select,TripAdviceTool,fundsdbsearch,4,1,"N20 c0, N50 c0, N100 c1, N100 c4",125,0.0000,False
+qwen,retrieve_select,VideoSummarizeTool,jini,4,1,"N100 c0, N100 c1, N150 c0, N150 c1",56,0.0000,True
+qwen,full_list,buildbetter,clinq,4,1,"N100 c0, N100 c4, N150 c1, N150 c4",26,0.0000,False
+qwen,full_list,reflect_notes,Zapier,4,1,"N20 c0, N20 c1, N20 c4, N50 c4",119,0.0000,False
+qwen,full_list,universal,WebsiteTool,4,1,"N5 c4, N20 c4, N50 c4, N100 c4",4,1.0000,False
+qwen,retrieve_select,ph_ai_news_query,jini,3,2,"N50 c0, N50 c4, N100 c1",97,0.0000,True
+qwen,full_list,ChartTool,web_requests,3,1,"N50 c0, N50 c4, N150 c0",71,0.0000,True
+qwen,full_list,Checkers,TicTacToe,3,1,"N20 c4, N100 c4, N150 c4",3,1.0000,False
+qwen,oracle,CourseTool,search,3,1,"N50 c0, N100 c0, N100 c4",31,0.0000,False
+qwen,oracle,DataRetrievalTool,Man_of_Many,3,1,"N20 c0, N20 c1, N20 c4",160,0.0000,False
+qwen,retrieve_select,DataRetrievalTool,Man_of_Many,3,1,"N20 c0, N20 c1, N20 c4",160,0.0000,False
+qwen,full_list,DataRetrievalTool,NewsTool,3,1,"N150 c0, N150 c1, N150 c4",110,0.0000,False
+qwen,full_list,DataRetrievalTool,lsongai,3,1,"N50 c1, N50 c4, N100 c1",88,0.0000,False
+qwen,oracle,DataRetrievalTool,lsongai,3,1,"N50 c0, N50 c1, N50 c4",88,0.0000,False
+qwen,retrieve_select,MemoryTool,hadith,3,1,"N150 c0, N150 c1, N150 c4",142,0.0000,False
+qwen,retrieve_select,MemoryTool,reflect_notes,3,1,"N50 c0, N50 c1, N50 c4",41,0.0000,False
+qwen,oracle,ProductSearch,KalendarAI,3,1,"N50 c0, N50 c1, N50 c4",120,0.0000,False
+qwen,retrieve_select,ProductSearch,KalendarAI,3,1,"N50 c0, N50 c1, N50 c4",120,0.0000,False
+qwen,retrieve_select,ProductSearch,MixerBox_WebSearchG_web_search,3,1,"N50 c0, N50 c1, N50 c4",23,0.0000,True
+qwen,oracle,ProductSearch,portfoliopilot,3,1,"N100 c0, N100 c1, N150 c1",52,0.0000,False
+qwen,retrieve_select,RepoTool,Algorithma,3,1,"N100 c0, N100 c1, N100 c4",124,0.0000,False
+qwen,retrieve_select,ResearchHelper,Man_of_Many,3,1,"N100 c0, N100 c1, N100 c4",171,0.0000,False
+qwen,retrieve_select,ResearchHelper,jini,3,1,"N150 c0, N150 c1, N150 c4",99,0.0000,True
+qwen,retrieve_select,StrologyTool,NewsTool,3,1,"N100 c0, N100 c1, N100 c4",79,0.0000,False
+qwen,retrieve_select,TripAdviceTool,local,3,1,"N150 c0, N150 c1, N150 c4",130,0.0000,False
+qwen,oracle,Visla,VideoSummarizeTool,3,1,"N5 c4, N100 c4, N150 c4",3,1.0000,False
+qwen,retrieve_select,Visla,VideoSummarizeTool,3,1,"N5 c4, N100 c4, N150 c4",3,1.0000,False
+qwen,retrieve_select,ai_council,what_to_watch,3,1,"N20 c0, N20 c1, N20 c4",103,0.0000,False
+qwen,full_list,crafty_clues,word_sneak,3,1,"N5 c1, N5 c4, N100 c4",1,1.0000,False
+qwen,retrieve_select,dart,SummarizeAnything_pr,3,1,"N150 c0, N150 c1, N150 c4",164,0.0000,False
+qwen,retrieve_select,dart,ai_council,3,1,"N20 c0, N20 c1, N20 c4",58,0.0000,False
+qwen,retrieve_select,decision_journal,CourseTool,3,1,"N150 c0, N150 c1, N150 c4",113,0.0000,False
+qwen,retrieve_select,decision_journal,dover_outreach,3,1,"N50 c0, N50 c1, N50 c4",130,0.0000,False
+qwen,full_list,hadith,CharityTool,3,1,"N150 c0, N150 c1, N150 c4",154,0.0000,False
+qwen,oracle,hadith,fundsdbsearch,3,1,"N150 c0, N150 c1, N150 c4",58,0.0000,False
+qwen,retrieve_select,hadith,fundsdbsearch,3,1,"N150 c0, N150 c1, N150 c4",58,0.0000,False
+qwen,full_list,hadith,portfoliopilot,3,1,"N100 c0, N100 c1, N100 c4",21,0.0000,False
+qwen,retrieve_select,local,GifApi,3,1,"N50 c0, N50 c1, N50 c4",28,0.0000,False
+qwen,full_list,local,jini,3,1,"N100 c0, N100 c4, N150 c4",33,0.0000,True
+qwen,retrieve_select,ph_ai_news_query,FinanceTool,3,1,"N50 c0, N100 c0, N150 c0",83,0.0000,False
+qwen,full_list,ph_ai_news_query,uk_politics,3,1,"N100 c0, N100 c4, N150 c4",159,0.0000,False
+qwen,full_list,reflect_notes,NotesTool,3,1,"N5 c1, N5 c4, N50 c1",1,1.0000,False
+qwen,oracle,tira,ProductSearch,3,1,"N50 c4, N100 c4, N150 c1",1,1.0000,False
+qwen,retrieve_select,tira,ProductSearch,3,1,"N50 c4, N100 c4, N150 c1",1,1.0000,False
+qwen,retrieve_select,universal,C3_Glide,3,1,"N100 c0, N100 c1, N100 c4",67,0.0000,False
+qwen,retrieve_select,universal,ImageSearch,3,1,"N100 c0, N100 c1, N100 c4",66,0.0000,False
+qwen,retrieve_select,universal,WebsiteTool,3,1,"N5 c4, N20 c4, N50 c4",4,1.0000,False
+qwen,retrieve_select,universal,airqualityforeast,3,1,"N150 c0, N150 c1, N150 c4",181,0.0000,False
+qwen,full_list,universal,search,3,1,"N150 c0, N150 c1, N150 c4",184,0.0000,False
+qwen,oracle,universal,search,3,1,"N150 c0, N150 c1, N150 c4",184,0.0000,False
+qwen,retrieve_select,universal,search,3,1,"N150 c0, N150 c1, N150 c4",184,0.0000,False
+qwen,oracle,universal,web_requests,3,1,"N50 c0, N50 c1, N50 c4",38,0.0000,True
+qwen,retrieve_select,universal,web_requests,3,1,"N50 c0, N50 c1, N50 c4",38,0.0000,True
+qwen,oracle,video_highlight,web_requests,3,1,"N100 c1, N100 c4, N150 c4",77,0.0000,True
+qwen,retrieve_select,video_highlight,web_requests,3,1,"N100 c1, N100 c4, N150 c4",77,0.0000,True
+qwen,full_list,ph_ai_news_query,total_query_meta_search_engine,2,2,"N20 c0, N150 c0",51,0.0000,True
+qwen,full_list,universal,jini,2,2,"N50 c0, N150 c4",91,0.0000,True
+qwen,full_list,DataRetrievalTool,ph_ai_news_query,2,1,"N100 c0, N100 c4",51,0.0000,False
+qwen,retrieve_select,DietTool,Man_of_Many,2,1,"N100 c0, N100 c1",162,0.0000,False
+qwen,full_list,IndoorPlants,ChatOCR,2,1,"N5 c0, N100 c0",98,0.0000,False
+qwen,oracle,IndoorPlants,ChatOCR,2,1,"N5 c0, N5 c1",98,0.0000,False
+qwen,retrieve_select,IndoorPlants,ChatOCR,2,1,"N5 c0, N5 c1",98,0.0000,False
+qwen,full_list,Magnetis,portfoliopilot,2,1,"N150 c1, N150 c4",1,1.0000,False
+qwen,oracle,Man_of_Many,AbleStyle,2,1,"N100 c1, N150 c4",50,0.0000,False
+qwen,retrieve_select,Man_of_Many,AbleStyle,2,1,"N100 c1, N150 c4",50,0.0000,False
+qwen,full_list,Man_of_Many,MixerBox_WebSearchG_web_search,2,1,"N100 c0, N150 c1",47,0.0000,True
+qwen,full_list,MyWritingCompanion,PDF&URLTool,2,1,"N20 c0, N20 c1",33,0.0000,False
+qwen,full_list,MyWritingCompanion,universal,2,1,"N150 c1, N150 c4",32,0.0000,False
+qwen,full_list,PDF&URLTool,universal,2,1,"N5 c4, N100 c4",2,1.0000,False
+qwen,retrieve_select,PDF&URLTool,website_performance_insights,2,1,"N100 c0, N100 c4",63,0.0000,False
+qwen,retrieve_select,PolishTool,magi_codex,2,1,"N50 c0, N50 c4",128,0.0000,False
+qwen,retrieve_select,ProductSearch,dover_outreach,2,1,"N100 c0, N150 c0",75,0.0000,False
+qwen,retrieve_select,RepoTool,internetSearch,2,1,"N50 c0, N50 c1",48,0.0000,True
+qwen,full_list,ResearchHelper,NewsTool,2,1,"N100 c0, N150 c0",174,0.0000,False
+qwen,oracle,ResearchHelper,jini,2,1,"N150 c1, N150 c4",99,0.0000,True
+qwen,retrieve_select,SceneXplain,blockatlas,2,1,"N50 c1, N50 c4",117,0.0000,False
+qwen,full_list,TripAdviceTool,total_query_meta_search_engine,2,1,"N20 c0, N50 c0",116,0.0000,True
+qwen,retrieve_select,VideoSummarizeTool,video_highlight,2,1,"N100 c4, N150 c4",2,1.0000,False
+qwen,retrieve_select,dart,PodcastTool,2,1,"N100 c1, N100 c4",73,0.0000,False
+qwen,retrieve_select,decision_journal,buildbetter,2,1,"N100 c0, N100 c1",35,0.0000,False
+qwen,retrieve_select,hackit_web_scanner,hacktrack,2,1,"N150 c1, N150 c4",43,0.0000,False
+qwen,retrieve_select,hadith,HouseRentingTool,2,1,"N100 c1, N100 c4",29,0.0000,False
+qwen,oracle,hadith,portfoliopilot,2,1,"N100 c1, N100 c4",21,0.0000,False
+qwen,full_list,heygen,placid,2,1,"N100 c4, N150 c4",2,1.0000,False
+qwen,retrieve_select,local,LawTool,2,1,"N20 c0, N20 c1",61,0.0000,False
+qwen,full_list,ph_ai_news_query,FinanceTool,2,1,"N50 c0, N100 c0",83,0.0000,False
+qwen,oracle,ph_ai_news_query,jini,2,1,"N50 c0, N50 c4",97,0.0000,True
+qwen,oracle,reflect_notes,Zapier,2,1,"N20 c0, N50 c1",119,0.0000,False
+qwen,retrieve_select,universal,CourseTool,2,1,"N20 c0, N50 c1",100,0.0000,False
+qwen,oracle,universal,PDF&URLTool,2,1,"N5 c1, N50 c1",1,1.0000,False
+qwen,retrieve_select,universal,PDF&URLTool,2,1,"N5 c1, N20 c1",1,1.0000,False
+qwen,full_list,universal,RepoTool,2,1,"N50 c1, N100 c0",133,0.0000,False
+qwen,oracle,video_highlight,VideoSummarizeTool,2,1,"N5 c1, N50 c1",1,1.0000,False
+qwen,retrieve_select,video_highlight,VideoSummarizeTool,2,1,"N5 c1, N50 c1",1,1.0000,False
+qwen,retrieve_select,web_scraper,ResearchFinder,2,1,"N150 c0, N150 c1",38,0.0000,False
+qwen,full_list,word_sneak,speak,2,1,"N5 c4, N20 c4",2,1.0000,False
+qwen,full_list,ChartTool,lsongai,1,1,N100 c4,75,0.0000,False
+qwen,full_list,ChartTool,timeport,1,1,N50 c1,102,0.0000,False
+qwen,oracle,ChartTool,web_requests,1,1,N50 c0,71,0.0000,True
+qwen,oracle,CompanyInfoTool,FinanceTool,1,1,N100 c4,51,0.0000,False
+qwen,retrieve_select,CompanyInfoTool,FinanceTool,1,1,N100 c4,51,0.0000,False
+qwen,full_list,CompanyInfoTool,clearbit_integration,1,1,N50 c4,2,1.0000,False
+qwen,full_list,CompanyInfoTool,ph_ai_news_query,1,1,N20 c1,37,0.0000,False
+qwen,retrieve_select,DietTool,Puzzle_Constructor,1,1,N150 c0,41,0.0000,False
+qwen,retrieve_select,DietTool,Visla,1,1,N150 c1,171,0.0000,False
+qwen,retrieve_select,DietTool,hadith,1,1,N100 c4,170,0.0000,False
+qwen,full_list,DietTool,internetSearch,1,1,N100 c1,92,0.0000,True
+qwen,retrieve_select,DietTool,sakenowa,1,1,N150 c4,61,0.0000,False
+qwen,retrieve_select,FinanceTool,AutoInfra1,1,1,N150 c1,96,0.0000,False
+qwen,full_list,FinanceTool,MixerBox_WebSearchG_web_search,1,1,N50 c0,59,0.0000,True
+qwen,retrieve_select,FinanceTool,URLTool,1,1,N150 c0,36,0.0000,False
+qwen,retrieve_select,FinanceTool,ad4mat,1,1,N150 c4,72,0.0000,False
+qwen,retrieve_select,FinanceTool,portfoliopilot,1,1,N100 c4,2,1.0000,False
+qwen,full_list,HousePurchasingTool,MixerBox_WebSearchG_web_search,1,1,N150 c0,40,0.0000,True
+qwen,full_list,HousePurchasingTool,TripTool,1,1,N50 c0,59,0.0000,False
+qwen,oracle,HousePurchasingTool,copywriter,1,1,N50 c0,52,0.0000,False
+qwen,retrieve_select,HousePurchasingTool,copywriter,1,1,N50 c0,52,0.0000,False
+qwen,full_list,HousePurchasingTool,internetSearch,1,1,N150 c1,57,0.0000,True
+qwen,retrieve_select,KalendarAI,CompanyInfoTool,1,1,N150 c4,3,1.0000,False
+qwen,full_list,LawTool,find_agency,1,1,N150 c4,99,0.0000,False
+qwen,full_list,Man_of_Many,internetSearch,1,1,N150 c0,91,0.0000,True
+qwen,retrieve_select,MediaTool,GameTool,1,1,N50 c1,1,1.0000,False
+qwen,retrieve_select,MediaTool,Man_of_Many,1,1,N100 c4,34,0.0000,False
+qwen,retrieve_select,MediaTool,dev,1,1,N50 c4,44,0.0000,False
+qwen,full_list,MediaTool,jini,1,1,N50 c1,26,0.0000,True
+qwen,retrieve_select,MediaTool,metaphor_search_api,1,1,N50 c0,45,0.0000,True
+qwen,retrieve_select,MemoryTool,NotesTool,1,1,N100 c4,1,1.0000,False
+qwen,retrieve_select,MemoryTool,speak,1,1,N100 c1,78,0.0000,False
+qwen,retrieve_select,MemoryTool,word_sneak,1,1,N100 c0,46,0.0000,False
+qwen,full_list,MixerBox_Translate_AI_language_tutor,speak,1,1,N100 c1,1,1.0000,False
+qwen,retrieve_select,MyWritingCompanion,AppyPieAIAppBuilder,1,1,N100 c0,128,0.0000,False
+qwen,full_list,MyWritingCompanion,ResearchHelper,1,1,N50 c0,57,0.0000,False
+qwen,oracle,MyWritingCompanion,copywriter,1,1,N150 c4,1,1.0000,False
+qwen,retrieve_select,MyWritingCompanion,dover_outreach,1,1,N150 c0,27,0.0000,False
+qwen,full_list,PDF&URLTool,ChatOCR,1,1,N50 c4,3,1.0000,False
+qwen,oracle,PDF&URLTool,ChatOCR,1,1,N5 c4,3,1.0000,False
+qwen,retrieve_select,PDF&URLTool,ChatOCR,1,1,N5 c4,3,1.0000,False
+qwen,full_list,PDF&URLTool,URLTool,1,1,N5 c1,1,1.0000,False
+qwen,full_list,PDF&URLTool,hackit_web_scanner,1,1,N50 c4,62,0.0000,False
+qwen,retrieve_select,PDF&URLTool,uk_politics,1,1,N150 c4,51,0.0000,False
+qwen,oracle,PDF&URLTool,universal,1,1,N5 c4,2,1.0000,False
+qwen,retrieve_select,PDF&URLTool,universal,1,1,N5 c4,2,1.0000,False
+qwen,retrieve_select,PolishTool,AutoInfra1,1,1,N20 c0,176,0.0000,False
+qwen,retrieve_select,PolishTool,QuiverQuantitative,1,1,N50 c1,164,0.0000,False
+qwen,full_list,PolishTool,ResearchHelper,1,1,N20 c1,33,0.0000,False
+qwen,full_list,PolishTool,chat_with_workspace,1,1,N100 c4,47,0.0000,False
+qwen,retrieve_select,PolishTool,lsongai,1,1,N20 c4,4,1.0000,False
+qwen,retrieve_select,ProductSearch,copywriter,1,1,N20 c4,91,0.0000,False
+qwen,full_list,ProductSearch,dart,1,1,N20 c4,128,0.0000,False
+qwen,retrieve_select,ProductSearch,dev,1,1,N20 c0,39,0.0000,False
+qwen,oracle,ProductSearch,fundsdbsearch,1,1,N150 c4,42,0.0000,False
+qwen,full_list,ProductSearch,ph_ai_news_query,1,1,N5 c0,118,0.0000,False
+qwen,retrieve_select,ProductSearch,ph_ai_news_query,1,1,N20 c1,118,0.0000,False
+qwen,retrieve_select,RepoTool,ChatOCR,1,1,N50 c4,49,0.0000,False
+qwen,full_list,RepoTool,jini,1,1,N150 c4,85,0.0000,True
+qwen,retrieve_select,RepoTool,metaphor_search_api,1,1,N150 c0,32,0.0000,True
+qwen,full_list,ResearchHelper,MixerBox_WebSearchG_web_search,1,1,N50 c0,24,0.0000,True
+qwen,full_list,ResearchHelper,internetSearch,1,1,N150 c1,53,0.0000,True
+qwen,retrieve_select,SEOTool,competitorppcads,1,1,N20 c0,117,0.0000,False
+qwen,retrieve_select,SEOTool,video_highlight,1,1,N150 c0,40,0.0000,False
+qwen,retrieve_select,SceneXplain,timeport,1,1,N50 c0,64,0.0000,False
+qwen,retrieve_select,StrologyTool,metaphor_search_api,1,1,N20 c4,144,0.0000,True
+qwen,retrieve_select,TripAdviceTool,lsongai,1,1,N50 c4,98,0.0000,False
+qwen,retrieve_select,TripAdviceTool,recipe_retrieval,1,1,N100 c0,97,0.0000,False
+qwen,oracle,TripAdviceTool,total_query_meta_search_engine,1,1,N20 c0,116,0.0000,True
+qwen,retrieve_select,TripAdviceTool,total_query_meta_search_engine,1,1,N20 c0,116,0.0000,True
+qwen,full_list,Visla,VideoSummarizeTool,1,1,N150 c4,3,1.0000,False
+qwen,oracle,Visla,jini,1,1,N150 c0,36,0.0000,True
+qwen,retrieve_select,Visla,jini,1,1,N150 c0,36,0.0000,True
+qwen,retrieve_select,dart,HousePurchasingTool,1,1,N50 c1,45,0.0000,False
+qwen,retrieve_select,dart,Substack_IQ,1,1,N100 c0,79,0.0000,False
+qwen,retrieve_select,dart,WeatherTool,1,1,N50 c0,123,0.0000,False
+qwen,retrieve_select,decision_journal,portfoliopilot,1,1,N100 c4,2,1.0000,False
+qwen,retrieve_select,hackit_web_scanner,universal,1,1,N100 c4,25,0.0000,False
+qwen,retrieve_select,hackit_web_scanner,web_scraper,1,1,N150 c0,68,0.0000,False
+qwen,oracle,hadith,HouseRentingTool,1,1,N100 c0,29,0.0000,False
+qwen,full_list,hadith,ai_council,1,1,N50 c1,23,0.0000,False
+qwen,retrieve_select,hadith,portfoliopilot,1,1,N100 c0,21,0.0000,False
+qwen,full_list,heygen,deployscript,1,1,N100 c0,90,0.0000,False
+qwen,oracle,heygen,placid,1,1,N100 c4,2,1.0000,False
+qwen,retrieve_select,heygen,placid,1,1,N100 c4,2,1.0000,False
+qwen,full_list,heygen,universal,1,1,N150 c1,148,0.0000,False
+qwen,full_list,local,ChatOCR,1,1,N150 c1,98,0.0000,False
+qwen,retrieve_select,local,tira,1,1,N20 c4,3,1.0000,False
+qwen,full_list,ph_ai_news_query,MixerBox_WebSearchG_web_search,1,1,N50 c0,70,0.0000,True
+qwen,oracle,ph_ai_news_query,chatspot,1,1,N150 c0,22,0.0000,False
+qwen,retrieve_select,ph_ai_news_query,chatspot,1,1,N150 c1,22,0.0000,False
+qwen,full_list,placid,Visla,1,1,N50 c0,70,0.0000,False
+qwen,full_list,reflect_notes,DataRetrievalTool,1,1,N50 c0,63,0.0000,False
+qwen,oracle,reflect_notes,NotesTool,1,1,N20 c1,1,1.0000,False
+qwen,retrieve_select,reflect_notes,NotesTool,1,1,N100 c1,1,1.0000,False
+qwen,oracle,reflect_notes,clinq,1,1,N50 c0,42,0.0000,False
+qwen,retrieve_select,reflect_notes,clinq,1,1,N20 c0,42,0.0000,False
+qwen,full_list,reflect_notes,local,1,1,N100 c0,194,0.0000,False
+qwen,full_list,reflect_notes,total_query_meta_search_engine,1,1,N5 c0,159,0.0000,True
+qwen,oracle,reflect_notes,total_query_meta_search_engine,1,1,N5 c1,159,0.0000,True
+qwen,retrieve_select,reflect_notes,total_query_meta_search_engine,1,1,N5 c1,159,0.0000,True
+qwen,full_list,search,CourseTool,1,1,N50 c4,2,1.0000,False
+qwen,full_list,tira,Review,1,1,N150 c0,61,0.0000,False
+qwen,full_list,universal,CourseTool,1,1,N100 c1,100,0.0000,False
+qwen,full_list,universal,PDF&URLTool,1,1,N5 c1,1,1.0000,False
+qwen,oracle,universal,WebsiteTool,1,1,N5 c4,4,1.0000,False
+qwen,oracle,universal,ai_council,1,1,N5 c0,97,0.0000,False
+qwen,retrieve_select,universal,ai_council,1,1,N5 c0,97,0.0000,False
+qwen,retrieve_select,universal,cloudflare_radar,1,1,N20 c0,36,0.0000,False
+qwen,oracle,universal,jini,1,1,N50 c0,91,0.0000,True
+qwen,retrieve_select,universal,jini,1,1,N50 c0,91,0.0000,True
+qwen,retrieve_select,universal,local,1,1,N20 c4,179,0.0000,False
+qwen,full_list,web_scraper,PDF&URLTool,1,1,N20 c0,26,0.0000,False
+qwen,retrieve_select,web_scraper,metaphor_search_api,1,1,N150 c4,4,1.0000,True
+qwen,oracle,word_sneak,Broadway,1,1,N50 c1,195,0.0000,False
+qwen,retrieve_select,word_sneak,Broadway,1,1,N20 c4,195,0.0000,False
+qwen,full_list,word_sneak,GameTool,1,1,N50 c1,21,0.0000,False
+qwen,oracle,word_sneak,GameTool,1,1,N50 c0,21,0.0000,False
+qwen,retrieve_select,word_sneak,GameTool,1,1,N50 c1,21,0.0000,False
+qwen,retrieve_select,word_sneak,PodcastTool,1,1,N50 c0,50,0.0000,False
+qwen,retrieve_select,word_sneak,reflect_notes,1,1,N20 c0,118,0.0000,False
+qwen,full_list,word_sneak,search,1,1,N5 c1,166,0.0000,False
+qwen,oracle,word_sneak,uberchord,1,1,N50 c4,76,0.0000,False
+qwen,retrieve_select,word_sneak,uberchord,1,1,N50 c4,76,0.0000,False
