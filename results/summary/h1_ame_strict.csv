@@ -1,0 +1,61 @@
+model,fit,role,fell_back,effect,method,ame,se,ci_lo,ci_hi,n,clusters
+nano,logit,primary,False,log2N (per doubling of N),full_list,-0.1332,0.0042,-0.1415,-0.1249,5850,195
+nano,logit,primary,False,c = 1 vs 0,full_list,-0.0338,0.0159,-0.0649,-0.0028,5850,195
+nano,logit,primary,False,c = 4 vs 0,full_list,-0.0462,0.0174,-0.0803,-0.0120,5850,195
+nano,logit,primary,False,log2N (per doubling of N),retrieve_select,-0.0369,0.0057,-0.0481,-0.0258,5850,195
+nano,logit,primary,False,c = 1 vs 0,retrieve_select,-0.0656,0.0156,-0.0963,-0.0350,5850,195
+nano,logit,primary,False,c = 4 vs 0,retrieve_select,-0.0841,0.0178,-0.1189,-0.0493,5850,195
+nano,logit,primary,False,log2N (per doubling of N),pooled,-0.0851,0.0036,-0.0922,-0.0779,5850,195
+nano,logit,primary,False,c = 1 vs 0,pooled,-0.0497,0.0135,-0.0762,-0.0233,5850,195
+nano,logit,primary,False,c = 4 vs 0,pooled,-0.0651,0.0156,-0.0956,-0.0346,5850,195
+nano,logit,primary,False,retrieve_select vs full_list,pooled,0.2680,0.0177,0.2334,0.3027,5850,195
+nano,lpm,robustness,False,log2N (per doubling of N),full_list,-0.1407,0.0051,-0.1507,-0.1307,5850,195
+nano,lpm,robustness,False,c = 1 vs 0,full_list,-0.0338,0.0159,-0.0649,-0.0028,5850,195
+nano,lpm,robustness,False,c = 4 vs 0,full_list,-0.0462,0.0174,-0.0803,-0.0120,5850,195
+nano,lpm,robustness,False,log2N (per doubling of N),retrieve_select,-0.0338,0.0051,-0.0439,-0.0238,5850,195
+nano,lpm,robustness,False,c = 1 vs 0,retrieve_select,-0.0656,0.0156,-0.0963,-0.0350,5850,195
+nano,lpm,robustness,False,c = 4 vs 0,retrieve_select,-0.0841,0.0178,-0.1189,-0.0493,5850,195
+nano,lpm,robustness,False,log2N (per doubling of N),pooled,-0.0873,0.0039,-0.0949,-0.0796,5850,195
+nano,lpm,robustness,False,c = 1 vs 0,pooled,-0.0497,0.0135,-0.0762,-0.0233,5850,195
+nano,lpm,robustness,False,c = 4 vs 0,pooled,-0.0651,0.0156,-0.0956,-0.0346,5850,195
+nano,lpm,robustness,False,retrieve_select vs full_list,pooled,0.2680,0.0177,0.2334,0.3027,5850,195
+qwen,logit,primary,False,log2N (per doubling of N),full_list,-0.0242,0.0051,-0.0343,-0.0142,5850,195
+qwen,logit,primary,False,c = 1 vs 0,full_list,-0.0513,0.0141,-0.0789,-0.0237,5850,195
+qwen,logit,primary,False,c = 4 vs 0,full_list,-0.0574,0.0144,-0.0857,-0.0292,5850,195
+qwen,logit,primary,False,log2N (per doubling of N),retrieve_select,-0.0416,0.0065,-0.0544,-0.0289,5850,195
+qwen,logit,primary,False,c = 1 vs 0,retrieve_select,-0.0564,0.0142,-0.0843,-0.0285,5850,195
+qwen,logit,primary,False,c = 4 vs 0,retrieve_select,-0.0656,0.0154,-0.0958,-0.0355,5850,195
+qwen,logit,primary,False,log2N (per doubling of N),pooled,-0.0329,0.0051,-0.0428,-0.0230,5850,195
+qwen,logit,primary,False,c = 1 vs 0,pooled,-0.0538,0.0135,-0.0803,-0.0274,5850,195
+qwen,logit,primary,False,c = 4 vs 0,pooled,-0.0615,0.0144,-0.0897,-0.0333,5850,195
+qwen,logit,primary,False,retrieve_select vs full_list,pooled,-0.0393,0.0134,-0.0655,-0.0131,5850,195
+qwen,lpm,robustness,False,log2N (per doubling of N),full_list,-0.0215,0.0044,-0.0301,-0.0130,5850,195
+qwen,lpm,robustness,False,c = 1 vs 0,full_list,-0.0513,0.0141,-0.0789,-0.0237,5850,195
+qwen,lpm,robustness,False,c = 4 vs 0,full_list,-0.0574,0.0144,-0.0857,-0.0292,5850,195
+qwen,lpm,robustness,False,log2N (per doubling of N),retrieve_select,-0.0364,0.0056,-0.0473,-0.0255,5850,195
+qwen,lpm,robustness,False,c = 1 vs 0,retrieve_select,-0.0564,0.0142,-0.0843,-0.0285,5850,195
+qwen,lpm,robustness,False,c = 4 vs 0,retrieve_select,-0.0656,0.0154,-0.0958,-0.0355,5850,195
+qwen,lpm,robustness,False,log2N (per doubling of N),pooled,-0.0290,0.0044,-0.0375,-0.0204,5850,195
+qwen,lpm,robustness,False,c = 1 vs 0,pooled,-0.0538,0.0135,-0.0803,-0.0274,5850,195
+qwen,lpm,robustness,False,c = 4 vs 0,pooled,-0.0615,0.0144,-0.0897,-0.0333,5850,195
+qwen,lpm,robustness,False,retrieve_select vs full_list,pooled,-0.0393,0.0134,-0.0655,-0.0131,5850,195
+super,logit,primary,False,log2N (per doubling of N),full_list,-0.0512,0.0063,-0.0636,-0.0388,5850,195
+super,logit,primary,False,c = 1 vs 0,full_list,-0.0297,0.0122,-0.0537,-0.0058,5850,195
+super,logit,primary,False,c = 4 vs 0,full_list,-0.0564,0.0142,-0.0843,-0.0285,5850,195
+super,logit,primary,False,log2N (per doubling of N),retrieve_select,-0.0379,0.0066,-0.0508,-0.0249,5850,195
+super,logit,primary,False,c = 1 vs 0,retrieve_select,-0.0492,0.0129,-0.0746,-0.0239,5850,195
+super,logit,primary,False,c = 4 vs 0,retrieve_select,-0.0728,0.0147,-0.1017,-0.0439,5850,195
+super,logit,primary,False,log2N (per doubling of N),pooled,-0.0445,0.0056,-0.0555,-0.0335,5850,195
+super,logit,primary,False,c = 1 vs 0,pooled,-0.0395,0.0117,-0.0624,-0.0166,5850,195
+super,logit,primary,False,c = 4 vs 0,pooled,-0.0646,0.0135,-0.0910,-0.0382,5850,195
+super,logit,primary,False,retrieve_select vs full_list,pooled,0.0188,0.0124,-0.0055,0.0431,5850,195
+super,lpm,robustness,False,log2N (per doubling of N),full_list,-0.0440,0.0053,-0.0543,-0.0336,5850,195
+super,lpm,robustness,False,c = 1 vs 0,full_list,-0.0297,0.0122,-0.0537,-0.0058,5850,195
+super,lpm,robustness,False,c = 4 vs 0,full_list,-0.0564,0.0142,-0.0843,-0.0285,5850,195
+super,lpm,robustness,False,log2N (per doubling of N),retrieve_select,-0.0337,0.0057,-0.0449,-0.0225,5850,195
+super,lpm,robustness,False,c = 1 vs 0,retrieve_select,-0.0492,0.0129,-0.0746,-0.0239,5850,195
+super,lpm,robustness,False,c = 4 vs 0,retrieve_select,-0.0728,0.0147,-0.1017,-0.0439,5850,195
+super,lpm,robustness,False,log2N (per doubling of N),pooled,-0.0388,0.0048,-0.0482,-0.0294,5850,195
+super,lpm,robustness,False,c = 1 vs 0,pooled,-0.0395,0.0117,-0.0624,-0.0166,5850,195
+super,lpm,robustness,False,c = 4 vs 0,pooled,-0.0646,0.0135,-0.0910,-0.0382,5850,195
+super,lpm,robustness,False,retrieve_select vs full_list,pooled,0.0188,0.0124,-0.0055,0.0431,5850,195
