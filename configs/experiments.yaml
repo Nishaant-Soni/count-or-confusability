@@ -11,6 +11,8 @@
 #   split       dev or test; limit takes the first n queries in the stored order (balanced across strata)
 #   N, c        list sizes and numbers of near-neighbor distractors
 #   filler_seed default 0
+#   padded      true pads each full-list prompt with Wikipedia paragraphs to the length of the same
+#               query's N = 150 prompt (src/padding.py; abl_length, H5); default false
 #   reuse       main experiments whose cells this entry leaves out (cost rule 3); the analysis reads
 #               those cells from the named experiment's results
 #   fresh       true gives every call separate cache keys (same as --fresh), for the run-to-run check
@@ -19,8 +21,7 @@
 # Main and ablation entries use the first 200 test queries (test_200). To extend to test_300 after
 # the Nov 30 review, change limit to 300; completed items are skipped.
 #
-# Still to define: abl_desc, abl_length (P1, task 20),
-#   abl_simdef (needs the MiniLM neighbor option in 04_run.py).
+# Still to define: abl_simdef (needs the MiniLM neighbor option in 04_run.py).
 
 pilot:
   models: [qwen]
@@ -166,3 +167,29 @@ abl_seed:
   N: [50, 150]
   c: [0, 4]
   budget_usd: 0.60
+
+# ---- P1 ablations (task 28) ----
+
+# Description variants (H4, H4b): the original-description cells come from main_full_qwen (reuse rule)
+abl_desc:
+  models: [qwen]
+  methods: [full_list]
+  descs: [original, terse, contrastive, examples]
+  split: test
+  limit: 200
+  N: [20, 100]
+  c: [0, 4]
+  reuse: [main_full_qwen]
+  budget_usd: 1.50
+
+# Length control (H5): the N = 20 list padded with Wikipedia paragraphs to the length of the same
+# query's N = 150 prompt; compared with unpadded N = 20 and N = 150 from main_full_qwen
+abl_length:
+  models: [qwen]
+  methods: [full_list]
+  padded: true
+  split: test
+  limit: 200
+  N: [20]
+  c: [0, 4]
+  budget_usd: 0.40

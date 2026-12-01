@@ -41,6 +41,12 @@ def make_row(item, prep, idx, out=None):
         "prompt_tokens": None, "completion_tokens": None, "reasoning_tokens": None,
         "provider": None, "finish_reason": None,
     })
+    if prep.get("padding"):  # padded items only, so every other results file keeps its exact bytes
+        pad = prep["padding"]
+        row.update({
+            "pad_pids": pad["pad_pids"], "pad_pos": pad["pad_pos"], "pad_base_tokens": pad["base_tokens"],
+            "pad_target_tokens": pad["target_tokens"], "pad_tokens": pad["padded_tokens"],
+        })
     if out is not None:
         pred, outcome, reply_format = parse_output(out["text"], prep["shown"], item["gold"])
         row.update({
@@ -74,6 +80,11 @@ def summarize(rows):
         comp = [r["completion_tokens"] for r in called]
         reas = Counter(r["reasoning_tokens"] for r in called)
         print(f"completion tokens: mean {sum(comp) / len(comp):.1f}, max {max(comp)}; reasoning tokens: {dict(reas)}")
+    padded = [r for r in rows if r.get("pad_target_tokens")]
+    if padded:  # cl100k counts; the API's prompt_tokens are in each row for the per-model ratio (task 30)
+        ratio = [r["pad_tokens"] / r["pad_target_tokens"] for r in padded]
+        print(f"padded prompts: {len(padded)}; length vs. the same query's N = 150 prompt (cl100k): "
+              f"mean {sum(ratio) / len(ratio):.3f}, range {min(ratio):.3f} to {max(ratio):.3f}")
 
 
 def main():
