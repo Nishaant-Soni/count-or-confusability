@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from src.lists import build_list, load_list_inputs, order_shortlist
+from src.padding import Padding, padded_prompt
 from src.prompts import build_messages, format_tools
 from src.results import item_key, read_rows
 from src.retrieve import Retriever, oracle_shortlist, recall_at_k
@@ -14,6 +15,7 @@ METHODS = LLM_METHODS + NO_CALL_METHODS
 # contrastive and examples replaced "detailed" (professor's feedback; team agreed Nov 24): length-matched,
 # one adds a boundary against the tool's nearest neighbors, the other adds example requests
 DESCS = ("original", "terse", "contrastive", "examples")
+PAD_TARGET_N = 150  # a padded prompt matches the length of the same query's N = 150 prompt (plan §7, H5)
 
 
 def load_queries(processed_dir, split, limit=None):
@@ -29,6 +31,8 @@ def expand(name, cfg, queries):
     full_list needs a model; retrieve_select and oracle need a model, a retriever, and k;
     retriever_only needs a retriever (k = 1); random needs neither. `retrievers` defaults to
     [dense], `k` to [5], and `descs` (the description variant shown in the prompt) to [original].
+    `padded: true` (full_list only, N below PAD_TARGET_N) pads each prompt with Wikipedia paragraphs
+    to the length of the same query's N = PAD_TARGET_N prompt (abl_length, H5).
     """
     unknown = set(cfg["methods"]) - set(METHODS)
     if unknown:
@@ -36,6 +40,13 @@ def expand(name, cfg, queries):
     descs = cfg.get("descs", ["original"])
     if set(descs) - set(DESCS):
         raise ValueError(f"unknown descs: {sorted(set(descs) - set(DESCS))}; expected some of {DESCS}")
+    padded = cfg.get("padded", False)
+    if not isinstance(padded, bool):
+        raise ValueError(f"padded must be true or false, not {padded!r}")
+    if padded and set(cfg["methods"]) != {"full_list"}:
+        raise ValueError("padded applies to full_list only: the length control pads the full-list prompt")
+    if padded and max(cfg["N"]) >= PAD_TARGET_N:
+        raise ValueError(f"padded needs every N below {PAD_TARGET_N}, the length it pads to")
     retrievers, ks = cfg.get("retrievers", ["dense"]), cfg.get("k", [5])
     items = []
     for q in queries:
@@ -46,7 +57,7 @@ def expand(name, cfg, queries):
                         base = {
                             "exp": name, "qid": q["qid"], "model": None, "method": method, "N": N, "c": c,
                             "k": None, "retriever": None, "desc": desc,
-                            "filler_seed": cfg.get("filler_seed", 0), "padded": False,
+                            "filler_seed": cfg.get("filler_seed", 0), "padded": padded,
                             "query": q["query"], "gold": q["tool"], "stratum": q["stratum"],
                         }
                         if method == "full_list":
@@ -115,6 +126,7 @@ class Context:
         self.names, self.neighbors, self.sim, self.idx = load_list_inputs(self.processed_dir)
         self.retriever = Retriever(self.processed_dir)
         self._descs = {"original": self.tools}
+        self._padding = None
 
     def descriptions(self, desc):
         """Tool descriptions shown in the prompt; variants come from 02_make_descriptions.py."""
@@ -125,6 +137,18 @@ class Context:
             with open(path) as f:
                 self._descs[desc] = json.load(f)
         return self._descs[desc]
+
+    def padding(self):
+        """The Wikipedia paragraph pool from 03_make_padding.py, loaded the first time a padded item needs it.
+
+        Lengths are counted with tiktoken cl100k_base, the same encoding as the cost estimate.
+        """
+        if self._padding is None:
+            import tiktoken
+
+            enc = tiktoken.get_encoding("cl100k_base")
+            self._padding = Padding(self.processed_dir, lambda text: len(enc.encode(text)))
+        return self._padding
 
 
 def prepare(item, ctx):
@@ -139,11 +163,13 @@ def prepare(item, ctx):
       messages    the prompt; None for retriever_only and random
       shortlist, recall_at_k, gold_pos, max_filler_sim
       pred, outcome, p_correct  filled in here only for the no-call methods
+      padding     for padded items: pad_pids, pad_pos, and the base, target, and padded token counts
     """
     lst, gold_pos, mfs = build_list(item["qid"], item["gold"], item["N"], item["c"], ctx.neighbors,
                                     ctx.names, ctx.sim, ctx.idx, filler_seed=item["filler_seed"])
     out = {"candidates": lst, "gold_pos": gold_pos, "max_filler_sim": mfs, "shown": None, "messages": None,
-           "shortlist": None, "recall_at_k": None, "pred": None, "outcome": None, "p_correct": None}
+           "shortlist": None, "recall_at_k": None, "pred": None, "outcome": None, "p_correct": None,
+           "padding": None}
     method = item["method"]
     descriptions = ctx.descriptions(item["desc"]) if method in LLM_METHODS else None
 
@@ -152,7 +178,15 @@ def prepare(item, ctx):
         return out
     if method == "full_list":
         out["shown"] = lst
-        out["messages"] = build_messages(format_tools(lst, descriptions), item["query"])
+        if item.get("padded"):
+            # The target is the same query's N = 150 list at the same c and filler seed (plan §7)
+            long_list, _, _ = build_list(item["qid"], item["gold"], PAD_TARGET_N, item["c"], ctx.neighbors,
+                                         ctx.names, ctx.sim, ctx.idx, filler_seed=item["filler_seed"])
+            out["messages"], out["padding"] = padded_prompt(
+                item["qid"], item["c"], item["query"], ctx.retriever.query_emb[item["qid"]],
+                lst, long_list, descriptions, ctx.padding())
+        else:
+            out["messages"] = build_messages(format_tools(lst, descriptions), item["query"])
         return out
 
     ranked = ctx.retriever.rank(item["retriever"], item["qid"], item["query"], lst)
