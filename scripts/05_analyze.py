@@ -4,6 +4,7 @@
     python scripts/05_analyze.py --checks                # week-1 go/no-go checks
     python scripts/05_analyze.py --main                  # main figure and H1 regression (headline set, test split)
     python scripts/05_analyze.py --main --exp pilot dev_check   # the same on dev runs, on purpose
+    python scripts/05_analyze.py --h2                    # exploratory H2 tables (miss vs selection, oracle vs rts)
     python scripts/05_analyze.py --make-audit nn_spotcheck
     python scripts/05_analyze.py --make-audit mini_audit   # add --force to overwrite an existing sheet
 
@@ -27,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.figures import main_figure  # noqa: E402
-from src.stats import H1_CONTRAST_MISSING, cell_table, h1_regression  # noqa: E402
+from src.stats import H1_CONTRAST_MISSING, cell_table, h1_regression, h2_by_c, h2_split  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
@@ -194,8 +195,8 @@ def print_table(t):
 
 # ---------- main figure and H1 regression (task 18) ----------
 
-def main_analysis(df, exps_given=False):
-    """Main figure and H1 on the headline set, plus H1 on the full set; writes main_* and h1_*[_full] to results/summary/."""
+def main_sets(df, exps_given):
+    """The --main input rules applied: (full set, headline set, data-source label). Prints what was left out."""
     df, notes = main_input(df, exps_given)
     for note in notes:
         print(note)
@@ -209,6 +210,12 @@ def main_analysis(df, exps_given=False):
     print(f"Main conditions: {len(full)} rows ({dropped} duplicate rows across experiments dropped); "
           f"headline set {len(head)} rows, {head.qid.nunique()} queries "
           f"({full.qid.nunique() - head.qid.nunique()} excluded by configs/preregistered.yaml); {source}")
+    return full, head, source
+
+
+def main_analysis(df, exps_given=False):
+    """Main figure and H1 on the headline set, plus H1 on the full set; writes main_* and h1_*[_full] to results/summary/."""
+    full, head, source = main_sets(df, exps_given)
     SUMMARY.mkdir(parents=True, exist_ok=True)
     cells = cell_table(head, "correct", ["model", "method", "N", "c"])
     cells.to_csv(SUMMARY / "main_cells.csv", index=False, float_format="%.4f")
@@ -222,6 +229,38 @@ def main_analysis(df, exps_given=False):
     run_h1(head, "", rules, verbose=True)
     print("\n==== H1, full set (not headline) ====")
     run_h1(full, "_full", rules, verbose=False)
+
+
+H2_HEADER = ("==== H2, EXPLORATORY: not the pre-registered H2 analysis (task 30) ====\n"
+             "Retrieve-then-select errors split into retrieval misses (gold not in the shortlist) and selection\n"
+             "errors (gold in the shortlist); oracle minus retrieve-then-select on shared queries, with a paired\n"
+             "bootstrap 95% CI and an exact McNemar test (only_oracle / only_rts = discordant queries).")
+
+
+def h2_analysis(df, exps_given=False):
+    """Exploratory H2 tables on the headline set (same input rules as --main); writes h2_exploratory*.csv."""
+    _, head, source = main_sets(df, exps_given)
+    print("\n" + H2_HEADER)
+    split = h2_split(head)
+    if split.empty:
+        print("no retrieve-then-select rows in this data")
+        return
+    by_c = h2_by_c(split)
+    SUMMARY.mkdir(parents=True, exist_ok=True)
+    split.to_csv(SUMMARY / "h2_exploratory.csv", index=False, float_format="%.4f")
+    by_c.to_csv(SUMMARY / "h2_exploratory_by_c.csv", index=False, float_format="%.4f")
+    show = split.drop(columns=["n_paired"]).rename(columns={"retrieval_misses": "misses", "selection_errors": "selections",
+                                                            "selection_share": "sel_share", "oracle_minus_rts": "orc-rts"})
+    for model, t in show.groupby("model", sort=False):
+        print(f"\n{model}:")
+        print(t.drop(columns="model").to_string(index=False, float_format=lambda x: f"{x:.3f}", na_rep="-"))
+    print("\nError split summed over N > 5 (at N <= 5 the shortlist is the whole list):")
+    print(by_c.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
+    no_oracle = sorted(set(split.loc[split["n_paired"] == 0, "model"]))
+    if no_oracle:
+        print(f"no oracle runs for {', '.join(no_oracle)}: oracle columns are blank")
+    print(f"\nEXPLORATORY ({source}); wrote {_shown(SUMMARY / 'h2_exploratory.csv')} and "
+          f"{_shown(SUMMARY / 'h2_exploratory_by_c.csv')}")
 
 
 def _shown(path):
@@ -475,6 +514,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--checks", action="store_true", help="week-1 go/no-go checks")
     ap.add_argument("--main", action="store_true", help="main figure and H1 regression on the headline set")
+    ap.add_argument("--h2", action="store_true",
+                    help="exploratory H2 tables on the headline set (the pre-registered H2 analysis is task 30)")
     ap.add_argument("--make-audit", choices=["nn_spotcheck", "mini_audit"])
     ap.add_argument("--exp", nargs="*", help="limit to these experiments")
     ap.add_argument("--force", action="store_true", help="let --make-audit overwrite an existing sheet")
@@ -494,6 +535,9 @@ def main():
         return
     if args.main:
         main_analysis(df, exps_given=bool(args.exp))
+        return
+    if args.h2:
+        h2_analysis(df, exps_given=bool(args.exp))
         return
 
     SUMMARY.mkdir(parents=True, exist_ok=True)

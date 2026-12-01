@@ -1,5 +1,7 @@
 """Figures for the report, drawn from cell tables (one row per model, method, N, c with a bootstrap interval)."""
 
+import textwrap
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -55,7 +57,11 @@ def main_figure(cells, path, title=None, subtitle=None):
     methods = [m for m in METHOD_STYLE if m in set(cells["method"])]
     cs = sorted(cells["c"].unique())
     ns = sorted(cells["N"].unique())
-    fig, axes = plt.subplots(1, len(models), figsize=(3.6 * len(models), 3.9), sharey=True, squeeze=False)
+    width = max(3.6 * len(models), 6.5)  # one panel still leaves room for a three-column legend
+    # Constrained layout sizes the panels around the suptitle and the legend below them, so neither
+    # is clipped at any panel count (tight_layout ignores figure legends and clipped them at one panel).
+    fig, axes = plt.subplots(1, len(models), figsize=(width, 4.6), sharey=True, squeeze=False,
+                             layout="constrained")
     fig.patch.set_facecolor(SURFACE)
     series = [(m, c) for m in methods for c in cs]
     for ax, model in zip(axes[0], models):
@@ -98,13 +104,12 @@ def main_figure(cells, path, title=None, subtitle=None):
     handles += [Line2D([], [], color=TEXT_SECONDARY, linewidth=2, linestyle=METHOD_STYLE[m]["linestyle"],
                        marker=METHOD_STYLE[m]["marker"], label=METHOD_STYLE[m]["label"]) for m in methods]
     handles.append(Line2D([], [], color=TEXT_SECONDARY, linestyle=":", linewidth=1.2, label="random (1/N)"))
-    fig.legend(handles=handles, loc="lower center", ncol=len(handles), frameon=False, fontsize=8,
-               labelcolor=TEXT, bbox_to_anchor=(0.5, -0.02))
-    top = 1.0
+    ncol = len(handles) if width >= 10 else 3  # one row when three panels fit it; three columns otherwise
+    fig.legend(handles=handles, loc="outside lower center", ncol=ncol, frameon=False, fontsize=8,
+               labelcolor=TEXT)
     if title or subtitle:
-        heading = "\n".join(t for t in (title, subtitle) if t)
+        wrap = int(width * 13)  # characters per line at 9 pt, so a long source list wraps, not clips
+        heading = "\n".join(textwrap.fill(t, wrap) for t in (title, subtitle) if t)
         fig.suptitle(heading, fontsize=9, color=TEXT if title else TEXT_SECONDARY, x=0.01, ha="left")
-        top = 0.95
-    fig.tight_layout(rect=(0, 0.07, 1, top))
     fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)
