@@ -27,7 +27,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.figures import main_figure  # noqa: E402
+from src.figures import h1_forest, h2_error_bars, main_figure  # noqa: E402
 from src.stats import H1_CONTRAST_MISSING, cell_table, h1_regression, h2_by_c, h2_split  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
@@ -226,7 +226,10 @@ def main_analysis(df, exps_given=False):
 
     rules = load_analysis_rules()
     print("\n==== H1, headline set ====")
-    run_h1(head, "", rules, verbose=True)
+    contrast = run_h1(head, "", rules, verbose=True)
+    if contrast is not None and contrast["quantity"].eq("difference").any():  # needs N = 20; never extrapolated
+        h1_forest(contrast, SUMMARY / "h1_forest.png", subtitle=f"{source}, {head.qid.nunique()} queries (headline set)")
+        print(f"wrote {_shown(SUMMARY / 'h1_forest.png')}")
     print("\n==== H1, full set (not headline) ====")
     run_h1(full, "_full", rules, verbose=False)
 
@@ -249,6 +252,8 @@ def h2_analysis(df, exps_given=False):
     SUMMARY.mkdir(parents=True, exist_ok=True)
     split.to_csv(SUMMARY / "h2_exploratory.csv", index=False, float_format="%.4f")
     by_c.to_csv(SUMMARY / "h2_exploratory_by_c.csv", index=False, float_format="%.4f")
+    h2_error_bars(by_c, SUMMARY / "h2_exploratory_errors.png",
+                  subtitle=f"{source}, {head.qid.nunique()} queries (headline set)")
     show = split.drop(columns=["n_paired"]).rename(columns={"retrieval_misses": "misses", "selection_errors": "selections",
                                                             "selection_share": "sel_share", "oracle_minus_rts": "orc-rts"})
     for model, t in show.groupby("model", sort=False):
@@ -259,8 +264,8 @@ def h2_analysis(df, exps_given=False):
     no_oracle = sorted(set(split.loc[split["n_paired"] == 0, "model"]))
     if no_oracle:
         print(f"no oracle runs for {', '.join(no_oracle)}: oracle columns are blank")
-    print(f"\nEXPLORATORY ({source}); wrote {_shown(SUMMARY / 'h2_exploratory.csv')} and "
-          f"{_shown(SUMMARY / 'h2_exploratory_by_c.csv')}")
+    print(f"\nEXPLORATORY ({source}); wrote {_shown(SUMMARY / 'h2_exploratory.csv')}, "
+          f"{_shown(SUMMARY / 'h2_exploratory_by_c.csv')} and {_shown(SUMMARY / 'h2_exploratory_errors.png')}")
 
 
 def _shown(path):
@@ -276,7 +281,10 @@ def _fmt(e):
 
 
 def run_h1(data, suffix, rules, verbose):
-    """Fit H1 per model; write h1_regression, h1_ame, h1_contrast and h1_cross_model CSVs with `suffix`."""
+    """Fit H1 per model; write h1_regression, h1_ame, h1_contrast and h1_cross_model CSVs with `suffix`.
+
+    Returns the H1 contrast table (as written to h1_contrast), or None when no model has one.
+    """
     coefs, ames, contrasts, results = [], [], [], {}
     for model, g in data.groupby("model"):
         r = results[model] = h1_regression(g, **rules)
@@ -364,6 +372,7 @@ def run_h1(data, suffix, rules, verbose):
             SUMMARY / f"h1_contrast{suffix}.csv", index=False, float_format="%.4f")
         written.append(f"h1_contrast{suffix}.csv")
     print(f"\nwrote {', '.join(str(_shown(SUMMARY / w)) for w in written)}")
+    return pd.concat(contrasts) if contrasts else None
 
 
 # ---------- week-1 checks ----------

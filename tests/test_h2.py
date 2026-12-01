@@ -71,3 +71,10 @@ def test_h2_option_is_labelled_exploratory_and_writes_its_tables(tmp_path, monke
     assert (t["retrieval_misses"] + t["selection_errors"] == t["rts_errors"]).all()
     assert (tmp_path / "h2_exploratory_by_c.csv").exists()
     assert not (tmp_path / "main_figure.png").exists()  # --h2 writes only its own tables
+
+
+def test_h2_option_draws_the_exploratory_error_bars(tmp_path, monkeypatch):
+    monkeypatch.setattr(analyze, "SUMMARY", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["05_analyze.py", "--h2", "--exp", "methods_smoke"])
+    analyze.main()
+    assert (tmp_path / "h2_exploratory_errors.png").stat().st_size > 0
