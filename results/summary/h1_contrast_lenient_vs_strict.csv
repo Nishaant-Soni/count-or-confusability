@@ -1,0 +1,10 @@
+model,quantity,fit_lenient,ame_lenient,ci_lo_lenient,ci_hi_lenient,fit_strict,ame_strict,ci_lo_strict,ci_hi_strict
+nano,count_20_150,logit,-0.3020,-0.3608,-0.2432,logit,-0.5325,-0.5911,-0.4739
+nano,confusability_c4,logit,-0.0667,-0.0983,-0.0351,logit,-0.0462,-0.0803,-0.0120
+nano,difference,logit,-0.2353,-0.3000,-0.1707,logit,-0.4863,-0.5516,-0.4210
+qwen,count_20_150,logit,-0.0950,-0.1354,-0.0546,logit,-0.0950,-0.1354,-0.0546
+qwen,confusability_c4,logit,-0.0574,-0.0857,-0.0292,logit,-0.0574,-0.0857,-0.0292
+qwen,difference,logit,-0.0376,-0.0838,0.0087,logit,-0.0376,-0.0838,0.0087
+super,count_20_150,logit,-0.2312,-0.2884,-0.1739,logit,-0.2312,-0.2884,-0.1739
+super,confusability_c4,logit,-0.0564,-0.0843,-0.0285,logit,-0.0564,-0.0843,-0.0285
+super,difference,logit,-0.1748,-0.2391,-0.1104,logit,-0.1748,-0.2391,-0.1104

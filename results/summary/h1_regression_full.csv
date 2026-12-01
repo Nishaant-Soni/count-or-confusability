@@ -1,0 +1,73 @@
+model,fit,role,fell_back,term,coef,se,p,ci_lo,ci_hi,n,clusters
+nano,logit,primary,False,Intercept,4.1511,0.3760,0.0000,3.4141,4.8881,6000,200
+nano,logit,primary,False,C(c)[T.1],-1.2538,0.3485,0.0003,-1.9370,-0.5707,6000,200
+nano,logit,primary,False,C(c)[T.4],-1.5368,0.3923,0.0001,-2.3058,-0.7679,6000,200
+nano,logit,primary,False,"C(method, Treatment('full_list'))[T.retrieve_select]",-0.1781,0.3284,0.5876,-0.8217,0.4655,6000,200
+nano,logit,primary,False,"C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.4050,0.3584,0.2584,-1.1073,0.2974,6000,200
+nano,logit,primary,False,"C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.2941,0.3552,0.4077,-0.9902,0.4021,6000,200
+nano,logit,primary,False,log2N,-0.5485,0.0551,0.0000,-0.6564,-0.4405,6000,200
+nano,logit,primary,False,log2N:C(c)[T.1],0.1685,0.0529,0.0015,0.0648,0.2722,6000,200
+nano,logit,primary,False,log2N:C(c)[T.4],0.2008,0.0595,0.0007,0.0843,0.3174,6000,200
+nano,logit,primary,False,"log2N:C(method, Treatment('full_list'))[T.retrieve_select]",0.1400,0.0578,0.0154,0.0267,0.2534,6000,200
+nano,logit,primary,False,"log2N:C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",0.0425,0.0578,0.4621,-0.0708,0.1559,6000,200
+nano,logit,primary,False,"log2N:C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",0.0186,0.0588,0.7511,-0.0966,0.1339,6000,200
+nano,lpm,robustness,False,Intercept,1.1685,0.0280,0.0000,1.1136,1.2234,6000,200
+nano,lpm,robustness,False,C(c)[T.1],-0.1064,0.0338,0.0016,-0.1726,-0.0402,6000,200
+nano,lpm,robustness,False,C(c)[T.4],-0.1380,0.0407,0.0007,-0.2179,-0.0582,6000,200
+nano,lpm,robustness,False,"C(method, Treatment('full_list'))[T.retrieve_select]",-0.0957,0.0293,0.0011,-0.1531,-0.0383,6000,200
+nano,lpm,robustness,False,"C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0228,0.0358,0.5234,-0.0930,0.0473,6000,200
+nano,lpm,robustness,False,"C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0082,0.0367,0.8233,-0.0802,0.0638,6000,200
+nano,lpm,robustness,False,log2N,-0.0813,0.0069,0.0000,-0.0949,-0.0678,6000,200
+nano,lpm,robustness,False,log2N:C(c)[T.1],0.0110,0.0058,0.0601,-0.0005,0.0224,6000,200
+nano,lpm,robustness,False,log2N:C(c)[T.4],0.0132,0.0068,0.0515,-0.0001,0.0265,6000,200
+nano,lpm,robustness,False,"log2N:C(method, Treatment('full_list'))[T.retrieve_select]",0.0372,0.0074,0.0000,0.0226,0.0518,6000,200
+nano,lpm,robustness,False,"log2N:C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",0.0013,0.0069,0.8506,-0.0123,0.0149,6000,200
+nano,lpm,robustness,False,"log2N:C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0019,0.0073,0.7978,-0.0162,0.0125,6000,200
+qwen,logit,primary,False,Intercept,4.6522,0.4409,0.0000,3.7880,5.5163,6000,200
+qwen,logit,primary,False,C(c)[T.1],-2.0852,0.4783,0.0000,-3.0226,-1.1479,6000,200
+qwen,logit,primary,False,C(c)[T.4],-1.9076,0.4907,0.0001,-2.8693,-0.9459,6000,200
+qwen,logit,primary,False,"C(method, Treatment('full_list'))[T.retrieve_select]",0.0189,0.4303,0.9649,-0.8245,0.8623,6000,200
+qwen,logit,primary,False,"C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",0.4203,0.4455,0.3455,-0.4528,1.2933,6000,200
+qwen,logit,primary,False,"C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",0.1463,0.4221,0.7289,-0.6810,0.9735,6000,200
+qwen,logit,primary,False,log2N,-0.4107,0.0636,0.0000,-0.5354,-0.2861,6000,200
+qwen,logit,primary,False,log2N:C(c)[T.1],0.2608,0.0669,0.0001,0.1297,0.3919,6000,200
+qwen,logit,primary,False,log2N:C(c)[T.4],0.2150,0.0684,0.0017,0.0809,0.3490,6000,200
+qwen,logit,primary,False,"log2N:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0793,0.0689,0.2498,-0.2144,0.0558,6000,200
+qwen,logit,primary,False,"log2N:C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0527,0.0662,0.4258,-0.1825,0.0770,6000,200
+qwen,logit,primary,False,"log2N:C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0027,0.0638,0.9660,-0.1278,0.1224,6000,200
+qwen,lpm,robustness,False,Intercept,1.0490,0.0164,0.0000,1.0168,1.0812,6000,200
+qwen,lpm,robustness,False,C(c)[T.1],-0.1036,0.0291,0.0004,-0.1606,-0.0465,6000,200
+qwen,lpm,robustness,False,C(c)[T.4],-0.0813,0.0294,0.0057,-0.1390,-0.0236,6000,200
+qwen,lpm,robustness,False,"C(method, Treatment('full_list'))[T.retrieve_select]",0.0436,0.0207,0.0355,0.0030,0.0842,6000,200
+qwen,lpm,robustness,False,"C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",0.0221,0.0231,0.3397,-0.0233,0.0674,6000,200
+qwen,lpm,robustness,False,"C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0044,0.0240,0.8549,-0.0515,0.0427,6000,200
+qwen,lpm,robustness,False,log2N,-0.0266,0.0050,0.0000,-0.0363,-0.0168,6000,200
+qwen,lpm,robustness,False,log2N:C(c)[T.1],0.0089,0.0040,0.0277,0.0010,0.0168,6000,200
+qwen,lpm,robustness,False,log2N:C(c)[T.4],0.0027,0.0041,0.5024,-0.0053,0.0107,6000,200
+qwen,lpm,robustness,False,"log2N:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0167,0.0058,0.0037,-0.0280,-0.0054,6000,200
+qwen,lpm,robustness,False,"log2N:C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0038,0.0039,0.3304,-0.0116,0.0039,6000,200
+qwen,lpm,robustness,False,"log2N:C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",0.0010,0.0044,0.8127,-0.0075,0.0096,6000,200
+super,logit,primary,False,Intercept,5.0407,0.4903,0.0000,4.0798,6.0016,6000,200
+super,logit,primary,False,C(c)[T.1],-2.1977,0.4454,0.0000,-3.0707,-1.3248,6000,200
+super,logit,primary,False,C(c)[T.4],-2.4541,0.4683,0.0000,-3.3720,-1.5362,6000,200
+super,logit,primary,False,"C(method, Treatment('full_list'))[T.retrieve_select]",-0.6758,0.3237,0.0368,-1.3102,-0.0415,6000,200
+super,logit,primary,False,"C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",0.7065,0.3162,0.0254,0.0868,1.3261,6000,200
+super,logit,primary,False,"C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",0.6343,0.3705,0.0869,-0.0918,1.3604,6000,200
+super,logit,primary,False,log2N,-0.5924,0.0705,0.0000,-0.7307,-0.4542,6000,200
+super,logit,primary,False,log2N:C(c)[T.1],0.3285,0.0673,0.0000,0.1967,0.4604,6000,200
+super,logit,primary,False,log2N:C(c)[T.4],0.3443,0.0703,0.0000,0.2066,0.4821,6000,200
+super,logit,primary,False,"log2N:C(method, Treatment('full_list'))[T.retrieve_select]",0.1452,0.0536,0.0067,0.0402,0.2503,6000,200
+super,logit,primary,False,"log2N:C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.1402,0.0513,0.0063,-0.2407,-0.0397,6000,200
+super,logit,primary,False,"log2N:C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.1262,0.0587,0.0315,-0.2412,-0.0112,6000,200
+super,lpm,robustness,False,Intercept,1.1430,0.0228,0.0000,1.0984,1.1876,6000,200
+super,lpm,robustness,False,C(c)[T.1],-0.1446,0.0308,0.0000,-0.2049,-0.0842,6000,200
+super,lpm,robustness,False,C(c)[T.4],-0.1622,0.0341,0.0000,-0.2290,-0.0954,6000,200
+super,lpm,robustness,False,"C(method, Treatment('full_list'))[T.retrieve_select]",-0.0620,0.0196,0.0016,-0.1005,-0.0235,6000,200
+super,lpm,robustness,False,"C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",0.0606,0.0238,0.0107,0.0141,0.1072,6000,200
+super,lpm,robustness,False,"C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",0.0517,0.0300,0.0848,-0.0071,0.1105,6000,200
+super,lpm,robustness,False,log2N,-0.0589,0.0064,0.0000,-0.0714,-0.0463,6000,200
+super,lpm,robustness,False,log2N:C(c)[T.1],0.0213,0.0053,0.0001,0.0110,0.0317,6000,200
+super,lpm,robustness,False,log2N:C(c)[T.4],0.0195,0.0057,0.0006,0.0084,0.0307,6000,200
+super,lpm,robustness,False,"log2N:C(method, Treatment('full_list'))[T.retrieve_select]",0.0168,0.0056,0.0025,0.0059,0.0277,6000,200
+super,lpm,robustness,False,"log2N:C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0148,0.0050,0.0033,-0.0247,-0.0049,6000,200
+super,lpm,robustness,False,"log2N:C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0128,0.0059,0.0313,-0.0244,-0.0011,6000,200

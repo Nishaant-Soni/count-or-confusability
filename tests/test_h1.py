@@ -221,3 +221,19 @@ def test_main_on_dev_prints_the_missing_N20_message_and_writes_full_set_tables(t
     for name in ("h1_ame_full.csv", "h1_regression_full.csv", "h1_ame.csv", "h1_regression.csv"):
         assert (tmp_path / name).exists(), name
     assert not (tmp_path / "main_figure_full.png").exists()
+
+
+def test_main_writes_the_strict_accuracy_tables(tmp_path, monkeypatch, capsys):
+    import sys
+    monkeypatch.setattr(analyze, "SUMMARY", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["05_analyze.py", "--main", "--exp", "pilot", "dev_check"])
+    analyze.main()
+    out = capsys.readouterr().out
+    assert "strict accuracy (secondary)" in out and "Lenient is the main number" in out
+    cells = pd.read_csv(tmp_path / "main_cells_strict.csv")
+    assert (cells["acc_strict"] <= cells["acc"] + 1e-12).all()
+    json_only = cells[cells["bare"] == 0]  # with no bare replies, strict and lenient are the same
+    assert np.allclose(json_only["acc_strict"], json_only["acc"])
+    assert (cells[cells["model"] == "nano"]["bare"] > 0).any()  # dev_check: Nano's bare replies at N = 150
+    assert (tmp_path / "h1_ame_strict.csv").exists()
+    assert not (tmp_path / "h1_contrast_lenient_vs_strict.csv").exists()  # no N = 20 in dev data

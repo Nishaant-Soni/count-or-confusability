@@ -177,9 +177,9 @@ def main_rows(df):
 
 # ---------- cell accuracy ----------
 
-def cell_accuracy(df):
+def cell_accuracy(df, cols=("exp", "model", "method", *COND_EXTRA, "N", "c")):
     """One row per condition: lenient and strict accuracy with 95% CIs, plus error rates."""
-    cols = ["exp", "model", "method", *COND_EXTRA, "N", "c"]
+    cols = list(cols)
     acc = cell_table(df, "correct", cols)
     strict = cell_table(df, "correct_strict", cols).rename(
         columns={"acc": "acc_strict", "ci_lo": "strict_lo", "ci_hi": "strict_hi"}).drop(columns="n")
@@ -228,10 +228,46 @@ def main_analysis(df, exps_given=False):
     print("\n==== H1, headline set ====")
     contrast = run_h1(head, "", rules, verbose=True)
     if contrast is not None and contrast["quantity"].eq("difference").any():  # needs N = 20; never extrapolated
-        h1_forest(contrast, SUMMARY / "h1_forest.png", subtitle=f"{source}, {head.qid.nunique()} queries (headline set)")
+        h1_forest(contrast, SUMMARY / "h1_forest.png",
+                  subtitle=f"{head.qid.nunique()} {source.split(':')[0]} queries (headline set), "
+                           "lenient scoring (fixed before the test runs)")
         print(f"wrote {_shown(SUMMARY / 'h1_forest.png')}")
     print("\n==== H1, full set (not headline) ====")
     run_h1(full, "_full", rules, verbose=False)
+    strict_analysis(head, contrast, rules)
+
+
+STRICT_NOTE = ("Strict accuracy counts JSON replies only; lenient (above) also scores an exact bare tool name.\n"
+               "Lenient is the main number (IMPLEMENTATION_PLAN, bare-name fallback, Nov 20/23): Nano gives bare\n"
+               "replies mainly on long prompts, so strict scoring mixes format adherence into the count effect.")
+
+
+def strict_analysis(head, lenient, rules):
+    """H1 on the headline set under strict accuracy, next to lenient; writes h1_*_strict, the side-by-side contrast,
+    and main_cells_strict.csv (lenient and strict accuracy and reply-format rates per model, method, N, c)."""
+    print("\n==== H1, headline set, strict accuracy (secondary) ====\n" + STRICT_NOTE)
+    strict = run_h1(head.assign(correct=head["correct_strict"]), "_strict", rules, verbose=False)
+    cells = cell_accuracy(head, ["model", "method", "N", "c"])
+    cells.to_csv(SUMMARY / "main_cells_strict.csv", index=False, float_format="%.4f")
+    if lenient is None or strict is None or not lenient["quantity"].eq("difference").any():  # needs N = 20
+        print(f"wrote {_shown(SUMMARY / 'main_cells_strict.csv')}")
+        return
+    keep = ["count_20_150", "confusability_c4", "difference"]
+    side = []
+    for label, t in (("lenient", lenient), ("strict", strict)):
+        t = t[(t["role"] == "primary") & t["quantity"].isin(keep)]
+        side.append(t[["model", "quantity", "fit", "ame", "ci_lo", "ci_hi"]].rename(
+            columns={c: f"{c}_{label}" for c in ("fit", "ame", "ci_lo", "ci_hi")}))
+    both = side[0].merge(side[1], on=["model", "quantity"], how="outer")
+    both["quantity"] = pd.Categorical(both["quantity"], keep)
+    both = both.sort_values(["model", "quantity"]).reset_index(drop=True)
+    both.to_csv(SUMMARY / "h1_contrast_lenient_vs_strict.csv", index=False, float_format="%.4f")
+    show = both.assign(
+        lenient=[f"{a:+.3f} [{lo:+.3f}, {hi:+.3f}]" for a, lo, hi in both[["ame_lenient", "ci_lo_lenient", "ci_hi_lenient"]].to_numpy()],
+        strict=[f"{a:+.3f} [{lo:+.3f}, {hi:+.3f}]" for a, lo, hi in both[["ame_strict", "ci_lo_strict", "ci_hi_strict"]].to_numpy()])
+    print("\nH1 contrast (full list, primary fit), lenient vs strict:")
+    print(show[["model", "quantity", "lenient", "strict", "fit_strict"]].to_string(index=False))
+    print(f"\nwrote {_shown(SUMMARY / 'h1_contrast_lenient_vs_strict.csv')} and {_shown(SUMMARY / 'main_cells_strict.csv')}")
 
 
 H2_HEADER = ("==== H2, EXPLORATORY: not the pre-registered H2 analysis (task 30) ====\n"
