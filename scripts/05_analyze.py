@@ -229,8 +229,8 @@ def main_analysis(df, exps_given=False):
     contrast = run_h1(head, "", rules, verbose=True)
     if contrast is not None and contrast["quantity"].eq("difference").any():  # needs N = 20; never extrapolated
         h1_forest(contrast, SUMMARY / "h1_forest.png",
-                  subtitle=f"{source}, {head.qid.nunique()} queries (headline set); lenient scoring (fixed before "
-                           "the test runs); strict in h1_contrast_lenient_vs_strict.csv")
+                  subtitle=f"{head.qid.nunique()} {source.split(':')[0]} queries (headline set), "
+                           "lenient scoring (fixed before the test runs)")
         print(f"wrote {_shown(SUMMARY / 'h1_forest.png')}")
     print("\n==== H1, full set (not headline) ====")
     run_h1(full, "_full", rules, verbose=False)
