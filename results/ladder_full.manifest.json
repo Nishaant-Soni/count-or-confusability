@@ -1,0 +1,55 @@
+[
+ {
+  "started": "2026-11-30T21:43:09+00:00",
+  "status": "complete",
+  "new_calls": 6000,
+  "spent_usd": 0.649525,
+  "models": [
+   {
+    "id": "nvidia/nemotron-3-nano-30b-a3b",
+    "pinned_provider": "Nebius",
+    "endpoints": [
+     {
+      "provider": "Nebius",
+      "snapshot": "nvidia/nemotron-3-nano-30b-a3b",
+      "tag": "nebius/fp8",
+      "quantization": "fp8",
+      "price_in": 0.06,
+      "price_out": 0.24
+     }
+    ]
+   },
+   {
+    "id": "nvidia/nemotron-3-super-120b-a12b",
+    "pinned_provider": "DeepInfra",
+    "endpoints": [
+     {
+      "provider": "DeepInfra",
+      "snapshot": "nvidia/nemotron-3-super-120b-a12b-20230311",
+      "tag": "deepinfra/bf16/flex",
+      "quantization": "bf16",
+      "price_in": 0.06,
+      "price_out": 0.32
+     },
+     {
+      "provider": "DeepInfra",
+      "snapshot": "nvidia/nemotron-3-super-120b-a12b-20230311",
+      "tag": "deepinfra/bf16",
+      "quantization": "bf16",
+      "price_in": 0.075,
+      "price_out": 0.39999999999999997
+     },
+     {
+      "provider": "DeepInfra",
+      "snapshot": "nvidia/nemotron-3-super-120b-a12b-20230311",
+      "tag": "deepinfra/bf16/priority",
+      "quantization": "bf16",
+      "price_in": 0.11249999999999999,
+      "price_out": 0.6
+     }
+    ]
+   }
+  ],
+  "ended": "2026-11-30T22:43:17+00:00"
+ }
+]
