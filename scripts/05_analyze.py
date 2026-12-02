@@ -5,6 +5,7 @@
     python scripts/05_analyze.py --main                  # main figure and H1 regression (headline set, test split)
     python scripts/05_analyze.py --main --exp pilot dev_check   # the same on dev runs, on purpose
     python scripts/05_analyze.py --h2                    # exploratory H2 tables (miss vs selection, oracle vs rts)
+    python scripts/05_analyze.py --errors                # error-analysis tables (task 19), same rows as --main
     python scripts/05_analyze.py --make-audit nn_spotcheck
     python scripts/05_analyze.py --make-audit mini_audit   # add --force to overwrite an existing sheet
 
@@ -27,6 +28,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.errors import TOP_EXCLUDE, error_tables  # noqa: E402
 from src.figures import h1_forest, h2_error_bars, main_figure  # noqa: E402
 from src.stats import H1_CONTRAST_MISSING, cell_table, h1_regression, h2_by_c, h2_split  # noqa: E402
 
@@ -553,6 +555,45 @@ def write_sheet(name, rows):
     print(f"wrote {path.relative_to(ROOT)} ({len(rows)} rows); save the filled copy as audits/{name}_filled.csv")
 
 
+# ---------- error analysis (task 19) ----------
+
+def error_analysis(df, exps_given=False, out_dir=None):
+    """Error-analysis tables (src/errors.py) on the --main rows: the headline set, plus full-set versions.
+
+    Takes its rows from main_sets, the same input rules as --main and --h2 (main_* and ladder_*
+    experiments on test-split queries, fresh runs left out, duplicate cells dropped, main conditions
+    only), so the error tables and the H1 analysis always describe the same rows. Writes
+    errors_<table>.csv and errors_<table>_full.csv.
+    """
+    out_dir = Path(out_dir) if out_dir else SUMMARY
+    full, head, source = main_sets(df, exps_given)
+    names = list(load_tools())
+    with open(PROCESSED / "neighbors.json") as f:
+        neighbors = json.load(f)
+    excluded = load_excluded_gold()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for label, data, suffix in (("headline set", head, ""), ("full set (not headline)", full, "_full")):
+        tables, unexpected = error_tables(data, neighbors, names, excluded)
+        for name, t in tables.items():
+            t.to_csv(out_dir / f"errors_{name}{suffix}.csv", index=False, float_format="%.4f")
+        if unexpected:
+            print(f"WARNING ({label}): {unexpected} wrong picks rank within the gold tool's top {TOP_EXCLUDE} "
+                  "neighbors but above c; fillers never come from there, so check the lists")
+        if suffix:
+            continue
+        print(f"\n==== Error analysis, {label}: {len(data)} rows, {data.qid.nunique()} queries; {source} ====")
+        print("\nWrong answers by source, pooled over N (near_neighbor_share vs chance_share: "
+              "do the inserted look-alikes attract errors?)")
+        print_table(tables["source_pooled"])
+        print("\nMost frequent confusions")
+        print_table(tables["pairs"].head(10))
+        print("\nAccuracy by word-overlap stratum")
+        print_table(tables["stratum"])
+        print("\nFull-list accuracy by gold position decile, N = 20 to 150 pooled")
+        print_table(tables["position"][tables["position"]["N"] == "20+"])
+    print(f"\nwrote errors_*.csv and errors_*_full.csv to {_shown(out_dir)}")
+
+
 # ---------- main ----------
 
 def main():
@@ -561,6 +602,7 @@ def main():
     ap.add_argument("--main", action="store_true", help="main figure and H1 regression on the headline set")
     ap.add_argument("--h2", action="store_true",
                     help="exploratory H2 tables on the headline set (the pre-registered H2 analysis is task 30)")
+    ap.add_argument("--errors", action="store_true", help="error-analysis tables (task 19), on the --main rows")
     ap.add_argument("--make-audit", choices=["nn_spotcheck", "mini_audit"])
     ap.add_argument("--exp", nargs="*", help="limit to these experiments")
     ap.add_argument("--force", action="store_true", help="let --make-audit overwrite an existing sheet")
@@ -583,6 +625,9 @@ def main():
         return
     if args.h2:
         h2_analysis(df, exps_given=bool(args.exp))
+        return
+    if args.errors:
+        error_analysis(df, exps_given=bool(args.exp))
         return
 
     SUMMARY.mkdir(parents=True, exist_ok=True)
