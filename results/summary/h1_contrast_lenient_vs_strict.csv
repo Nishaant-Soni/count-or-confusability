@@ -8,3 +8,6 @@ qwen,difference,logit,-0.0376,-0.0838,0.0087,logit,-0.0376,-0.0838,0.0087
 super,count_20_150,logit,-0.2312,-0.2884,-0.1739,logit,-0.2312,-0.2884,-0.1739
 super,confusability_c4,logit,-0.0564,-0.0843,-0.0285,logit,-0.0564,-0.0843,-0.0285
 super,difference,logit,-0.1748,-0.2391,-0.1104,logit,-0.1748,-0.2391,-0.1104
+ultra,count_20_150,logit,-0.1516,-0.2005,-0.1027,logit,-0.1516,-0.2005,-0.1027
+ultra,confusability_c4,logit,-0.0564,-0.0878,-0.0251,logit,-0.0564,-0.0878,-0.0251
+ultra,difference,logit,-0.0952,-0.1530,-0.0374,logit,-0.0952,-0.1530,-0.0374
