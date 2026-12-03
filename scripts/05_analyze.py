@@ -42,14 +42,15 @@ MINI_AUDIT_EXPS = ("pilot", "dev_check")
 MINI_AUDIT_SIZE = 30
 MINI_AUDIT_THRESHOLD = 0.25  # plan §11: at most about a quarter valid alternatives
 CHECK_EXPS = ("pilot", "dev_check")
-COND_EXTRA = ["retriever", "k", "desc", "padded", "filler_seed"]
+COND_EXTRA = ["retriever", "k", "desc", "padded", "filler_seed", "simdef"]
 PREREGISTERED = ROOT / "configs" / "preregistered.yaml"
 # An item's identity without the experiment name: the same cell in two experiments (pilot and
 # dev_check share 120 Qwen prompts) is one observation, not two.
 CELL_KEY = ["qid", "model", "method", *COND_EXTRA, "N", "c"]
-# The main conditions: dense k = 5 retrieval, original descriptions, unpadded, first filler draw.
+# The main conditions: dense k = 5 retrieval, original descriptions, unpadded, first filler draw, and
+# bge neighbors (rows without a `simdef` field are bge; only abl_simdef rows say minilm).
 MAIN_CONDITION = {"retriever": {"-", "dense"}, "k": {"-", "5"}, "desc": {"-", "original"},
-                  "padded": {"-", "False"}, "filler_seed": {"-", "0"}}
+                  "padded": {"-", "False"}, "filler_seed": {"-", "0"}, "simdef": {"-", "bge"}}
 MAIN_METHODS = ("full_list", "retrieve_select", "oracle")
 
 

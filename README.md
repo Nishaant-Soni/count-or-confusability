@@ -176,4 +176,6 @@ Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and 
 - [x] `dev_check` on all four models (`results/dev_check.jsonl.gz`); bare-name scoring fallback
 - [x] `scripts/merge_cache.py`: merges response caches without overwriting rows (tests: `tests/test_merge_cache.py`)
 - [x] `02_make_descriptions.py` (description variants) and `03_make_padding.py` (padding pool and padded prompts)
-- [ ] `05_analyze.py`, `abl_simdef` support, padded items in `04_run.py` (task 20)
+- [x] Padded items in `04_run.py` and `src/methods.py` (`abl_length`), and the `abl_desc` entry (task 20)
+- [x] `abl_simdef` support: `simdef: minilm` builds the near neighbors, the top-20 filler exclusion, and `max_filler_sim` from MiniLM (`neighbors_alt.json`, `tool_sims_alt.npy`), while retrieval stays bge (tests: `tests/test_simdef.py`)
+- [ ] `05_analyze.py`: `--checks`, `--main`, `--h2` (exploratory), and `--errors` are done; the pre-registered task-30 analyses are still to come
