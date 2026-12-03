@@ -29,3 +29,13 @@ super,lpm,robustness,False,confusability_c4,-0.0600,0.0143,-0.0881,-0.0319,6000,
 super,lpm,robustness,False,difference,-0.1111,0.0239,-0.1579,-0.0644,6000,200
 super,lpm,robustness,False,count_5_150,-0.2888,0.0314,-0.3504,-0.2273,6000,200
 super,lpm,robustness,False,per_doubling,-0.0589,0.0064,-0.0714,-0.0463,6000,200
+ultra,logit,primary,False,count_20_150,-0.1663,0.0259,-0.2170,-0.1156,4000,200
+ultra,logit,primary,False,confusability_c4,-0.0620,0.0160,-0.0934,-0.0306,4000,200
+ultra,logit,primary,False,difference,-0.1043,0.0297,-0.1625,-0.0461,4000,200
+ultra,logit,primary,False,count_5_150,-0.2059,0.0294,-0.2635,-0.1482,4000,200
+ultra,logit,primary,False,per_doubling,-0.0522,0.0080,-0.0678,-0.0365,4000,200
+ultra,lpm,robustness,False,count_20_150,-0.1196,0.0171,-0.1530,-0.0862,4000,200
+ultra,lpm,robustness,False,confusability_c4,-0.0620,0.0160,-0.0934,-0.0306,4000,200
+ultra,lpm,robustness,False,difference,-0.0576,0.0231,-0.1029,-0.0123,4000,200
+ultra,lpm,robustness,False,count_5_150,-0.2019,0.0288,-0.2583,-0.1455,4000,200
+ultra,lpm,robustness,False,per_doubling,-0.0411,0.0059,-0.0526,-0.0296,4000,200

@@ -71,3 +71,19 @@ super,lpm,robustness,False,log2N:C(c)[T.4],0.0170,0.0056,0.0025,0.0060,0.0280,58
 super,lpm,robustness,False,"log2N:C(method, Treatment('full_list'))[T.retrieve_select]",0.0187,0.0056,0.0008,0.0077,0.0296,5850,195
 super,lpm,robustness,False,"log2N:C(c)[T.1]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0140,0.0050,0.0055,-0.0238,-0.0041,5850,195
 super,lpm,robustness,False,"log2N:C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0111,0.0060,0.0638,-0.0229,0.0006,5850,195
+ultra,logit,primary,False,Intercept,4.7609,0.4850,0.0000,3.8104,5.7115,3900,195
+ultra,logit,primary,False,C(c)[T.4],-2.1513,0.5348,0.0001,-3.1995,-1.1031,3900,195
+ultra,logit,primary,False,"C(method, Treatment('full_list'))[T.retrieve_select]",-0.4079,0.3776,0.2800,-1.1480,0.3322,3900,195
+ultra,logit,primary,False,"C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",0.3500,0.3964,0.3773,-0.4270,1.1271,3900,195
+ultra,logit,primary,False,log2N,-0.4797,0.0679,0.0000,-0.6128,-0.3466,3900,195
+ultra,logit,primary,False,log2N:C(c)[T.4],0.2852,0.0784,0.0003,0.1315,0.4390,3900,195
+ultra,logit,primary,False,"log2N:C(method, Treatment('full_list'))[T.retrieve_select]",0.0602,0.0628,0.3375,-0.0628,0.1833,3900,195
+ultra,logit,primary,False,"log2N:C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0710,0.0634,0.2623,-0.1952,0.0532,3900,195
+ultra,lpm,robustness,False,Intercept,1.0809,0.0194,0.0000,1.0428,1.1190,3900,195
+ultra,lpm,robustness,False,C(c)[T.4],-0.1200,0.0340,0.0004,-0.1867,-0.0533,3900,195
+ultra,lpm,robustness,False,"C(method, Treatment('full_list'))[T.retrieve_select]",-0.0160,0.0207,0.4389,-0.0566,0.0246,3900,195
+ultra,lpm,robustness,False,"C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",0.0168,0.0249,0.5006,-0.0321,0.0656,3900,195
+ultra,lpm,robustness,False,log2N,-0.0380,0.0058,0.0000,-0.0493,-0.0267,3900,195
+ultra,lpm,robustness,False,log2N:C(c)[T.4],0.0122,0.0055,0.0271,0.0014,0.0229,3900,195
+ultra,lpm,robustness,False,"log2N:C(method, Treatment('full_list'))[T.retrieve_select]",0.0023,0.0058,0.6941,-0.0091,0.0136,3900,195
+ultra,lpm,robustness,False,"log2N:C(c)[T.4]:C(method, Treatment('full_list'))[T.retrieve_select]",-0.0058,0.0052,0.2658,-0.0159,0.0044,3900,195

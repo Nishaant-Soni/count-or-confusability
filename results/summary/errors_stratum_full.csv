@@ -62,3 +62,15 @@ super,retrieve_select,1,high,0.9515,0.9030,0.9909,330,66
 super,retrieve_select,4,low,0.6060,0.5134,0.6985,335,67
 super,retrieve_select,4,mid,0.8269,0.7463,0.8955,335,67
 super,retrieve_select,4,high,0.9273,0.8727,0.9728,330,66
+ultra,full_list,0,low,0.7343,0.6597,0.8060,335,67
+ultra,full_list,0,mid,0.9104,0.8567,0.9552,335,67
+ultra,full_list,0,high,0.9879,0.9727,1.0000,330,66
+ultra,full_list,4,low,0.6716,0.5731,0.7672,335,67
+ultra,full_list,4,mid,0.8448,0.7672,0.9134,335,67
+ultra,full_list,4,high,0.9303,0.8817,0.9727,330,66
+ultra,retrieve_select,0,low,0.6985,0.6149,0.7821,335,67
+ultra,retrieve_select,0,mid,0.9134,0.8567,0.9582,335,67
+ultra,retrieve_select,0,high,0.9909,0.9727,1.0000,330,66
+ultra,retrieve_select,4,low,0.6149,0.5224,0.7046,335,67
+ultra,retrieve_select,4,mid,0.8269,0.7552,0.8925,335,67
+ultra,retrieve_select,4,high,0.9485,0.9030,0.9848,330,66
