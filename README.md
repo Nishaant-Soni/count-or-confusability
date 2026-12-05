@@ -44,7 +44,7 @@ All calls use temperature 0, reasoning off, and a pinned provider with no fallba
 
 **Scoring.** A reply is scored from the `"tool"` field of its first JSON object. If a reply has no JSON at all but is exactly one listed tool's name (after normalizing case, whitespace, quotes, and backticks), it is scored as that tool; anything else is invalid. Each results row stores the raw reply (`text`) and its `reply_format` (`json`, `bare`, or `none`), so tables report lenient accuracy (bare replies included) and strict accuracy (JSON only). In `dev_check`, only Nemotron Nano gave bare replies, on long prompts.
 
-**Pre-registered exclusion.** Queries whose gold tool is one of six general web-search tools (`configs/preregistered.yaml`) are run like every other query but left out of headline results, with a full-set table alongside. These tools all do the same job, so their gold labels are close to arbitrary: in the week-1 mini-audit they accounted for most of the valid alternatives (11 of 30 errors overall, 3 of 19 without them). The mini-audit labels were drafted with Claude Code and reviewed by Mohit. The list is defined by tool name and was agreed on Nov 24, before any test run; it covers 5 queries in test_200 and 10 in test_300. The same file pre-registers three confusability covariates, computed offline from the stored bge embeddings: `query_margin_4` (primary: how much closer a query is to its gold tool than to the nearest of its top-4 look-alikes), `query_margin_1`, and `gold_neighbor_sim`, each tested as an interaction with c in a separate refit (task 30), not in the primary H1 model.
+**Pre-registered exclusion.** Queries whose gold tool is one of six general web-search tools (`configs/preregistered.yaml`) are run like every other query but left out of headline results, with a full-set table alongside. These tools all do the same job, so their gold labels are close to arbitrary: in an early mini-audit of dev-set errors they accounted for most of the valid alternatives (11 of 30 errors overall, 3 of 19 without them). The mini-audit labels were reviewed by Mohit Sharma. The list is defined by tool name and was fixed on Nov 24, before any test run; it covers 5 of the 200 test queries (`test_200`), leaving 195 in the headline results. The same file pre-registers three confusability covariates, computed offline from the stored bge embeddings: `query_margin_4` (primary: how much closer a query is to its gold tool than to the nearest of its top-4 look-alikes), `query_margin_1`, and `gold_neighbor_sim`, each tested as an interaction with c in a separate refit, not in the primary H1 model.
 
 | Model | Reasoning off | Provider pin | Verified |
 | --- | --- | --- | --- |
@@ -54,9 +54,9 @@ All calls use temperature 0, reasoning off, and a pinned provider with no fallba
 | Nemotron 3 Ultra (free) | `reasoning: {effort: none}` (0 reasoning tokens; the default, effort high, used 86) | `{order: [Nvidia], allow_fallbacks: false}` (only provider) | Nov 20, 2026 |
 | DeepSeek V4.1 Flash (rewriter) | `reasoning: {effort: none}` (0 reasoning tokens; the default effort is high) | `{order: [Alibaba], allow_fallbacks: false}` | Nov 23, 2026 |
 
-Ultra's free endpoint only works when the OpenRouter account allows free endpoints that may train on inputs (privacy settings), because Nvidia may train on free traffic. That covers prompts and responses sent to free models from any key on the account, so send only the public benchmark data (MetaTool tools and queries, Wikipedia padding) to free models.
+Ultra's free endpoint only works when the OpenRouter account allows free endpoints that may train on inputs (privacy settings), because Nvidia may train on free traffic. Send only public data to free models; this project sends only MetaTool tools and queries and Wikipedia padding. Free endpoints are capped at 1,000 requests per day per account.
 
-The size ladder mixes quantizations (Nano fp8, Super bf16, Ultra not stated), because each model has a single usable provider; the report should state this.
+The size ladder mixes quantizations (Nano fp8, Super bf16, Ultra not stated), because each model has a single usable provider.
 
 ## Repository layout
 
@@ -68,12 +68,11 @@ data/raw/     MetaTool files, copied in locally (not committed)
 data/processed/  outputs of scripts 01 to 03
 src/          data, embed, lists, retrieve, methods, prompts, llm, results, stats
 scripts/      01_prepare_data → 02_make_descriptions → 03_make_padding → 04_run → 05_analyze;
-              merge_cache.py combines response caches (see "Sharing the response cache")
+              merge_cache.py combines two response caches without overwriting rows
 tests/        unit tests (python -m pytest)
 audits/       CSV sheets for the human checks, plus filled-in versions
 results/      results/*.jsonl.gz, summary CSVs, and figures (committed)
-cache/        responses.sqlite and calls.jsonl, the log of paid calls (not committed;
-              responses.sqlite is shared through the team OneDrive folder)
+cache/        responses.sqlite and calls.jsonl, the log of paid calls (not committed)
 ```
 
 ## Setup
@@ -85,7 +84,7 @@ pip install -r requirements.txt
 cp .env.example .env        # then add your OPENROUTER_API_KEY
 ```
 
-Each person who makes paid calls has their own OpenRouter key, with its own credit limit on the team's funded account, so a bug in one person's run cannot use up the whole budget. Keep your key in `.env` only: never share it or commit it.
+Keep your key in `.env` only; it is gitignored. Setting a credit limit on the key caps what a buggy run can spend.
 
 Get the MetaTool data:
 
@@ -106,37 +105,23 @@ python scripts/01_prepare_data.py          # keeps committed outputs; warns if t
 python scripts/02_make_descriptions.py
 python scripts/03_make_padding.py
 python scripts/04_run.py --exp <name>      # prints an estimated cost; add --yes to run
-python scripts/05_analyze.py
+python scripts/05_analyze.py --main      # main figure, H1 regression and contrast (headline set)
+python scripts/05_analyze.py --h2        # exploratory H2 tables and figure
+python scripts/05_analyze.py --errors    # error-analysis tables
 ```
+
+`05_analyze.py --checks` reruns the early go/no-go checks, and `--exp <name ...>` limits any of these to the named experiments. Outputs go to `results/summary/`.
 
 The tests also run automatically on every pull request and every push to `main` (GitHub Actions, `.github/workflows/tests.yml`: Python 3.12, the pinned requirements with the CPU build of `torch`). They need no API key and make no API calls: LLM tests use fake clients, and no embedding model is loaded. The only download is tiktoken's `cl100k_base` encoding file, fetched on first use. So a red check on a PR almost always means a real failure; if the log shows that download failing, rerun the job.
 
-`data/processed/` is committed, and the experiments depend on it exactly (neighbor ranks and stored embeddings decide every candidate list and shortlist). `01_prepare_data.py` therefore never overwrites an existing output; pass `--force` only for a change the team has agreed on.
+`data/processed/` is committed, and the experiments depend on it exactly (neighbor ranks and stored embeddings decide every candidate list and shortlist). `01_prepare_data.py` therefore never overwrites an existing output; pass `--force` only when you deliberately want to change the inputs every experiment depends on.
 
-- **Figures and tables only:** a fresh clone can run `05_analyze.py` on the committed `results/*.jsonl.gz` files with no API calls.
-- **Re-running experiments without paying:** copy `responses.sqlite` from the team OneDrive folder into `cache/` first. Never open it inside the synced folder, because sync tools can corrupt a SQLite file during writes. With the cache in place, `04_run.py --exp <any>` makes zero new API calls.
-- **Which model version produced the results:** responses only echo the requested model ID and never report a dated version, so every run that makes real calls appends an entry to `results/<exp>.manifest.json`: for each model, the pinned provider and the snapshot OpenRouter lists for that provider's endpoint at the time of the run, with quantization, price, the date, the number of new calls, and the cost. This is OpenRouter's catalog label, the best record available, not a version confirmed by the responses themselves. For Nemotron Nano the listing carries no date at all, and for Super it carries `-20230311`, a date that predates the model, so for those two the provider and quantization are the only real deployment record; the report should not imply a dated snapshot for them. The entry is written at a run's first real call and updated when the run ends, with a status of `complete`, `stopped at budget cap`, `stopped at rate limit`, `interrupted` (Ctrl-C), or `crashed: <ExceptionName>`, so a run that is stopped or crashes (for example the multi-day Ultra run at the daily free cap) keeps its record. An entry still marked `running` means the process was hard-killed before it could update the entry, so its call count and cost are not final (the calls themselves are cached and the results file resumes normally); fully cached runs write nothing and make no network request. Earlier runs (pilot, `dev_check`) predate the manifest; their listed snapshots are in the tables above.
+- **Figures and tables:** a fresh clone can run `05_analyze.py` on the committed `results/*.jsonl.gz` files with no API calls. Each results row stores the full model reply, so every table and figure rebuilds from these files alone.
+- **Re-running experiments:** `04_run.py` caches every response in `cache/responses.sqlite`, keyed on the full request, so rerunning an experiment makes no new calls for requests already in the cache. `scripts/merge_cache.py <other.sqlite>` adds another cache's rows to yours without overwriting any (`--dry-run` previews the counts). Keep SQLite caches out of cloud-synced folders, because sync tools can corrupt them during writes.
+- **Which model version produced the results:** responses only echo the requested model ID and never report a dated version, so every run that makes real calls appends an entry to `results/<exp>.manifest.json`: for each model, the pinned provider and the snapshot OpenRouter lists for that provider's endpoint at the time of the run, with quantization, price, the date, the number of new calls, and the cost. This is OpenRouter's catalog label, the best record available, not a version confirmed by the responses themselves. For Nemotron Nano the listing carries no date at all, and for Super it carries `-20230311`, a date that predates the model, so for those two the provider and quantization are the only real deployment record; no dated snapshot should be assumed for them. The entry is written at a run's first real call and updated when the run ends, with a status of `complete`, `stopped at budget cap`, `stopped at rate limit`, `interrupted` (Ctrl-C), or `crashed: <ExceptionName>`, so a run that is stopped or crashes (for example a multi-day run at the daily free cap) keeps its record. An entry still marked `running` means the process was hard-killed before it could update the entry, so its call count and cost are not final (the calls themselves are cached and the results file resumes normally); fully cached runs write nothing and make no network request. Earlier runs (pilot, `dev_check`) predate the manifest; their listed snapshots are in the tables above.
 - **Stopping at the daily free-request cap:** `04_run.py` stops cleanly, merging what it has and recording `stopped at rate limit`, as soon as a 429 reports `free-models-per-day`, or after `--max-rate-limit-streak` items in a row (default 10) still fail with rate-limit errors after retries; `--max-rate-limit-streak 0` turns both stops off. Rerun the same command the next day: finished items are skipped, so the run picks up where it stopped.
 
 Seeds: all randomness comes from a stable hash of each item's identity (query, c, N), so every candidate list and prompt can be rebuilt exactly.
-
-## Sharing the response cache
-
-Each person who makes paid calls keeps their own `cache/responses.sqlite`. Only Nishaant (person 2) uploads the shared copy to the team OneDrive folder. Nobody overwrites the shared copy directly, so no one's responses are lost.
-
-1. When a run finishes, Sahil (person 1) and Mohit (person 3) upload a copy of their cache as `responses_P1.sqlite` or `responses_P3.sqlite`.
-2. Nishaant copies that file out of OneDrive, checks the counts, then merges it into the shared copy:
-   ```bash
-   python scripts/merge_cache.py responses_P3.sqlite --dry-run
-   python scripts/merge_cache.py responses_P3.sqlite
-   ```
-3. Nishaant uploads the merged `responses.sqlite`.
-4. To pick up a new shared copy, download it and merge it into your own cache instead of replacing your file:
-   ```bash
-   python scripts/merge_cache.py ~/Downloads/responses.sqlite
-   ```
-
-The merge only adds keys the target cache is missing and never overwrites a row, so running it twice is harmless. If the same key holds a different answer text in the two caches, the script reports it as a conflict and keeps the existing row. Merge only when no run is writing to either cache, and never open a cache inside the synced folder (the script refuses any path inside OneDrive). All keys share the account's 1,000 free requests per day, which matters while Ultra runs.
 
 ## Data and licenses
 
@@ -145,25 +130,13 @@ The merge only adds keys the target cache is missing and never overwrites a row,
 
 `03_make_padding.py` streams the split with a seeded shuffle (seed 0, buffer 10,000) and keeps one 60 to 150-word paragraph per article, 2,000 in all (from 3,805 articles read), with each article's title and URL in `data/processed/padding.jsonl`. Each padded prompt skips the 10% of paragraphs most similar to its query (bge; `PAD_SHARE` in `src/padding.py`), frozen on Nov 25 after a dev-set preview of 5 queries (`audits/padding_preview.txt`).
 
-## Ownership
+## Contributors
 
-Confirmed Nov 20.
-
-| Person | Name | Owns |
-| --- | --- | --- |
-| 1 | Sahil Subodh Bane | Tool pool, embeddings, candidate lists, description rewrites and their audit, padding, description and length ablations, error-analysis tables, API-key setup and the cache-merge script |
-| 2 | Nishaant Sitendra Soni | Model wrapper, cache (and the shared copy), retrieval, all selection methods, main Qwen runs, retriever / filler-seed / similarity-definition ablations, README |
-| 3 | Mohit Sharma | Size-ladder runs, analysis script, statistics and regression, audits, figures |
-
-Phase leaders (from the team charter): Sahil Subodh Bane (Phase 1, research and discovery), Nishaant Sitendra Soni (Phase 2, development and design), Mohit Sharma (Phase 3, presentation and delivery).
-
-## Milestones
-
-| Milestone | Date |
+| Name | Main contributions |
 | --- | --- |
-| M1 proposal + team charter | Fri Nov 13 (submitted) |
-| M2 video + poster | Fri Dec 4 |
-| M3 report + code | Mon Dec 14 |
+| Sahil Subodh Bane | Tool pool, embeddings, candidate lists, description rewrites and their audit, padding, description and length ablations, error-analysis tables, cache-merge script |
+| Nishaant Sitendra Soni | Model wrapper and response cache, retrieval, all selection methods, main Qwen runs, retriever / filler-seed / similarity-definition ablations, README |
+| Mohit Sharma | Size-ladder runs, analysis script, statistics and regression, audits, figures |
 
 ## Status
 
