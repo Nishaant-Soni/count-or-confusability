@@ -16,6 +16,10 @@ METHODS = LLM_METHODS + NO_CALL_METHODS
 # one adds a boundary against the tool's nearest neighbors, the other adds example requests
 DESCS = ("original", "terse", "contrastive", "examples")
 PAD_TARGET_N = 150  # a padded prompt matches the length of the same query's N = 150 prompt (plan §7, H5)
+# Embedding model behind the near neighbors, the top-20 filler exclusion, and max_filler_sim. bge is the
+# main definition; minilm (neighbors_alt.json, tool_sims_alt.npy) is the similarity-definition ablation
+# (abl_simdef). Retrieval always uses bge, so abl_simdef tests the shared-embedding issue for H2.
+SIMDEFS = ("bge", "minilm")
 
 
 def load_queries(processed_dir, split, limit=None):
@@ -33,6 +37,9 @@ def expand(name, cfg, queries):
     [dense], `k` to [5], and `descs` (the description variant shown in the prompt) to [original].
     `padded: true` (full_list only, N below PAD_TARGET_N) pads each prompt with Wikipedia paragraphs
     to the length of the same query's N = PAD_TARGET_N prompt (abl_length, H5).
+    `simdef: minilm` builds the lists from the MiniLM neighbors and similarities instead of bge
+    (abl_simdef). Only non-default items carry a `simdef` field, so every other results file keeps
+    its exact bytes.
     """
     unknown = set(cfg["methods"]) - set(METHODS)
     if unknown:
@@ -47,6 +54,9 @@ def expand(name, cfg, queries):
         raise ValueError("padded applies to full_list only: the length control pads the full-list prompt")
     if padded and max(cfg["N"]) >= PAD_TARGET_N:
         raise ValueError(f"padded needs every N below {PAD_TARGET_N}, the length it pads to")
+    simdef = cfg.get("simdef", "bge")
+    if simdef not in SIMDEFS:
+        raise ValueError(f"unknown simdef: {simdef!r}; expected one of {SIMDEFS}")
     retrievers, ks = cfg.get("retrievers", ["dense"]), cfg.get("k", [5])
     items = []
     for q in queries:
@@ -60,6 +70,8 @@ def expand(name, cfg, queries):
                             "filler_seed": cfg.get("filler_seed", 0), "padded": padded,
                             "query": q["query"], "gold": q["tool"], "stratum": q["stratum"],
                         }
+                        if simdef != "bge":  # only the ablation's items carry the field
+                            base["simdef"] = simdef
                         if method == "full_list":
                             items += [{**base, "model": m} for m in cfg["models"]]
                         elif method in ("retrieve_select", "oracle"):
@@ -127,6 +139,22 @@ class Context:
         self.retriever = Retriever(self.processed_dir)
         self._descs = {"original": self.tools}
         self._padding = None
+        self._lists = {"bge": (self.neighbors, self.sim)}
+
+    def lists(self, simdef="bge"):
+        """(neighbors, sim) for building candidate lists; the MiniLM files are loaded the first time they're needed.
+
+        Both files come from the same embedding model, and the tool order (names, idx) is the same
+        for both, so candidate indices in the results mean the same tools.
+        """
+        if simdef not in self._lists:
+            if simdef != "minilm":
+                raise ValueError(f"unknown simdef: {simdef!r}; expected one of {SIMDEFS}")
+            names, neighbors, sim, idx = load_list_inputs(self.processed_dir, alt=True)
+            if names != self.names or idx != self.idx:
+                raise ValueError("the MiniLM files list the tools in a different order from tools.json")
+            self._lists[simdef] = (neighbors, sim)
+        return self._lists[simdef]
 
     def descriptions(self, desc):
         """Tool descriptions shown in the prompt; variants come from 02_make_descriptions.py."""
@@ -155,7 +183,9 @@ def prepare(item, ctx):
     """Build the candidate list and, per method, the prompt or the no-call prediction.
 
     The list and the retrieval ranking always come from the original descriptions; `desc`
-    only changes the description text shown in the prompt (implementation plan §6).
+    only changes the description text shown in the prompt (implementation plan §6). The list's
+    near neighbors, filler exclusion, and max_filler_sim come from the item's `simdef` (bge unless
+    the item says minilm); retrieval always ranks with bge.
 
     Returns a dict with:
       candidates  the N tools in list order
@@ -165,8 +195,9 @@ def prepare(item, ctx):
       pred, outcome, p_correct  filled in here only for the no-call methods
       padding     for padded items: pad_pids, pad_pos, and the base, target, and padded token counts
     """
-    lst, gold_pos, mfs = build_list(item["qid"], item["gold"], item["N"], item["c"], ctx.neighbors,
-                                    ctx.names, ctx.sim, ctx.idx, filler_seed=item["filler_seed"])
+    neighbors, sim = ctx.lists(item.get("simdef", "bge"))
+    lst, gold_pos, mfs = build_list(item["qid"], item["gold"], item["N"], item["c"], neighbors,
+                                    ctx.names, sim, ctx.idx, filler_seed=item["filler_seed"])
     out = {"candidates": lst, "gold_pos": gold_pos, "max_filler_sim": mfs, "shown": None, "messages": None,
            "shortlist": None, "recall_at_k": None, "pred": None, "outcome": None, "p_correct": None,
            "padding": None}
@@ -180,8 +211,8 @@ def prepare(item, ctx):
         out["shown"] = lst
         if item.get("padded"):
             # The target is the same query's N = 150 list at the same c and filler seed (plan §7)
-            long_list, _, _ = build_list(item["qid"], item["gold"], PAD_TARGET_N, item["c"], ctx.neighbors,
-                                         ctx.names, ctx.sim, ctx.idx, filler_seed=item["filler_seed"])
+            long_list, _, _ = build_list(item["qid"], item["gold"], PAD_TARGET_N, item["c"], neighbors,
+                                         ctx.names, sim, ctx.idx, filler_seed=item["filler_seed"])
             out["messages"], out["padding"] = padded_prompt(
                 item["qid"], item["c"], item["query"], ctx.retriever.query_emb[item["qid"]],
                 lst, long_list, descriptions, ctx.padding())

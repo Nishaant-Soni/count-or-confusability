@@ -13,6 +13,9 @@
 #   filler_seed default 0
 #   padded      true pads each full-list prompt with Wikipedia paragraphs to the length of the same
 #               query's N = 150 prompt (src/padding.py; abl_length, H5); default false
+#   simdef      embedding model for the near neighbors, the top-20 filler exclusion, and
+#               max_filler_sim: bge (default) or minilm (neighbors_alt.json, tool_sims_alt.npy;
+#               abl_simdef). Retrieval always uses bge.
 #   reuse       main experiments whose cells this entry leaves out (cost rule 3); the analysis reads
 #               those cells from the named experiment's results
 #   fresh       true gives every call separate cache keys (same as --fresh), for the run-to-run check
@@ -20,8 +23,6 @@
 #
 # Main and ablation entries use the first 200 test queries (test_200). To extend to test_300 after
 # the Nov 30 review, change limit to 300; completed items are skipped.
-#
-# Still to define: abl_simdef (needs the MiniLM neighbor option in 04_run.py).
 
 pilot:
   models: [qwen]
@@ -167,6 +168,21 @@ abl_seed:
   N: [50, 150]
   c: [0, 4]
   budget_usd: 0.60
+
+# Similarity definition (plan §10; checks the shared-embedding issue for H2): near neighbors, the top-20
+# filler exclusion, and max_filler_sim from MiniLM instead of bge, while retrieval stays bge.
+# The first 100 test queries.
+abl_simdef:
+  models: [qwen]
+  methods: [full_list, retrieve_select]
+  retrievers: [dense]
+  k: [5]
+  simdef: minilm
+  split: test
+  limit: 100
+  N: [50]
+  c: [0, 1, 4]
+  budget_usd: 0.15
 
 # ---- P1 ablations (task 28) ----
 
