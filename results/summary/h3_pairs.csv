@@ -1,0 +1,7 @@
+smaller,larger,quantity,smaller_minus_larger,se,ci_lo,ci_hi
+nano,super,per_doubling_c0,-0.0194,0.0097,-0.0383,-0.0004
+nano,super,c4_penalty,-0.0103,0.0148,-0.0393,0.0188
+nano,ultra,per_doubling_c0,-0.0434,0.0091,-0.0613,-0.0255
+nano,ultra,c4_penalty,-0.0103,0.0165,-0.0425,0.0220
+super,ultra,per_doubling_c0,-0.0240,0.0079,-0.0396,-0.0085
+super,ultra,c4_penalty,-0.0000,0.0131,-0.0257,0.0257

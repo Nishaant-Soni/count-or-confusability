@@ -1,0 +1,5 @@
+model,n,clusters,dropped_rows,fit,per_doubling_c0_without,per_doubling_c0_without_se,per_doubling_c0_with,per_doubling_c0_with_se,max_filler_sim_coef,max_filler_sim_se,max_filler_sim_p,max_filler_sim_ci_lo,max_filler_sim_ci_hi
+nano,5460,195,390,logit,-0.0957,0.0089,-0.0953,0.0091,-0.4007,2.6640,0.8804,-5.6220,4.8207
+qwen,5460,195,390,logit,-0.0315,0.0068,-0.0305,0.0066,-2.0004,3.2396,0.5369,-8.3498,4.3490
+super,5460,195,390,logit,-0.0757,0.0095,-0.0759,0.0095,0.2848,2.8934,0.9216,-5.3862,5.9559
+ultra,3510,195,390,logit,-0.0516,0.0085,-0.0509,0.0083,-1.1156,3.1412,0.7225,-7.2722,5.0410

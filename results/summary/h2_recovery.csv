@@ -1,0 +1,9 @@
+model,fit,quantity,full_list,full_list_se,retrieve_select,retrieve_select_se,rts_minus_full,rts_minus_full_se,rts_minus_full_lo,rts_minus_full_hi,recovered
+nano,logit,count_20_150,-0.3020,0.0300,-0.1485,0.0239,0.1535,0.0331,0.0885,0.2184,0.5082
+nano,logit,confusability_c4,-0.0667,0.0161,-0.0841,0.0175,-0.0174,0.0141,-0.0451,0.0102,-0.2615
+qwen,logit,count_20_150,-0.0950,0.0206,-0.1543,0.0255,-0.0593,0.0255,-0.1092,-0.0094,-0.6241
+qwen,logit,confusability_c4,-0.0574,0.0144,-0.0656,0.0154,-0.0082,0.0077,-0.0233,0.0068,-0.1429
+super,logit,count_20_150,-0.2312,0.0292,-0.1451,0.0243,0.0860,0.0258,0.0354,0.1367,0.3722
+super,logit,confusability_c4,-0.0564,0.0142,-0.0728,0.0147,-0.0164,0.0107,-0.0374,0.0046,-0.2909
+ultra,logit,count_20_150,-0.1516,0.0250,-0.1376,0.0232,0.0140,0.0259,-0.0369,0.0648,0.0923
+ultra,logit,confusability_c4,-0.0564,0.0160,-0.0697,0.0146,-0.0133,0.0116,-0.0360,0.0093,-0.2364

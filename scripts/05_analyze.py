@@ -6,6 +6,13 @@
     python scripts/05_analyze.py --main --exp pilot dev_check   # the same on dev runs, on purpose
     python scripts/05_analyze.py --h2                    # exploratory H2 tables (miss vs selection, oracle vs rts)
     python scripts/05_analyze.py --errors                # error-analysis tables (task 19), same rows as --main
+    python scripts/05_analyze.py --part-a                # task 30 part A: all of the following, in order
+    python scripts/05_analyze.py --covariates            #   pre-registered covariate refits (C(c) x query_margin_4, ...)
+    python scripts/05_analyze.py --h2-prereg             #   H2: recall@k, error split, oracle McNemar (Holm), abl_retriever
+    python scripts/05_analyze.py --h3                    #   H3: size ladder (Nano, Super, Ultra; Qwen alongside)
+    python scripts/05_analyze.py --h4                    #   H4 and H4b from abl_desc (with reused main cells), leakage checks
+    python scripts/05_analyze.py --h5                    #   H5 from abl_length vs unpadded N = 20 and 150
+    python scripts/05_analyze.py --robustness            #   filler seed, abl_simdef, logistic vs linear
     python scripts/05_analyze.py --make-audit nn_spotcheck
     python scripts/05_analyze.py --make-audit mini_audit   # add --force to overwrite an existing sheet
 
@@ -30,7 +37,10 @@ sys.path.insert(0, str(ROOT))
 
 from src.errors import TOP_EXCLUDE, error_tables  # noqa: E402
 from src.figures import h1_forest, h2_error_bars, main_figure  # noqa: E402
-from src.stats import H1_CONTRAST_MISSING, cell_table, h1_regression, h2_by_c, h2_split  # noqa: E402
+from src.stats import H1_CONTRAST_MISSING, N_BOOT, cell_table, h1_regression, h2_by_c, h2_split  # noqa: E402
+from src.task30 import (COVARIATES, _rng, ablation_rows, cells, covariate_refit, did_contrastive_examples,  # noqa: E402
+                        filler_sim_refit, h2_recovery, h3_table, hallucinations_in_padding, holm, leakage_table,
+                        paired, penalty_by_variant, per_query, query_covariates, recall_by_n, retriever_table)
 
 PROCESSED = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
@@ -595,6 +605,407 @@ def error_analysis(df, exps_given=False, out_dir=None):
     print(f"\nwrote errors_*.csv and errors_*_full.csv to {_shown(out_dir)}")
 
 
+# ---------- task 30, part A: covariates and H2 to H5 (the audit rescoring is part B) ----------
+
+def _write(t, name, out_dir=None):
+    out_dir = Path(out_dir) if out_dir else SUMMARY
+    out_dir.mkdir(parents=True, exist_ok=True)
+    t.to_csv(out_dir / name, index=False, float_format="%.4f")
+    return str(_shown(out_dir / name))
+
+
+def _ci(m, lo, hi):
+    return f"{m:+.3f} [{lo:+.3f}, {hi:+.3f}]"
+
+
+def _load_cfgs():
+    with open(ROOT / "configs" / "experiments.yaml") as f:
+        return yaml.safe_load(f)
+
+
+def _load_queries():
+    rows = []
+    for split in ("dev", "test"):
+        with open(PROCESSED / f"queries_{split}.jsonl") as f:
+            rows += [json.loads(line) for line in f]
+    return pd.DataFrame(rows)
+
+
+def _h1_fits(head, rules):
+    """The H1 regression per model on the given rows (the --main fits), keyed by model."""
+    return {model: h1_regression(g, **rules) for model, g in head.groupby("model")}
+
+
+def _ablation(df, exp, label):
+    """An ablation's test-split, headline-set rows with its reused main cells; None (with a message) if it hasn't run."""
+    if exp not in set(df["exp"]):
+        print(f"{label}: no results/{exp}.jsonl.gz yet, so this analysis is skipped")
+        return None
+    rows, reused, missing = ablation_rows(df, exp, _load_cfgs(), PROCESSED)
+    if missing:
+        raise SystemExit(f"{exp}: {missing} of {reused} reused cells are missing from the referenced results "
+                         "(reuse gap); complete those runs first")
+    rows = rows[rows["qid"].map(query_splits()).eq("test")]
+    head = headline(rows)
+    print(f"{label}: {exp}, {len(head)} rows ({reused} reused cells read from {', '.join(_load_cfgs()[exp].get('reuse', [])) or '-'}), "
+          f"{head.qid.nunique()} queries (headline set)")
+    return head
+
+
+def covariate_table():
+    """The pre-registered confusability covariates for every dev and test query (configs/preregistered.yaml)."""
+    tools = load_tools()
+    with open(PROCESSED / "neighbors.json") as f:
+        neighbors = json.load(f)
+    with open(PROCESSED / "query_emb_ids.json") as f:
+        query_ids = json.load(f)
+    return query_covariates(_load_queries(), list(tools), neighbors, np.load(PROCESSED / "query_emb_bge.npy"),
+                            query_ids, np.load(PROCESSED / "tool_emb_bge.npy"), np.load(PROCESSED / "tool_sims.npy"))
+
+
+COVARIATE_SCALE_NOTE = (
+    "The separation rule's |coef| > 10 threshold is scale-dependent: the margins span about -0.13 to 0.24 (SD 0.08),\n"
+    "so a moderate per-SD effect has a raw-unit coefficient above 10 and the rule sends the primary fit to the\n"
+    "linear model without any separation (the logistic fits converge with small SEs). The primary analysis applies\n"
+    "the rule as pre-registered; the sensitivity analysis applies the same thresholds to the covariate standardized\n"
+    "per SD over queries, a reparameterization that leaves the logistic fit and its probability-scale effects unchanged.")
+
+
+def covariate_analysis(df, exps_given=False, out_dir=None):
+    """The pre-registered covariate refits (task 30): C(c) x query_margin_4 (primary), query_margin_1, gold_neighbor_sim,
+    plus plan §11.3's + max_filler_sim check for count. Same rows as --main (headline set).
+
+    Primary: the separation rule exactly as pre-registered (raw covariate units). Sensitivity: the same rule with the
+    covariate standardized per SD over queries (see COVARIATE_SCALE_NOTE). covariate_gaps.csv puts the two
+    probability-scale gaps (c penalty at the covariate's 25th minus 75th percentile) side by side.
+    """
+    _, head, source = main_sets(df, exps_given)
+    rules = load_analysis_rules()
+    cov = covariate_table()
+    data = head.merge(cov[["qid", *COVARIATES]], on="qid", how="left")
+    if data[list(COVARIATES)].isna().any().any():
+        raise SystemExit("some queries have no covariate values (missing embeddings)")
+    terms, effects, filler, gaps = [], [], [], []
+    print("\n==== Covariate refits (pre-registered; separate from the primary H1 model) ====")
+    print(COVARIATE_SCALE_NOTE)
+    for model, g in data.groupby("model"):
+        for covariate in COVARIATES:
+            role = {"query_margin_4": "primary", "query_margin_1": "sensitivity"}.get(covariate, "secondary")
+            per_q = g.drop_duplicates("qid")[covariate]
+            z = g.assign(**{covariate: (g[covariate] - per_q.mean()) / per_q.std()})
+            fits = {"primary (rule as pre-registered)": (covariate_refit(g, covariate, rules), "raw"),
+                    "sensitivity (rule per SD)": (covariate_refit(z, covariate, rules), "per SD")}
+            gap_rows = {}
+            for analysis, (r, units) in fits.items():
+                common = dict(model=model, covariate=covariate, role=role, analysis=analysis, units=units,
+                              fit=r["fit"], fell_back=r["fell_back"], n=r["n"], clusters=r["clusters"])
+                terms.append(r["terms"].assign(**common))
+                effects.append(r["effects"].assign(**common))
+                gap_rows[analysis] = r["effects"][r["effects"]["at"] == "q25 minus q75"].set_index("effect").assign(fit=r["fit"])
+            (pa, p), (sa, s) = gap_rows.items()
+            for effect in p.index:
+                gaps.append({"model": model, "covariate": covariate, "role": role, "effect": effect,
+                             "primary_fit": p.loc[effect, "fit"], "primary_gap": p.loc[effect, "ame"],
+                             "primary_lo": p.loc[effect, "ci_lo"], "primary_hi": p.loc[effect, "ci_hi"],
+                             "sensitivity_fit": s.loc[effect, "fit"], "sensitivity_gap": s.loc[effect, "ame"],
+                             "sensitivity_lo": s.loc[effect, "ci_lo"], "sensitivity_hi": s.loc[effect, "ci_hi"]})
+        f = filler_sim_refit(g, rules)
+        filler.append({"model": model, "n": f["n"], "clusters": f["clusters"], "dropped_rows": f["dropped"],
+                       "fit": f["with"]["fit"], "per_doubling_c0_without": f["without"]["ame"],
+                       "per_doubling_c0_without_se": f["without"]["se"], "per_doubling_c0_with": f["with"]["ame"],
+                       "per_doubling_c0_with_se": f["with"]["se"], **{f"max_filler_sim_{k}": v for k, v in f["coef"].items()}})
+    lead = ["model", "covariate", "role", "analysis", "units", "fit", "fell_back"]
+    gaps = pd.DataFrame(gaps)
+    t = pd.concat(terms)
+    written = [
+        _write(cov, "covariates_per_query.csv", out_dir),
+        _write(t[lead + ["term", "coef", "se", "p", "ci_lo", "ci_hi", "n", "clusters"]], "covariate_terms.csv", out_dir),
+        _write(pd.concat(effects)[lead + ["effect", "at", "covariate_value", "ame", "se", "ci_lo", "ci_hi", "n", "clusters"]],
+               "covariate_effects.csv", out_dir),
+        _write(gaps, "covariate_gaps.csv", out_dir),
+        _write(pd.DataFrame(filler), "covariate_filler_sim.csv", out_dir)]
+    print("\nc penalty at the covariate's 25th minus 75th percentile (probability scale; negative: larger penalty at "
+          "smaller margins), primary vs sensitivity:")
+    show = gaps.assign(primary=[_ci(*v) for v in gaps[["primary_gap", "primary_lo", "primary_hi"]].to_numpy()],
+                       sensitivity=[_ci(*v) for v in gaps[["sensitivity_gap", "sensitivity_lo", "sensitivity_hi"]].to_numpy()])
+    print_table(show[["model", "covariate", "effect", "primary_fit", "primary", "sensitivity_fit", "sensitivity"]])
+    print("\nInteraction terms (prediction: positive C(c)[T.4]:query_margin_4; sensitivity coefficients are per SD):")
+    print_table(t[t["term"].str.startswith("C(c)")][["model", "covariate", "analysis", "fit", "term", "coef", "se", "p"]])
+    print("\nCount effect with and without max_filler_sim (plan §11.3; rows with no filler dropped from both fits):")
+    print_table(pd.DataFrame(filler)[["model", "fit", "dropped_rows", "per_doubling_c0_without", "per_doubling_c0_with",
+                                      "max_filler_sim_coef", "max_filler_sim_p"]])
+    print(f"\n{source}; wrote {', '.join(written)}")
+
+
+def h2_prereg_analysis(df, exps_given=False, out_dir=None):
+    """H2 (task 30): recall@k by N, the miss/selection split with Holm-adjusted McNemar (oracle vs retrieve-then-select),
+    how much of the count and confusability losses retrieval recovers, and abl_retriever's accuracy vs recall."""
+    _, head, source = main_sets(df, exps_given)
+    print("\n==== H2 (pre-registered analysis, task 30) ====")
+    written = []
+    rts = head[(head["method"] == "retrieve_select") & (head["retriever"] == "dense")]
+    recall = recall_by_n(rts, ("h2_recall",))
+    written.append(_write(recall, "h2_recall.csv", out_dir))
+    print("\nDense recall@5 by N and c (one value per query and list; it does not depend on the model):")
+    print_table(recall)
+
+    split = h2_split(head)
+    split["mcnemar_p_holm"] = holm(split["mcnemar_p"].astype(float))
+    by_c = h2_by_c(split)
+    written += [_write(split, "h2_split.csv", out_dir), _write(by_c, "h2_split_by_c.csv", out_dir)]
+    show = split[split["n_paired"] > 0]
+    if len(show):
+        print("\nOracle minus retrieve-then-select (paired, exact McNemar; Holm over the "
+              f"{show['mcnemar_p'].notna().sum()} tests in this table):")
+        print_table(show[["model", "N", "c", "rts_acc", "oracle_acc", "oracle_minus_rts", "ci_lo", "ci_hi",
+                          "only_oracle", "only_rts", "mcnemar_p", "mcnemar_p_holm"]])
+    print("\nError split summed over N > 5 (at N <= 5 the shortlist is the whole list):")
+    print_table(by_c)
+
+    rules = load_analysis_rules()
+    results = _h1_fits(head, rules)
+    fits = {m: (r["fits"][r["primary"]]["fit"], r["fits"][r["primary"]]["logistic"]) for m, r in results.items()}
+    recovery = h2_recovery(fits, {m: r["data"] for m, r in results.items()})
+    written.append(_write(recovery, "h2_recovery.csv", out_dir))
+    print("\nRecovery (primary H1 fit): each effect on full list and on retrieve-then-select, and rts minus full list "
+          "(joint SE); recovered = 1 - rts/full list")
+    print_table(recovery[["model", "fit", "quantity", "full_list", "retrieve_select", "rts_minus_full",
+                          "rts_minus_full_lo", "rts_minus_full_hi", "recovered"]])
+
+    abl = _ablation(df, "abl_retriever", "\nRetriever ablation")
+    if abl is not None:
+        t = retriever_table(abl, ("h2_retriever",))
+        written.append(_write(t, "h2_retriever.csv", out_dir))
+        print_table(t[["retriever", "k", "N", "c", "n", "acc", "recall_at_k", "acc_given_hit", "selection_share"]])
+        r = np.corrcoef(t["recall_at_k"], t["acc"])[0, 1]
+        print(f"correlation of accuracy with recall@k across the {len(t)} cells: {r:.3f}")
+    print(f"\n{source}; wrote {', '.join(written)}")
+
+
+def h3_analysis(df, exps_given=False, out_dir=None):
+    """H3 (task 30): the per-doubling effect at c = 0 and the c = 4 penalty (full list) across Nano, Super, Ultra,
+    with pairwise differences on joint SEs; Qwen alongside, not a size point."""
+    _, head, source = main_sets(df, exps_given)
+    print("\n==== H3 (task 30): size ladder, full list, primary H1 fits ====")
+    per, pairs = h3_table(_h1_fits(head, load_analysis_rules()))
+    written = [_write(per, "h3_models.csv", out_dir), _write(pairs, "h3_pairs.csv", out_dir)]
+    print_table(per[["model", "fit", "size_point", "per_doubling_c0", "per_doubling_c0_lo", "per_doubling_c0_hi",
+                     "c4_penalty", "c4_penalty_lo", "c4_penalty_hi"]])
+    print("\nPairwise, smaller minus larger (negative per-doubling difference: the smaller model loses accuracy faster):")
+    print_table(pairs)
+    print(f"\n{source}; wrote {', '.join(written)}")
+
+
+def _bge_embed_fn():
+    """Embed texts as bge queries (with its retrieval instruction), offline; None if the model isn't cached here."""
+    import os
+
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    try:
+        from sentence_transformers import SentenceTransformer
+
+        from src.embed import MODELS, query_texts
+        model = SentenceTransformer(MODELS["bge"], local_files_only=True)
+    except Exception as err:  # not downloaded on this machine
+        print(f"bge model not available offline ({type(err).__name__}); the max_bge_sim column is left empty")
+        return None
+    return lambda texts: np.asarray(model.encode(query_texts(texts), normalize_embeddings=True, convert_to_numpy=True))
+
+
+def h4_analysis(df, out_dir=None):
+    """H4 and H4b (task 30), from abl_desc plus its reused original-description cells (main_full_qwen)."""
+    print("\n==== H4 and H4b (task 30): description variants, Qwen, full list ====")
+    d = _ablation(df, "abl_desc", "Description ablation")
+    if d is None:
+        return
+    order = {k: i for i, k in enumerate(("terse", "original", "contrastive", "examples"))}
+    acc = cells(d, ["desc", "N", "c"], ("h4_acc",))
+    for value in ("hallucinated", "invalid"):
+        acc[value] = d.groupby(["desc", "N", "c"])[value].mean().to_numpy()
+    acc = acc.sort_values(["N", "c", "desc"], key=lambda s: s.map(order) if s.name == "desc" else s)
+    pen = penalty_by_variant(d, ("h4_penalty",)).sort_values(["N", "desc"], key=lambda s: s.map(order) if s.name == "desc" else s)
+    did = did_contrastive_examples(d, ("h4b_did",))
+    hall = (d.groupby(["desc", "c"]).agg(rows=("hallucinated", "size"), hallucinated=("hallucinated", "sum"),
+                                         rate=("hallucinated", "mean")).reset_index().astype({"hallucinated": int})
+            .sort_values(["c", "desc"], key=lambda s: s.map(order) if s.name == "desc" else s))
+    with open(PROCESSED / "descriptions_examples.json") as f:
+        examples = json.load(f)
+    with open(PROCESSED / "query_emb_ids.json") as f:
+        query_ids = json.load(f)
+    from src.data import overlap
+    raw = ROOT / "data" / "raw" / "all_clean_data.csv"
+    if raw.exists():
+        match = pd.read_csv(raw)["Query"].astype(str).tolist()
+        match_label = f"the {len(match)} MetaTool queries in data/raw/all_clean_data.csv"
+    else:
+        match = None
+        match_label = (f"the {len(_load_queries())} dev and test queries (data/raw/all_clean_data.csv not found; "
+                       "see the README for the pinned MetaTool commit)")
+    leak = leakage_table(examples, _load_queries(), overlap, _bge_embed_fn(), np.load(PROCESSED / "query_emb_bge.npy"),
+                         query_ids, match_queries=match)
+    written = [_write(acc, "h4_accuracy.csv", out_dir), _write(pen, "h4_penalty.csv", out_dir),
+               _write(did, "h4b_did.csv", out_dir), _write(hall, "h4_hallucination.csv", out_dir),
+               _write(leak, "h4_leakage.csv", out_dir)]
+    print("\nAccuracy by description variant:")
+    print_table(acc)
+    print("\nc = 4 penalty (c4 minus c0, paired) by variant, and minus the original's (H4: contrastive/examples above 0, terse below):")
+    print_table(pen)
+    print("\nH4b: (contrastive - examples) at c = 4 minus at c = 0, per query (positive: boundaries help where their look-alikes are listed):")
+    print_table(did)
+    print("\nHallucinated replies by variant and c (N = 20 and 100 pooled):")
+    print_table(hall)
+    has_q = leak[leak["n_queries"] > 0]
+    print(f"\nLeakage: {int(leak['exact_matches'].sum())} of {int(leak['n_examples'].sum())} example requests exactly match "
+          f"one of {match_label} (case and whitespace normalized); {int(leak['exact_matches_study'].sum())} match one of "
+          f"the study's dev and test queries. Per tool with test or dev "
+          f"queries ({len(has_q)}): max word overlap median {has_q['max_word_overlap'].median():.3f}, max "
+          f"{has_q['max_word_overlap'].max():.3f}" + (f"; max bge similarity median {has_q['max_bge_sim'].median():.3f}, max "
+                                                       f"{has_q['max_bge_sim'].max():.3f}" if has_q['max_bge_sim'].notna().any() else ""))
+    print_table(has_q.sort_values("max_word_overlap", ascending=False).head(5)[
+        ["tool", "max_word_overlap", "max_bge_sim", "closest_example", "closest_query"]])
+    print(f"\nwrote {', '.join(written)}")
+
+
+def h5_analysis(df, out_dir=None):
+    """H5 (task 30): padded N = 20 (abl_length) against unpadded N = 20 and N = 150 (main_full_qwen), same queries."""
+    print("\n==== H5 (task 30): prompt length control, Qwen, full list ====")
+    padded = _ablation(df, "abl_length", "Length control")
+    if padded is None:
+        return
+    main = headline(df[(df["exp"] == "main_full_qwen") & df["N"].isin([20, 150]) & df["c"].isin([0, 4])])
+    main = main[main["qid"].map(query_splits()).eq("test") & main["qid"].isin(set(padded["qid"]))]
+    d = pd.concat([padded.assign(cond="padded_20"),
+                   main.assign(cond=np.where(main["N"] == 20, "plain_20", "plain_150"))], ignore_index=True)
+    acc = cells(d, ["cond", "c"], ("h5_acc",))
+    acc["hallucinated"] = d.groupby(["cond", "c"])["hallucinated"].mean().to_numpy()
+    tests = []
+    for c in (0, 4):
+        for a, b in (("padded_20", "plain_150"), ("padded_20", "plain_20")):
+            tests.append({"c": c, "a": a, "b": b, **paired(d, {"cond": a, "c": c}, {"cond": b, "c": c}, ("h5", a, b, c))})
+    tests = pd.DataFrame(tests)
+    tests["mcnemar_p_holm"] = holm(tests["mcnemar_p"])
+    share = []
+    for c in (0, 4):
+        q = {k: per_query(d, {"cond": k, "c": c}) for k in ("plain_20", "padded_20", "plain_150")}
+        shared = q["plain_20"].index.intersection(q["padded_20"].index).intersection(q["plain_150"].index)
+        m = np.column_stack([q[k][shared].to_numpy() for k in ("plain_20", "padded_20", "plain_150")])
+        draws = _rng("h5_share", c).integers(0, len(m), size=(N_BOOT, len(m)))
+        means = m[draws].mean(axis=1)
+        ratio = (means[:, 0] - means[:, 1]) / (means[:, 0] - means[:, 2])
+        point = (m[:, 0].mean() - m[:, 1].mean()) / (m[:, 0].mean() - m[:, 2].mean())
+        lo, hi = np.nanpercentile(ratio, [2.5, 97.5])
+        share.append({"c": c, "n": len(m), "length_share_of_count_effect": point, "ci_lo": lo, "ci_hi": hi})
+    share = pd.DataFrame(share)
+    pad_text = {}
+    with open(PROCESSED / "padding.jsonl") as f:
+        for line in f:
+            p = json.loads(line)
+            pad_text[p["pid"]] = p["text"]
+    hall = hallucinations_in_padding(padded, pad_text)
+    written = [_write(acc, "h5_accuracy.csv", out_dir), _write(tests, "h5_paired.csv", out_dir),
+               _write(share, "h5_length_share.csv", out_dir), _write(hall, "h5_padding_hallucinations.csv", out_dir)]
+    print_table(acc)
+    print("\nPaired differences (a minus b), exact McNemar, Holm over these 4 tests:")
+    print_table(tests[["c", "a", "b", "n", "acc_a", "acc_b", "diff", "ci_lo", "ci_hi", "only_a", "only_b", "mcnemar_p", "mcnemar_p_holm"]])
+    print("\nShare of the N 20 -> 150 drop reproduced by padding N = 20 to N = 150's length ((plain20 - padded20) / (plain20 - plain150)):")
+    print_table(share)
+    print(f"\nHallucinated replies in padded prompts: {len(hall)}; predicted name found in that prompt's padding: "
+          f"{int(hall['in_padding'].sum()) if len(hall) else 0}")
+    if len(hall):
+        print_table(hall)
+    print(f"\nwrote {', '.join(written)}")
+
+
+def robustness_analysis(df, exps_given=False, out_dir=None):
+    """Robustness (task 30): filler seed (abl_seed vs main_full_qwen), similarity definition (abl_simdef vs the bge
+    main runs on the same queries), and each model's logistic vs linear H1 contrast."""
+    print("\n==== Robustness (task 30) ====")
+    written = []
+    test = df[df["qid"].map(query_splits()).eq("test")]
+    seed = headline(test[test["exp"].isin(["abl_seed", "main_full_qwen"]) & test["N"].isin([50, 150]) & test["c"].isin([0, 4])
+                         & (test["method"] == "full_list")])
+    if "abl_seed" in set(seed["exp"]):
+        rows = []
+        for (N, c), g in seed.groupby(["N", "c"]):
+            p = paired(g, {"filler_seed": 1}, {"filler_seed": 0}, ("robust_seed", N, c))
+            a, b = per_query(g, {"filler_seed": 1}), per_query(g, {"filler_seed": 0})
+            shared = a.index.intersection(b.index)
+            rows.append({"N": N, "c": c, **{k.replace("_a", "_seed1").replace("_b", "_seed0"): v for k, v in p.items()},
+                         "agreement": float((a[shared] == b[shared]).mean())})
+        t = pd.DataFrame(rows)
+        written.append(_write(t, "robust_filler_seed.csv", out_dir))
+        print("\nFiller seed: seed 1 (abl_seed) minus seed 0 (main_full_qwen), full list, paired by query:")
+        print_table(t)
+        pen = []
+        for s in (0, 1):
+            g = seed[seed["filler_seed"].astype(str) == str(s)]
+            for N in (50, 150):
+                p = paired(g, {"N": N, "c": 4}, {"N": N, "c": 0}, ("robust_seed_pen", s, N))
+                pen.append({"filler_seed": s, "quantity": f"c = 4 penalty at N = {N}", "diff": p["diff"],
+                            "ci_lo": p["ci_lo"], "ci_hi": p["ci_hi"], "n": p["n"]})
+            p = paired(g, {"N": 150, "c": 0}, {"N": 50, "c": 0}, ("robust_seed_count", s))
+            pen.append({"filler_seed": s, "quantity": "N 50 -> 150 at c = 0", "diff": p["diff"],
+                        "ci_lo": p["ci_lo"], "ci_hi": p["ci_hi"], "n": p["n"]})
+        pen = pd.DataFrame(pen)
+        written.append(_write(pen, "robust_filler_seed_effects.csv", out_dir))
+        print_table(pen)
+    else:
+        print("filler seed: no abl_seed results yet")
+
+    simdef = test[test["exp"] == "abl_simdef"]
+    if len(simdef):
+        qids = set(simdef["qid"])
+        bge = test[test["exp"].isin(["main_full_qwen", "main_rts_qwen"]) & test["qid"].isin(qids) & (test["N"] == 50)
+                   & test["c"].isin(set(simdef["c"]))]
+        both = headline(pd.concat([simdef.assign(def_="minilm"), bge.assign(def_="bge")], ignore_index=True))
+        rows, pens = [], []
+        for (method, c), g in both.groupby(["method", "c"]):
+            p = paired(g, {"def_": "minilm"}, {"def_": "bge"}, ("robust_simdef", method, c))
+            row = {"method": method, "N": 50, "c": c, **{k.replace("_a", "_minilm").replace("_b", "_bge"): v for k, v in p.items()}}
+            if method == "retrieve_select":
+                for k in ("minilm", "bge"):
+                    gk = g[g["def_"] == k].drop_duplicates("qid")
+                    hit = gk["recall_at_k"].astype(float) == 1
+                    wrong = ~gk["correct"].astype(bool)
+                    row[f"recall_{k}"] = float(hit.mean())
+                    row[f"selection_share_{k}"] = float((wrong & hit).sum() / wrong.sum()) if wrong.any() else np.nan
+            rows.append(row)
+        for (method, k), g in both.groupby(["method", "def_"]):
+            for c in sorted(set(g["c"]) - {0}):
+                p = paired(g, {"c": c}, {"c": 0}, ("robust_simdef_pen", method, k, c))
+                pens.append({"method": method, "definition": k, "quantity": f"c = {c} vs 0 at N = 50", "diff": p["diff"],
+                             "ci_lo": p["ci_lo"], "ci_hi": p["ci_hi"], "n": p["n"]})
+        t, pens = pd.DataFrame(rows), pd.DataFrame(pens)
+        written += [_write(t, "robust_simdef.csv", out_dir), _write(pens, "robust_simdef_penalty.csv", out_dir)]
+        print(f"\nSimilarity definition: MiniLM neighbors (abl_simdef) minus bge (main runs), N = 50, the same "
+              f"{both.qid.nunique()} headline queries; retrieval is bge in both:")
+        print_table(t)
+        print_table(pens)
+    else:
+        print("similarity definition: no abl_simdef results yet")
+
+    _, head, source = main_sets(df, exps_given)
+    rows = []
+    for model, r in _h1_fits(head, load_analysis_rules()).items():
+        fl = head[(head["model"] == model) & (head["method"] == "full_list")]
+        raw = {"count_20_150": fl[(fl.N == 150) & (fl.c == 0)].correct.mean() - fl[(fl.N == 20) & (fl.c == 0)].correct.mean(),
+               "confusability_c4": fl[fl.c == 4].correct.mean() - fl[fl.c == 0].correct.mean()}
+        raw["difference"] = raw["count_20_150"] - raw["confusability_c4"]
+        for q in ("count_20_150", "confusability_c4", "difference"):
+            row = {"model": model, "quantity": q, "raw_cells": raw[q]}
+            for fit in ("logit", "lpm"):
+                k = (r["fits"].get(fit) or {}).get("contrast") or {}
+                if q in k:
+                    row.update({fit: k[q]["ame"], f"{fit}_lo": k[q]["ci_lo"], f"{fit}_hi": k[q]["ci_hi"]})
+            row["logit_minus_lpm"] = row.get("logit", np.nan) - row.get("lpm", np.nan)
+            rows.append(row)
+    t = pd.DataFrame(rows)
+    written.append(_write(t, "robust_logit_vs_lpm.csv", out_dir))
+    print("\nH1 contrast, logistic vs linear fit, next to the raw cell differences (full list; raw count = acc(150, c0) - acc(20, c0)):")
+    print_table(t)
+    print(f"\n{source}; wrote {', '.join(written)}")
+
+
 # ---------- main ----------
 
 def main():
@@ -604,6 +1015,13 @@ def main():
     ap.add_argument("--h2", action="store_true",
                     help="exploratory H2 tables on the headline set (the pre-registered H2 analysis is task 30)")
     ap.add_argument("--errors", action="store_true", help="error-analysis tables (task 19), on the --main rows")
+    ap.add_argument("--covariates", action="store_true", help="pre-registered covariate refits (task 30)")
+    ap.add_argument("--h2-prereg", action="store_true", help="the pre-registered H2 analysis (task 30)")
+    ap.add_argument("--h3", action="store_true", help="H3: size ladder (task 30)")
+    ap.add_argument("--h4", action="store_true", help="H4 and H4b: description variants (task 30; needs abl_desc)")
+    ap.add_argument("--h5", action="store_true", help="H5: prompt length control (task 30; needs abl_length)")
+    ap.add_argument("--robustness", action="store_true", help="filler seed, similarity definition, logit vs linear (task 30)")
+    ap.add_argument("--part-a", action="store_true", help="every task 30 part A analysis above, in order")
     ap.add_argument("--make-audit", choices=["nn_spotcheck", "mini_audit"])
     ap.add_argument("--exp", nargs="*", help="limit to these experiments")
     ap.add_argument("--force", action="store_true", help="let --make-audit overwrite an existing sheet")
@@ -629,6 +1047,17 @@ def main():
         return
     if args.errors:
         error_analysis(df, exps_given=bool(args.exp))
+        return
+    part_a = [("covariates", lambda: covariate_analysis(df, bool(args.exp))),
+              ("h2_prereg", lambda: h2_prereg_analysis(df, bool(args.exp))),
+              ("h3", lambda: h3_analysis(df, bool(args.exp))),
+              ("h4", lambda: h4_analysis(df)),
+              ("h5", lambda: h5_analysis(df)),
+              ("robustness", lambda: robustness_analysis(df, bool(args.exp)))]
+    chosen = [run for name, run in part_a if args.part_a or getattr(args, name)]
+    if chosen:
+        for run in chosen:
+            run()
         return
 
     SUMMARY.mkdir(parents=True, exist_ok=True)
