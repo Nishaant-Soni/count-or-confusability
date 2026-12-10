@@ -1,0 +1,25 @@
+[
+ {
+  "started": "2026-12-09T15:04:57+00:00",
+  "status": "complete",
+  "new_calls": 400,
+  "spent_usd": 0.212122,
+  "models": [
+   {
+    "id": "qwen/qwen3.8-flash",
+    "pinned_provider": "Alibaba",
+    "endpoints": [
+     {
+      "provider": "Alibaba",
+      "snapshot": "qwen/qwen3.8-flash-20260826",
+      "tag": "alibaba",
+      "quantization": "unknown",
+      "price_in": 0.113,
+      "price_out": 0.382
+     }
+    ]
+   }
+  ],
+  "ended": "2026-12-09T15:13:39+00:00"
+ }
+]
