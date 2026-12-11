@@ -208,7 +208,7 @@ def h2_error_bars(by_c, path, cs=(0, 4), subtitle=None):
                     xycoords=("data", "axes fraction"), ha="center", va="top", fontsize=8, color=TEXT)
     ax.set_ylim(0, t["rts_errors"].max() * 1.22)
     ax.set_ylabel("Retrieve-then-select errors, N = 20 to 150 (count)", fontsize=8, color=TEXT_SECONDARY)
-    ax.set_title("EXPLORATORY (the pre-registered H2 analysis is task 30)", fontsize=9, color=TEXT, loc="left")
+    ax.set_title("Retrieve-then-select errors: retrieval misses vs. selection errors", fontsize=9, color=TEXT, loc="left")
     fig.legend(loc="outside lower center", ncol=2, frameon=False, fontsize=8, labelcolor=TEXT)
     if subtitle:
         fig.suptitle(textwrap.fill(subtitle, 90), fontsize=9, color=TEXT_SECONDARY, x=0.01, ha="left")
