@@ -17,9 +17,11 @@
     Each part A table that depends on the query set also gets a full-set copy, <name>_full.csv.
     python scripts/05_analyze.py --make-audit nn_spotcheck
     python scripts/05_analyze.py --make-audit mini_audit   # add --force to overwrite an existing sheet
+    python scripts/05_analyze.py --make-audit ambiguity    # task 29: 150 errors at c = 4, blind sheet plus key
 
 Reads results/*.jsonl.gz only (no API calls) and writes to results/summary/ and audits/.
 Audit sheets are written as audits/<name>.csv; fill in a copy saved as audits/<name>_filled.csv.
+The ambiguity sheet is labelled by two raters, each in their own copy, audits/ambiguity_filled_<rater>.csv.
 """
 
 import argparse
@@ -53,6 +55,16 @@ AUDIT_SEED = 0
 MINI_AUDIT_EXPS = ("pilot", "dev_check")
 MINI_AUDIT_SIZE = 30
 MINI_AUDIT_THRESHOLD = 0.25  # plan §11: at most about a quarter valid alternatives
+# Task 29 (ambiguity audit), the rule agreed on Dec 9-10: wrong full-list answers at c = 4 in the main
+# runs, headline set, one item per distinct (qid, gold, pred) mistake; 30 items per N, drawn in N order,
+# skipping mistakes already drawn at a smaller N.
+AMBIGUITY_EXPS = ("main_full_qwen", "ladder_full", "ladder_ultra")
+AMBIGUITY_NS = (5, 20, 50, 100, 150)
+AMBIGUITY_PER_N = 30
+PAIR = ["qid", "gold", "pred"]
+# What raters see. Models, N and the neighbor rank go to the key file only, so labels are blind to them.
+AMBIGUITY_SHEET_COLS = ["qid", "query", "gold", "gold_description", "pred", "pred_description",
+                        "valid_alternative", "notes"]
 CHECK_EXPS = ("pilot", "dev_check")
 COND_EXTRA = ["retriever", "k", "desc", "padded", "filler_seed", "simdef"]
 PREREGISTERED = ROOT / "configs" / "preregistered.yaml"
@@ -551,6 +563,71 @@ def make_mini_audit(df):
     return rows
 
 
+def ambiguity_errors(df):
+    """The task 29 pool: wrong full-list answers at c = 4 in AMBIGUITY_EXPS, after the --main input rules.
+
+    main_sets applies the same steps as --main (test split, deduplicated cells, main conditions, and the
+    headline set without the pre-registered web-search gold tools). Answers that pick a web-search tool
+    stay in, so their valid-alternative rate can be reported separately.
+    """
+    missing = sorted(set(AMBIGUITY_EXPS) - set(df["exp"]))
+    if missing:
+        raise SystemExit(f"no results for {', '.join(missing)}")
+    _, head, _ = main_sets(df[df["exp"].isin(AMBIGUITY_EXPS)], exps_given=False)
+    return head[(head["method"] == "full_list") & (head["c"] == 4) & (head["outcome"] == "wrong")]
+
+
+def draw_ambiguity(errs, per_n=AMBIGUITY_PER_N, seed=AUDIT_SEED, ns=AMBIGUITY_NS):
+    """Stratified by N with no repeats: per_n distinct mistakes at each N in ns, in order.
+
+    A mistake already drawn at a smaller N is skipped, since the same mistake often recurs at several N.
+    Each N's pool is sorted before sampling, so the draw depends only on the results and the seed.
+    Returns the drawn (qid, gold, pred) pairs with the N they were drawn at (drawn_at_N).
+    """
+    taken, parts = set(), []
+    for n in ns:
+        pool = errs.loc[errs["N"] == n, PAIR].drop_duplicates().sort_values(PAIR)
+        pool = pool[[p not in taken for p in pool.itertuples(index=False, name=None)]].reset_index(drop=True)
+        if len(pool) < per_n:
+            print(f"  only {len(pool)} new mistakes at N = {n} (wanted {per_n}); taking all of them")
+        pick = pool.sample(n=min(per_n, len(pool)), random_state=seed)
+        taken |= set(pick.itertuples(index=False, name=None))
+        parts.append(pick.assign(drawn_at_N=n))
+    return pd.concat(parts, ignore_index=True)
+
+
+def make_ambiguity_audit(df):
+    """Task 29: the blind rater sheet and its key, as two lists of rows in the same (shuffled) order."""
+    tools = load_tools()
+    with open(PROCESSED / "neighbors.json") as f:
+        neighbors = json.load(f)
+    queries = _load_queries().set_index("qid")["query"]
+    web = load_excluded_gold()
+    errs = ambiguity_errors(df)
+    pool = errs.drop_duplicates(PAIR)
+    drawn = draw_ambiguity(errs).sample(frac=1, random_state=AUDIT_SEED)  # shuffle, so N order is hidden
+    # Every error row of a drawn mistake (any model, any N) is covered by its one label.
+    made = (errs.groupby(PAIR)
+            .agg(models=("model", lambda m: ",".join(sorted(set(m)))),
+                 Ns=("N", lambda n: ",".join(str(v) for v in sorted(set(n)))),
+                 n_rows=("model", "size"))
+            .reset_index())
+    drawn = drawn.merge(made, on=PAIR, how="left", validate="one_to_one")
+    sheet, key = [], []
+    for e in drawn.itertuples(index=False):
+        sheet.append({"qid": e.qid, "query": queries.get(e.qid, ""), "gold": e.gold,
+                      "gold_description": tools[e.gold], "pred": e.pred,
+                      "pred_description": tools.get(e.pred, ""), "valid_alternative": "", "notes": ""})
+        rank = neighbors[e.gold].index(e.pred) + 1 if e.pred in neighbors[e.gold] else None
+        key.append({"qid": e.qid, "gold": e.gold, "pred": e.pred, "drawn_at_N": e.drawn_at_N, "Ns": e.Ns,
+                    "models": e.models, "n_rows": e.n_rows, "pred_neighbor_rank": rank,
+                    "pred_web_search": "yes" if e.pred in web else "no"})
+    n_web = int(pool["pred"].isin(web).sum())
+    print(f"{len(pool)} distinct mistakes at c = 4 ({len(errs)} error rows; {n_web} pick a web-search tool); "
+          f"sampled {len(sheet)}: " + ", ".join(f"N = {n}: {(drawn.drawn_at_N == n).sum()}" for n in AMBIGUITY_NS))
+    return sheet, key
+
+
 def refuse_overwrite(name, force):
     """Stop before building a sheet that would replace one already on disk (it may be half filled in)."""
     path = AUDITS / f"{name}.csv"
@@ -558,14 +635,15 @@ def refuse_overwrite(name, force):
         raise SystemExit(f"{path.relative_to(ROOT)} already exists; pass --force to overwrite it")
 
 
-def write_sheet(name, rows):
+def write_sheet(name, rows, note=None):
     AUDITS.mkdir(exist_ok=True)
     path = AUDITS / f"{name}.csv"
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    print(f"wrote {path.relative_to(ROOT)} ({len(rows)} rows); save the filled copy as audits/{name}_filled.csv")
+    print(f"wrote {path.relative_to(ROOT)} ({len(rows)} rows); "
+          + (note or f"save the filled copy as audits/{name}_filled.csv"))
 
 
 # ---------- error analysis (task 19) ----------
@@ -1145,19 +1223,26 @@ def main():
     ap.add_argument("--robustness", action="store_true", help="filler seed, similarity definition, logit vs linear (task 30)")
     ap.add_argument("--paired", action="store_true", help="plan §11.6: McNemar tests for the main figure (task 30)")
     ap.add_argument("--part-a", action="store_true", help="every task 30 part A analysis above, in order")
-    ap.add_argument("--make-audit", choices=["nn_spotcheck", "mini_audit"])
+    ap.add_argument("--make-audit", choices=["nn_spotcheck", "mini_audit", "ambiguity"])
     ap.add_argument("--exp", nargs="*", help="limit to these experiments")
     ap.add_argument("--force", action="store_true", help="let --make-audit overwrite an existing sheet")
     args = ap.parse_args()
 
     if args.make_audit:
         refuse_overwrite(args.make_audit, args.force)
+    if args.make_audit == "ambiguity":
+        refuse_overwrite("ambiguity_key", args.force)
     if args.make_audit == "nn_spotcheck":
         write_sheet("nn_spotcheck", make_nn_spotcheck())
         return
     df = load_results(args.exp)
     if args.make_audit == "mini_audit":
         write_sheet("mini_audit", make_mini_audit(df))
+        return
+    if args.make_audit == "ambiguity":
+        sheet, key = make_ambiguity_audit(df)
+        write_sheet("ambiguity", sheet, "each rater fills their own copy, audits/ambiguity_filled_<rater>.csv")
+        write_sheet("ambiguity_key", key, "models, N and neighbor rank for the analysis; raters don't open it")
         return
     if args.checks:
         checks(df)
