@@ -1,0 +1,67 @@
+model,covariate,role,analysis,units,fit,fell_back,term,coef,se,p,ci_lo,ci_hi,n,clusters
+nano,query_margin_4,primary,primary (rule as pre-registered),raw,lpm,True,query_margin_4,1.9865,0.2075,0.0000,1.5797,2.3932,6000,200
+nano,query_margin_4,primary,primary (rule as pre-registered),raw,lpm,True,C(c)[T.1]:query_margin_4,0.6408,0.1594,0.0001,0.3284,0.9532,6000,200
+nano,query_margin_4,primary,primary (rule as pre-registered),raw,lpm,True,C(c)[T.4]:query_margin_4,0.8227,0.1727,0.0000,0.4842,1.1612,6000,200
+nano,query_margin_4,primary,sensitivity (rule per SD),per SD,logit,False,query_margin_4,1.4333,0.1595,0.0000,1.1206,1.7460,6000,200
+nano,query_margin_4,primary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.1]:query_margin_4,0.1946,0.1320,0.1403,-0.0641,0.4532,6000,200
+nano,query_margin_4,primary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.4]:query_margin_4,0.2447,0.1508,0.1046,-0.0508,0.5402,6000,200
+nano,query_margin_1,sensitivity,primary (rule as pre-registered),raw,lpm,True,query_margin_1,1.8152,0.2149,0.0000,1.3940,2.2364,6000,200
+nano,query_margin_1,sensitivity,primary (rule as pre-registered),raw,lpm,True,C(c)[T.1]:query_margin_1,0.8408,0.1777,0.0000,0.4925,1.1891,6000,200
+nano,query_margin_1,sensitivity,primary (rule as pre-registered),raw,lpm,True,C(c)[T.4]:query_margin_1,0.8027,0.1865,0.0000,0.4371,1.1682,6000,200
+nano,query_margin_1,sensitivity,sensitivity (rule per SD),per SD,logit,False,query_margin_1,1.2433,0.1550,0.0000,0.9395,1.5472,6000,200
+nano,query_margin_1,sensitivity,sensitivity (rule per SD),per SD,logit,False,C(c)[T.1]:query_margin_1,0.4421,0.1288,0.0006,0.1896,0.6945,6000,200
+nano,query_margin_1,sensitivity,sensitivity (rule per SD),per SD,logit,False,C(c)[T.4]:query_margin_1,0.2566,0.1502,0.0876,-0.0378,0.5509,6000,200
+nano,gold_neighbor_sim,secondary,primary (rule as pre-registered),raw,logit,False,gold_neighbor_sim,-3.0235,2.7326,0.2685,-8.3793,2.3322,6000,200
+nano,gold_neighbor_sim,secondary,primary (rule as pre-registered),raw,logit,False,C(c)[T.1]:gold_neighbor_sim,-0.3034,1.6432,0.8535,-3.5241,2.9173,6000,200
+nano,gold_neighbor_sim,secondary,primary (rule as pre-registered),raw,logit,False,C(c)[T.4]:gold_neighbor_sim,1.1295,2.0919,0.5892,-2.9706,5.2295,6000,200
+nano,gold_neighbor_sim,secondary,sensitivity (rule per SD),per SD,logit,False,gold_neighbor_sim,-0.1364,0.1233,0.2685,-0.3782,0.1053,6000,200
+nano,gold_neighbor_sim,secondary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.1]:gold_neighbor_sim,-0.0137,0.0742,0.8535,-0.1590,0.1317,6000,200
+nano,gold_neighbor_sim,secondary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.4]:gold_neighbor_sim,0.0510,0.0944,0.5892,-0.1341,0.2360,6000,200
+qwen,query_margin_4,primary,primary (rule as pre-registered),raw,lpm,True,query_margin_4,1.4742,0.1858,0.0000,1.1101,1.8382,6000,200
+qwen,query_margin_4,primary,primary (rule as pre-registered),raw,lpm,True,C(c)[T.1]:query_margin_4,0.7029,0.1641,0.0000,0.3812,1.0245,6000,200
+qwen,query_margin_4,primary,primary (rule as pre-registered),raw,lpm,True,C(c)[T.4]:query_margin_4,0.8582,0.1820,0.0000,0.5014,1.2150,6000,200
+qwen,query_margin_4,primary,sensitivity (rule per SD),per SD,logit,False,query_margin_4,1.8434,0.2359,0.0000,1.3810,2.3058,6000,200
+qwen,query_margin_4,primary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.1]:query_margin_4,0.1478,0.1851,0.4246,-0.2150,0.5106,6000,200
+qwen,query_margin_4,primary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.4]:query_margin_4,0.2759,0.2181,0.2057,-0.1515,0.7034,6000,200
+qwen,query_margin_1,sensitivity,primary (rule as pre-registered),raw,lpm,True,query_margin_1,1.3696,0.1887,0.0000,0.9998,1.7393,6000,200
+qwen,query_margin_1,sensitivity,primary (rule as pre-registered),raw,lpm,True,C(c)[T.1]:query_margin_1,0.8769,0.1901,0.0000,0.5044,1.2494,6000,200
+qwen,query_margin_1,sensitivity,primary (rule as pre-registered),raw,lpm,True,C(c)[T.4]:query_margin_1,0.9633,0.2031,0.0000,0.5651,1.3614,6000,200
+qwen,query_margin_1,sensitivity,sensitivity (rule per SD),per SD,logit,False,query_margin_1,1.5269,0.2096,0.0000,1.1161,1.9377,6000,200
+qwen,query_margin_1,sensitivity,sensitivity (rule per SD),per SD,logit,False,C(c)[T.1]:query_margin_1,0.5189,0.1779,0.0035,0.1703,0.8676,6000,200
+qwen,query_margin_1,sensitivity,sensitivity (rule per SD),per SD,logit,False,C(c)[T.4]:query_margin_1,0.5135,0.2160,0.0174,0.0902,0.9369,6000,200
+qwen,gold_neighbor_sim,secondary,primary (rule as pre-registered),raw,logit,False,gold_neighbor_sim,-2.4089,3.1084,0.4384,-8.5013,3.6835,6000,200
+qwen,gold_neighbor_sim,secondary,primary (rule as pre-registered),raw,logit,False,C(c)[T.1]:gold_neighbor_sim,-3.1123,2.5107,0.2151,-8.0333,1.8087,6000,200
+qwen,gold_neighbor_sim,secondary,primary (rule as pre-registered),raw,logit,False,C(c)[T.4]:gold_neighbor_sim,-3.0277,2.5957,0.2434,-8.1152,2.0598,6000,200
+qwen,gold_neighbor_sim,secondary,sensitivity (rule per SD),per SD,logit,False,gold_neighbor_sim,-0.1087,0.1403,0.4384,-0.3837,0.1662,6000,200
+qwen,gold_neighbor_sim,secondary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.1]:gold_neighbor_sim,-0.1405,0.1133,0.2151,-0.3625,0.0816,6000,200
+qwen,gold_neighbor_sim,secondary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.4]:gold_neighbor_sim,-0.1366,0.1171,0.2434,-0.3662,0.0930,6000,200
+super,query_margin_4,primary,primary (rule as pre-registered),raw,lpm,True,query_margin_4,1.8022,0.1998,0.0000,1.4105,2.1939,6000,200
+super,query_margin_4,primary,primary (rule as pre-registered),raw,lpm,True,C(c)[T.1]:query_margin_4,0.5372,0.1468,0.0003,0.2495,0.8249,6000,200
+super,query_margin_4,primary,primary (rule as pre-registered),raw,lpm,True,C(c)[T.4]:query_margin_4,0.7342,0.1572,0.0000,0.4261,1.0423,6000,200
+super,query_margin_4,primary,sensitivity (rule per SD),per SD,logit,False,query_margin_4,1.7474,0.1960,0.0000,1.3632,2.1315,6000,200
+super,query_margin_4,primary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.1]:query_margin_4,0.1181,0.1481,0.4250,-0.1721,0.4083,6000,200
+super,query_margin_4,primary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.4]:query_margin_4,0.0774,0.1726,0.6540,-0.2609,0.4157,6000,200
+super,query_margin_1,sensitivity,primary (rule as pre-registered),raw,lpm,True,query_margin_1,1.7115,0.2010,0.0000,1.3176,2.1054,6000,200
+super,query_margin_1,sensitivity,primary (rule as pre-registered),raw,lpm,True,C(c)[T.1]:query_margin_1,0.6709,0.1688,0.0001,0.3400,1.0017,6000,200
+super,query_margin_1,sensitivity,primary (rule as pre-registered),raw,lpm,True,C(c)[T.4]:query_margin_1,0.7337,0.1790,0.0000,0.3829,1.0845,6000,200
+super,query_margin_1,sensitivity,sensitivity (rule per SD),per SD,logit,False,query_margin_1,1.5479,0.1885,0.0000,1.1785,1.9173,6000,200
+super,query_margin_1,sensitivity,sensitivity (rule per SD),per SD,logit,False,C(c)[T.1]:query_margin_1,0.3493,0.1523,0.0218,0.0508,0.6477,6000,200
+super,query_margin_1,sensitivity,sensitivity (rule per SD),per SD,logit,False,C(c)[T.4]:query_margin_1,0.1340,0.1775,0.4505,-0.2140,0.4819,6000,200
+super,gold_neighbor_sim,secondary,primary (rule as pre-registered),raw,logit,False,gold_neighbor_sim,-2.4123,2.9594,0.4150,-8.2127,3.3880,6000,200
+super,gold_neighbor_sim,secondary,primary (rule as pre-registered),raw,logit,False,C(c)[T.1]:gold_neighbor_sim,0.0904,1.5842,0.9545,-3.0146,3.1954,6000,200
+super,gold_neighbor_sim,secondary,primary (rule as pre-registered),raw,logit,False,C(c)[T.4]:gold_neighbor_sim,0.8058,2.0552,0.6950,-3.2222,4.8338,6000,200
+super,gold_neighbor_sim,secondary,sensitivity (rule per SD),per SD,logit,False,gold_neighbor_sim,-0.1089,0.1336,0.4150,-0.3706,0.1529,6000,200
+super,gold_neighbor_sim,secondary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.1]:gold_neighbor_sim,0.0041,0.0715,0.9545,-0.1360,0.1442,6000,200
+super,gold_neighbor_sim,secondary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.4]:gold_neighbor_sim,0.0364,0.0927,0.6950,-0.1454,0.2181,6000,200
+ultra,query_margin_4,primary,primary (rule as pre-registered),raw,lpm,True,query_margin_4,1.6278,0.2017,0.0000,1.2325,2.0232,4000,200
+ultra,query_margin_4,primary,primary (rule as pre-registered),raw,lpm,True,C(c)[T.4]:query_margin_4,0.7471,0.1858,0.0001,0.3829,1.1113,4000,200
+ultra,query_margin_4,primary,sensitivity (rule per SD),per SD,logit,False,query_margin_4,1.8057,0.2255,0.0000,1.3637,2.2478,4000,200
+ultra,query_margin_4,primary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.4]:query_margin_4,0.0671,0.2186,0.7588,-0.3614,0.4956,4000,200
+ultra,query_margin_1,sensitivity,primary (rule as pre-registered),raw,lpm,True,query_margin_1,1.5466,0.2016,0.0000,1.1515,1.9418,4000,200
+ultra,query_margin_1,sensitivity,primary (rule as pre-registered),raw,lpm,True,C(c)[T.4]:query_margin_1,0.7768,0.2028,0.0001,0.3793,1.1743,4000,200
+ultra,query_margin_1,sensitivity,sensitivity (rule per SD),per SD,logit,False,query_margin_1,1.5709,0.1973,0.0000,1.1843,1.9576,4000,200
+ultra,query_margin_1,sensitivity,sensitivity (rule per SD),per SD,logit,False,C(c)[T.4]:query_margin_1,0.1775,0.2159,0.4108,-0.2456,0.6006,4000,200
+ultra,gold_neighbor_sim,secondary,primary (rule as pre-registered),raw,logit,False,gold_neighbor_sim,-3.0670,3.1102,0.3241,-9.1629,3.0289,4000,200
+ultra,gold_neighbor_sim,secondary,primary (rule as pre-registered),raw,logit,False,C(c)[T.4]:gold_neighbor_sim,-1.1911,2.3249,0.6084,-5.7477,3.3656,4000,200
+ultra,gold_neighbor_sim,secondary,sensitivity (rule per SD),per SD,logit,False,gold_neighbor_sim,-0.1384,0.1404,0.3241,-0.4135,0.1367,4000,200
+ultra,gold_neighbor_sim,secondary,sensitivity (rule per SD),per SD,logit,False,C(c)[T.4]:gold_neighbor_sim,-0.0538,0.1049,0.6084,-0.2594,0.1519,4000,200

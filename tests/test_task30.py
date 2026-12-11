@@ -209,3 +209,55 @@ def test_leakage_exact_matches_use_the_full_query_list_when_given():
     study = pd.DataFrame({"qid": ["q1"], "query": ["Teach me chess openings"], "tool": ["chess"]})
     t = leakage_table({"chess": desc}, study, lambda a, b: 0.0, match_queries=["who is  WINNING?", "other"])
     assert t.iloc[0].exact_matches == 1 and t.iloc[0].exact_matches_study == 0
+
+
+def _analyze_module():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "05_analyze.py"
+    spec = importlib.util.spec_from_file_location("analyze_05", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_write_names_full_set_copies_skips_set_independent_tables_and_snaps_zeros(tmp_path, monkeypatch):
+    a = _analyze_module()
+    t = pd.DataFrame({"x": [-1e-6, 0.25, -0.5]})
+    a._write(t, "tab.csv", tmp_path)
+    assert pd.read_csv(tmp_path / "tab.csv")["x"].tolist() == [0.0, 0.25, -0.5]
+    assert "-0.0000" not in (tmp_path / "tab.csv").read_text()
+    monkeypatch.setitem(a._SET, "full", True)
+    a._write(t, "tab.csv", tmp_path)
+    assert a._write(t, "h4_leakage.csv", tmp_path) is None
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["tab.csv", "tab_full.csv"]
+
+
+def test_paired_tests_cover_the_main_figure_and_holm_over_the_whole_table(tmp_path, monkeypatch):
+    a = _analyze_module()
+    d = _rows(n_q=40, models=("m1", "m2"), cs=(0, 1, 4))
+    monkeypatch.setattr(a, "_main_set", lambda df, exps_given: (d, "synthetic"))
+    a.paired_tests_analysis(d, out_dir=tmp_path)
+    t = pd.read_csv(tmp_path / "paired_tests.csv")
+    # per model: 4 N x 2 c-contrasts on full list, plus 4 N x 3 c method contrasts
+    assert len(t) == 2 * (4 * 2 + 4 * 3)
+    assert np.allclose(t["mcnemar_p_holm"], holm(t["mcnemar_p"].to_numpy()), atol=1e-4)
+    assert (t["n"] == 40).all()
+
+
+def test_stratum_cut_reproduces_the_stored_strata_and_variant_strata_use_it():
+    import json
+    from pathlib import Path
+
+    from src.data import overlap
+    from src.task30 import STRATUM_CUT, stratum_of, variant_strata
+
+    root = Path(__file__).resolve().parents[1] / "data" / "processed"
+    rows = [json.loads(line) for s in ("dev", "test") for line in open(root / f"queries_{s}.jsonl")]
+    assert all(stratum_of(r["overlap"]) == r["stratum"] for r in rows)
+    q = pd.DataFrame({"qid": ["a", "b", "c"], "query": ["book a flight", "book a flight", "x"], "tool": ["T", "U", "T"]})
+    desc = {"T": "book flights and hotels", "U": "book a flight now"}  # Jaccard 1/4 and 2/3 -> high; "x" -> low
+    assert STRATUM_CUT == pytest.approx(1 / 12)
+    assert variant_strata(q, desc, overlap) == {"a": "high", "b": "high", "c": "low"}
+    assert stratum_of(1 / 12) == "mid" and stratum_of(0.09) == "high"

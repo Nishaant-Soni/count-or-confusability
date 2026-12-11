@@ -1,0 +1,9 @@
+method,definition,quantity,diff,ci_lo,ci_hi,n
+full_list,bge,c = 1 vs 0 at N = 50,-0.0100,-0.0602,0.0400,100
+full_list,bge,c = 4 vs 0 at N = 50,-0.0200,-0.0700,0.0400,100
+full_list,minilm,c = 1 vs 0 at N = 50,-0.0500,-0.1000,0.0000,100
+full_list,minilm,c = 4 vs 0 at N = 50,-0.0600,-0.1100,-0.0200,100
+retrieve_select,bge,c = 1 vs 0 at N = 50,-0.0800,-0.1400,-0.0200,100
+retrieve_select,bge,c = 4 vs 0 at N = 50,-0.0600,-0.1100,-0.0100,100
+retrieve_select,minilm,c = 1 vs 0 at N = 50,-0.0500,-0.1000,-0.0100,100
+retrieve_select,minilm,c = 4 vs 0 at N = 50,-0.0900,-0.1500,-0.0300,100

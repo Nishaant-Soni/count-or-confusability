@@ -1,0 +1,9 @@
+desc,c,rows,hallucinated,rate
+terse,0,400,1,0.0025
+original,0,400,1,0.0025
+contrastive,0,400,10,0.0250
+examples,0,400,1,0.0025
+terse,4,400,0,0.0000
+original,4,400,0,0.0000
+contrastive,4,400,1,0.0025
+examples,4,400,0,0.0000

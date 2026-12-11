@@ -377,6 +377,23 @@ def did_contrastive_examples(d, key, n_boot=N_BOOT):
     return pd.DataFrame(rows)
 
 
+# The strata's mid/high cut: the median nonzero overlap over MetaTool's 20,539-query pool (scripts/01_prepare_data.py),
+# which is 1/12. It is stored only implicitly in the queries' strata; h4_analysis checks it reproduces them.
+STRATUM_CUT = 1 / 12
+
+
+def stratum_of(o, cut=STRATUM_CUT):
+    return "low" if o == 0 else "mid" if o <= cut + 1e-12 else "high"
+
+
+def variant_strata(queries, descriptions, overlap_fn, cut=STRATUM_CUT):
+    """H4b secondary: each query's stratum from its overlap with the gold tool's description in one variant.
+
+    `queries` has columns qid, query, tool; returns {qid: stratum} with the same cut-points as the strata.
+    """
+    return {r.qid: stratum_of(overlap_fn(r.query, descriptions[r.tool]), cut) for r in queries.itertuples()}
+
+
 EXAMPLES_RE = re.compile(r"Example requests?:\s*(.*)$", re.S)
 
 
