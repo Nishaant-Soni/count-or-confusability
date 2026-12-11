@@ -247,7 +247,7 @@ def main_analysis(df, exps_given=False):
     cells = cell_table(head, "correct", ["model", "method", "N", "c"])
     cells.to_csv(SUMMARY / "main_cells.csv", index=False, float_format="%.4f")
     main_figure(cells, SUMMARY / "main_figure.png",
-                subtitle=f"{source}, {head.qid.nunique()} queries (headline set)")
+                subtitle=f"{head.qid.nunique()} {source.split(':')[0]} queries (headline set)")
     print_table(cells)
     print(f"wrote {_shown(SUMMARY / 'main_cells.csv')} and {_shown(SUMMARY / 'main_figure.png')}")
 
@@ -316,7 +316,7 @@ def h2_analysis(df, exps_given=False):
     split.to_csv(SUMMARY / "h2_exploratory.csv", index=False, float_format="%.4f")
     by_c.to_csv(SUMMARY / "h2_exploratory_by_c.csv", index=False, float_format="%.4f")
     h2_error_bars(by_c, SUMMARY / "h2_exploratory_errors.png",
-                  subtitle=f"{source}, {head.qid.nunique()} queries (headline set)")
+                  subtitle=f"{head.qid.nunique()} {source.split(':')[0]} queries (headline set)")
     show = split.drop(columns=["n_paired"]).rename(columns={"retrieval_misses": "misses", "selection_errors": "selections",
                                                             "selection_share": "sel_share", "oracle_minus_rts": "orc-rts"})
     for model, t in show.groupby("model", sort=False):

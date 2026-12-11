@@ -29,13 +29,13 @@ def test_forest_plot_leaves_out_models_without_the_full_contrast(tmp_path, monke
     assert (tmp_path / "forest.png").stat().st_size > 0
 
 
-def test_h2_error_bars_are_titled_exploratory(tmp_path, monkeypatch):
+def test_h2_error_bars_title(tmp_path, monkeypatch):
     titles = []
     monkeypatch.setattr(figures.plt.Axes, "set_title", lambda self, t, **kw: titles.append(t))
     by_c = pd.DataFrame([{"model": m, "c": c, "rts_errors": 10, "retrieval_misses": 7, "selection_errors": 3,
                           "selection_share": 0.3} for m in ("nano", "qwen") for c in (0, 1, 4)])
     figures.h2_error_bars(by_c, tmp_path / "bars.png")
-    assert any(t.startswith("EXPLORATORY") for t in titles)
+    assert "Retrieve-then-select errors: retrieval misses vs. selection errors" in titles
     assert (tmp_path / "bars.png").stat().st_size > 0
 
 
