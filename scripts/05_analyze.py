@@ -853,8 +853,13 @@ def _bge_embed_fn():
 
 
 def h4b_variant_strata(d):
-    """H4b by per-variant overlap strata (secondary): the DiD with strata from the overlap of each query with the
-    contrastive, then the examples, description of its gold tool, using the strata's own cut-point."""
+    """H4b by per-variant overlap strata (primary): the DiD with strata from the overlap of each query with the
+    contrastive, then the examples, description of its gold tool, using the strata's own cut-point.
+
+    Primary because the plans say H4b is reported "by query-to-description word overlap computed per variant"
+    (implementation plan §11.4; added to both plans on Nov 24, before v1-frozen and before abl_desc ran on Dec 9):
+    MetaTool's queries were generated from the original descriptions, and the examples text could paraphrase
+    them. h4b_did.csv, with the stored original-description strata, is the secondary table."""
     from src.data import overlap
     from src.task30 import stratum_of, variant_strata
     q = _load_queries()
@@ -913,11 +918,12 @@ def h4_analysis(df, out_dir=None):
     print_table(acc)
     print("\nc = 4 penalty (c4 minus c0, paired) by variant, and minus the original's (H4: contrastive/examples above 0, terse below):")
     print_table(pen)
-    print("\nH4b: (contrastive - examples) at c = 4 minus at c = 0, per query (positive: boundaries help where their look-alikes are listed):")
-    print_table(did)
-    print("\nH4b secondary: pooled over N, with strata from the query's overlap with each variant's own description "
-          "(same Jaccard and cut-points; the primary table above uses the original description's strata):")
-    print_table(did_v[did_v["N"] == "pooled"])
+    print("\nH4b (primary): (contrastive - examples) at c = 4 minus at c = 0, per query (positive: boundaries help where "
+          "their look-alikes are listed), with strata from each query's overlap with that variant's own description "
+          "(same Jaccard and cut-points as the strata):")
+    print_table(did_v)
+    print("\nH4b secondary: pooled over N, with the original description's strata (the stored `stratum`):")
+    print_table(did[did["N"] == "pooled"])
     print("\nHallucinated replies by variant and c (N = 20 and 100 pooled):")
     print_table(hall)
     has_q = leak[leak["n_queries"] > 0]

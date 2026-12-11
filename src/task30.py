@@ -356,7 +356,9 @@ def did_contrastive_examples(d, key, n_boot=N_BOOT):
     """H4b: (contrastive - examples) at c = 4 minus the same at c = 0, per query, by N and pooled, overall and by stratum.
 
     Positive means the contrastive boundaries help more at c = 4, where the look-alikes they name are
-    in the list, than at c = 0, the control. Pooled averages each query's two N values.
+    in the list, than at c = 0, the control. Pooled averages each query's two N values. The strata come from
+    the rows' `stratum` column: the per-variant strata for the primary H4b table (variant_strata), the stored
+    original-description strata for the secondary one.
     """
     def per_n(g):
         out = {}
@@ -387,7 +389,7 @@ def stratum_of(o, cut=STRATUM_CUT):
 
 
 def variant_strata(queries, descriptions, overlap_fn, cut=STRATUM_CUT):
-    """H4b secondary: each query's stratum from its overlap with the gold tool's description in one variant.
+    """H4b primary strata: each query's stratum from its overlap with the gold tool's description in one variant.
 
     `queries` has columns qid, query, tool; returns {qid: stratum} with the same cut-points as the strata.
     """
