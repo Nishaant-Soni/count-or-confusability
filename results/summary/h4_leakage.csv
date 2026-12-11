@@ -1,0 +1,200 @@
+tool,n_examples,n_queries,exact_matches,exact_matches_study,max_word_overlap,max_bge_sim,closest_example,closest_query
+timeport,3,2,0,0,0.0000,0.7862,Start my time-travel journey,Take me to Ancient Egypt where I can explore pyramids and discover the secrets of Pharaohs!
+airqualityforeast,2,0,0,0,,,,
+copilot,3,1,0,0,0.0556,0.6605,Analyze every dealer's inventory and rank the best cars for me,"I'm interested in purchasing a used car, can you provide me with information on the vehicle's history and any potential issues?"
+tira,3,2,0,0,0.1111,0.6168,Find cosmetics and health products online,"I want to purchase multiple products at once, can you guide me through the process?"
+calculator,3,0,0,0,,,,
+copywriter,3,1,0,0,0.3333,0.8386,Give me sales copy ideas for this page: [URL],Can you help me improve the sales copy on my website? Here is the URL: [insert URL].
+total_query_meta_search_engine,3,2,0,0,0.1000,0.6396,Search the web for reviews of this laptop beyond Google,"Can I find books, music, videos, software packages, and more in one search?"
+Now,3,1,0,0,0.2500,0.8320,Search Twitter for keyword 'sakura',I want to search for Twitter keywords in Japan. Can you help me with that?
+search,3,3,0,0,0.2500,0.7399,Find a beginner design course,Where can I find workshops on design? 
+SummarizeAnything_pr,3,0,0,0,,,,
+ChatOCR,3,1,0,0,0.0000,0.5745,Read the text from this scanned PDF,"Is there a specific format, such as using HTTP or HTTPS protocols, date format, or any other specific requirements that I need to follow when providing the URL link for the document or image?"
+stellarexplorer,3,2,0,0,0.1333,0.6496,Find NASA images of Saturn,This is ridiculous! NASA should be focusing on more important things instead of wasting time and resources on space exploration. Show me some images of our dying planet!
+Broadway,3,1,0,0,0.1111,0.6553,What Broadway shows are playing right now?,"My wife loves theatre, could you help me find a Broadway show for our anniversary?"
+MyWritingCompanion,3,2,0,0,0.0417,0.6956,Hire a writer to proofread my articles,Can you please suggest a reliable and user-friendly platform that allows me to easily browse and hire highly-skilled professional writers who specialize in specific industries and can deliver top-notch content tailored to my specific needs?
+diceroller,3,2,0,0,0.1818,0.7826,Roll a d20 for my attack roll,"My wizard is trying to identify a magical item in my d20 game, can you roll the dice to see if they succeed?"
+ad4mat,3,2,0,0,0.1667,0.7771,Create a tracking link to monetize this outgoing URL,"Hey Chatbot, I have a blog and I want to monetize my outgoing traffic. Can you help me with that?"
+hackit_web_scanner,3,2,0,0,0.1111,0.7494,Scan example.com for vulnerabilities,I suspect a website might contain malware. Can you scan it and confirm?
+MixerBox_Translate_AI_language_tutor,3,3,0,0,0.8000,0.9214,Translate this Spanish paragraph into English,Can you help me translate this paragraph from English to Spanish?
+shimmer_daily,3,2,0,0,0.4444,0.8202,Find current deals on Father's Day gifts,"Hi, can you give me some recommendations for unique Father's Day gifts?"
+CribbageScorer,3,0,0,0,,,,
+talkfpl,2,1,0,0,0.0667,0.7572,What transfer options should I consider this week?,"Can you thoroughly analyze my current Fantasy Premier League (FPL) squad, taking into account player performances, positions, and upcoming fixtures, and provide detailed suggestions for potential transfer options that could enhance my team's overall performance and maximize points?"
+WebRewind,3,2,0,0,0.2500,0.7610,"Get a picture of this website from January 1, 2020",Can you give me a picture of how this website looked like last week?
+magi_codex,3,1,0,0,0.0000,0.5748,How does this card interact with that one?,"What are some powerful combo decks that I can play in the Standard format, particularly focusing on their strategies, win conditions, and popular deck lists?"
+video_highlight,3,2,0,0,0.1000,0.6301,Find the key points in this YouTube video,Is there any good tutorial on YouTube where I can learn how to use Adobe Photoshop?
+mbti,2,2,0,0,0.1667,0.6566,Calculate my MBTI type from my answers.,What type of Psychometrics do you use?
+exportchat,3,1,0,0,0.1111,0.7514,Export the section about project planning from this chat,Is there a way to download a transcript of this chat session?
+mini_habits,3,2,0,0,0.0455,0.6695,Add a small daily action to help me start exercising,"Can you suggest specific strategies and techniques that will effectively help me stay consistent and motivated with my exercise routine, despite any potential obstacles or challenges that may arise?"
+socialsearch,3,0,0,0,,,,
+Talkface_IELTS_Prep,3,1,0,0,0.1429,0.7941,Give me a recent IELTS Speaking Part 2 question,Hi there! I need help preparing for my upcoming IELTS speaking test. Can you assist me with some practice questions?
+Checkers,3,1,0,0,0.5000,0.6806,I want to play a game of checkers.,What game can I play?
+heygen,3,2,0,0,0.2143,0.7165,Create an AI-generated video for our team's next campaign,Can you create an AI generated visual step-by-step guide on how to assemble our new furniture range?
+Figlet,3,1,0,0,0.1667,0.7576,Render my band name in a large ASCII font,I'm looking for a fancy ASCII font for a social media post. Can you generate one for me?
+TalentOrg,3,1,0,0,0.0000,0.5809,Find freelance software engineers available for a short-term project,What is the best way to find the right candidate for a job?
+ph_ai_news_query,3,2,0,0,0.0588,0.7119,Find recent news about this stock,"Can you provide me with the most recent research documents, including reports, articles, and studies, specifically focused on technology companies operating in the United Kingdom?"
+social_media_muse,3,1,0,0,0.1818,0.6985,What song fits this beach picture?,I'm sharing a picture of my pet. Can you recommend a cute song that matches the vibe?
+ApexMap,3,0,0,0,,,,
+GifApi,3,2,0,0,0.5000,0.8798,Find a funny cat GIF,Can you show me a cute cat gif? 
+ai_council,3,2,0,0,0.0345,0.4682,How might different industries react to a four-day workweek?,"I want to plan a vacation, preferably a beach destination, as I enjoy relaxing by the ocean and participating in water activities such as swimming and snorkeling. However, I am also interested in exploring historical landmarks and immersing myself in different cultures. Therefore, I am uncertain about which destination would be most suitable for fulfilling all of my interests."
+QuiverQuantitative,3,1,0,0,0.2500,0.7346,What insider trading data is available?,Are there any members of Congress currently under investigation for insider trading?
+create_qr_code,3,0,0,0,,,,
+lsongai,3,2,1,0,0.0000,0.6227,Show me today's top news headlines,Can you give me some media content?
+aiAgents,2,0,0,0,,,,
+Google_Ads_Shopping_Microsoft_Ads_pay_per_click,3,1,0,0,0.2857,0.7133,Pause my Google Ads campaign,My Google Display ads are not getting enough impressions. 
+wpinteract,3,1,0,0,0.1875,0.8308,Get the latest posts from my WordPress site,"Can you please show me the latest blog posts from my WordPress website, specifically the ones published in the past week, organized by their view count in descending order?"
+rephrase,3,0,0,0,,,,
+Man_of_Many,3,2,0,0,0.1250,0.5933,What's the latest news and headlines?,What are the latest tech gadgets that Man of Many recommends?
+WordCloud,3,2,0,0,0.2308,0.7700,Make a word cloud from these survey responses,"""I need to make a word cloud using the lyrics from all of Taylor Swift's songs. Can you assist me?"""
+brandfetch,3,2,0,0,0.2500,0.7439,Find the fonts and brand information for Coca-Cola,I'm trying to find out the brand information of company XYZ. Could you assist me in getting their logos and fonts?
+SuperchargeMyEV,3,2,0,0,0.0909,0.7547,Find superchargers for my non-Tesla EV in Portland,"My non-Tesla electric vehicle, which is a Nissan Leaf, requires convenient and reliable charging options in various locations throughout London, England to ensure efficient and uninterrupted travel."
+timemachine,3,2,0,0,0.3333,0.8988,What time is it right now?,"I need to know the time right now in Tokyo, Japan."
+clinq,3,2,0,0,0.2000,0.7101,Show me details about my recent calls,Can I schedule calls with CLINQ?
+smarttsicketsai,3,2,0,0,0.2500,0.7948,Get concert tickets for this weekend,Can you help me find tickets for a local football match happening this weekend?
+storybird_stories,3,2,0,0,0.4167,0.8882,Turn my idea into a beautifully illustrated children's story,"I have an idea for a children's book. Can you help me create a beautiful, illustrated story easily?"
+word_counter,3,1,0,0,0.3000,0.8894,"Count the characters in this sentence, including spaces","I need to know the total character count of this text, including spaces. "
+web_scraper,3,2,0,0,0.0556,0.6360,Get the webpage content at https://example.net.,"Hey Chatbot, there's an interesting research paper I found about renewable energy advancements. Could you scrape the relevant information from the webpage and summarize it for me?"
+MixerBox_WebSearchG_web_search,3,2,0,0,0.1818,0.7610,Search for the latest AI news and summarize it,Provide me with the latest news about Tesla's developments in electric vehicles.
+placid,3,2,0,0,0.2000,0.8030,Create a promotional graphic from my campaign template.,"I have a flyer template for my music concert, can you create a marketing visual off of this?"
+universal,3,2,0,0,0.0000,0.5580,Open the page at this URL,"I need detailed and comprehensive information on the necessary steps, tools, and techniques required to effectively design a visually appealing and user-friendly website."
+Substack_IQ,3,1,0,0,0.1429,0.7298,Summarize this week's articles from a finance newsletter,"I want to read a summarization of the last month's articles on Tim Urban's Substack, could you fetch that for me?"
+clinical_trial_radar,3,2,0,0,0.0833,0.7079,Find organizations running oncology trials,Can you please provide me with the details of the ongoing global clinical trials for the COVID-19 pandemic?
+champdex,3,0,0,0,,,,
+qreator,3,1,0,0,0.2727,0.7903,Generate a QR code for this text,Could you generate a QR code that links to the Google Play Store download page for my app?
+what_to_watch,3,2,0,0,0.1667,0.8332,What are the most popular shows right now?,Can you recommend any good shows to watch?
+hadith,3,2,0,0,0.0500,0.6533,Can you give me advice from hadith on treating neighbors well?,"Could you please share a specific hadith, preferably from Sahih Bukhari or Sahih Muslim, that clearly highlights and underscores the significance and utmost importance of unity among Muslims in all aspects of their lives?"
+hdbcarpark,3,0,0,0,,,,
+CarYardBard,3,2,0,0,0.4444,0.7990,Draft a car sales ad for our dealership.,Please provide me with a captivating car sales ad for a sporty car from an Australian dealership.
+chat_with_workspace,3,2,0,0,0.1667,0.6371,Summarize this page,Can you help me find a specific page in my Notion workspace?
+reflect_notes,3,2,0,0,0.1579,0.8124,Create a Reflect note titled Meeting Summary,Greetings Chatbot! I'm planning to write an article based on the information shared in this conversation. Can you create a Reflect note that captures the essential points?
+sakenowa,3,1,0,0,0.0909,0.6438,What information is available about Junmai Daiginjo sake?,"Can you recommend a popular Sake brand with a smooth and refined taste, originating from Japan, that is widely available in liquor stores and has received positive reviews from both experts and consumers alike?"
+ArtCollection,3,1,0,0,0.0000,0.6245,Find paintings of sunflowers,Show me some photography from The Metropolitan Museum of Art's collection.
+dover_outreach,3,2,0,0,0.1154,0.7579,Write an email to a hiring manager about a job opening,"I'm trying to write a polite and professional email to a potential employer to express my interest in a specific job position that I found on their website. However, I'm currently facing some uncertainties regarding the appropriate way to initiate the email and capture their attention effectively."
+PDF_Exporter,3,1,0,0,0.1538,0.7971,Export this response as a stylized PDF,"I'm furious! I want to export this chat conversation into a professional-looking PDF right away!"" "
+Puzzle_Constructor,3,2,0,0,0.2500,0.8661,Make a crossword using these words and clues,Could you please provide step-by-step instructions on how to create a crossword puzzle using these specific words and hints?
+AusSurfReport,3,1,0,0,0.1304,0.6684,What's the surf report at Bondi Beach today?,"I would like to know the current surf conditions at Manly Beach today, including the wave height, water temperature, wind direction, and any potential hazards or restrictions in place for surfers."
+Planfit,3,2,0,0,0.2500,0.7992,Create a beginner workout plan for me,I need a workout plan that is customized to my needs. Can you assist me with that?
+AusPetrolPrices,3,2,0,0,0.4286,0.7762,Petrol price average for Queensland,Can you provide the average petrol price for the Northern Territory?
+SASpeedCameras,3,1,0,0,0.4444,0.7782,Check for mobile speed cameras in Adelaide today.,Can you check if there are any speed cameras or roadworks on South Terrace today?
+ImageSearch,3,3,0,0,0.1111,0.6982,Suggest an Unsplash image for my generated article.,Can you find me an image that would fit well with a post about morning routines?
+ndricks_sports_api,3,2,0,0,0.0769,0.6890,Get the list of NBA teams,"Can you please provide me with the detailed upcoming schedule including dates, times, and opponent teams for the Chicago Bulls?"
+webhooks,3,0,0,0,,,,
+LarkBaseImporter,3,1,0,0,0.2857,0.8619,Import this spreadsheet into Lark Base for analysis,"Hello ChatGPT, I want to import my sales data into Lark Base for further analysis and creating visualizations. Is there a way to do that easily?"" "
+website_performance_insights,3,0,0,0,,,,
+AbleStyle,3,2,1,0,0.0833,0.7740,What should I wear today?,"Hello Able Style Fashion, I'm struggling with deciding what outfit to wear. Can you provide me with some options?"
+tailor_erp,3,2,0,0,0.1250,0.7447,Help me design an ERP application suited to my needs,Our ERP doesn't provide us the in-depth inventory management we need for our manufacturing unit. Can you help tweak it?
+fundsdbsearch,3,1,0,0,0.0870,0.7243,UK funding for small businesses,"Can you please provide me with the information on what government or private funds are currently available specifically for small businesses in India, including any grants, loans, or financial assistance programs that are designed to support their growth and development?"
+hacktrack,2,3,0,0,0.1818,0.8448,Check if my email was in any data breach,I'm furious! I need to know if my email has been compromised in any data breaches or hacks.
+locator,3,2,0,0,0.1667,0.8011,Show the ISS coordinates,Hi! I'm interested in knowing the current coordinates of the ISS and the names of the astronauts currently in space. Can you help me with that?
+dart,3,3,0,0,0.1111,0.7293,Keep this project on autopilot and handle the routine updates,How to automatically update the project status to all the stakeholders?
+Agones,3,0,0,0,,,,
+CTCP,3,1,0,0,0.2500,0.8495,Analyze eligibility criteria for NCT05859269,Show me the criteria categories and relevant medical keywords for NCT05859269.
+web_requests,3,3,0,0,0.2000,0.7447,Open google.com,Can you help me open a website?
+chatspot,3,2,0,0,0.0667,0.6699,Pull domain details for this prospect,"I need specific information regarding the process, requirements, and fees associated with the domain registration for google.com."
+assetOvi,3,1,0,0,0.1818,0.7569,Search 3D assets for AIGC projects,I need 3D assets for developing a virtual reality game. Can you show me some options?
+korea_subway,3,2,0,0,0.2000,0.7569,Show me the subway route from Seoul Station to Gangnam,"Hi, I'm traveling from Gimpo Airport to Seoul Forest. Can you provide me with the most efficient subway route using your plugin?"
+RoboAd,3,2,0,0,0.1000,0.6466,Suggest ad copy for a social media campaign,"I want to optimize my Google Ads campaign by analyzing the performance metrics, adjusting targeting settings, refining ad copy and creatives, conducting A/B testing, and implementing effective bidding strategies to increase conversions and maximize return on investment."
+keywordexplorer,3,2,0,0,0.1000,0.7962,Give me popular keywords for my article.,I need ideas for keywords to use in my social media posts. Can you help?
+uk_politics,3,1,0,0,0.0833,0.5976,Show voting records on climate policy,Can you provide me with a summary of press releases from the Conservative Party on their policy towards immigration in the last year?
+abc_to_audio,3,2,0,0,0.5714,0.9579,Convert my ABC notation to MIDI,"I need the MIDI version of this ABC music notation, can you convert it?"
+TicTacToe,3,0,0,0,,,,
+deployscript,3,0,0,0,,,,
+Horoscopes_by_Inner_Self,3,1,0,0,0.1667,0.8042,Show me my horoscope for today,How would my week go according to my horoscope if I'm a Libra?
+jini,3,3,0,0,0.0000,0.6616,Find recent news about climate change,"I am looking for a highly-rated recipe, preferably with step-by-step instructions, that will guide me in making delicious chocolate chip cookies."
+CranePumpsManuals,3,2,0,0,0.4286,0.7708,Find the manual for pump model 45B,Can you provide me the catalog and manual for pump model XY123?
+themeparkhipster,3,2,0,0,0.1538,0.8319,Find theme park waiting times near Tokyo.,I've heard great things about Cedar Point. Can you find out the waiting times for all the rides there?
+find_agency,3,2,0,0,0.3000,0.7936,Show highly rated design agencies in New York,Can you help me find the best marketing agencies in New York City?
+EmailByNylas,3,2,0,0,0.1538,0.7701,Connect my email account,Hey there! I just signed up for EmailByNylas and I'm excited to connect with my Gmail account. Can you help me organize my inbox?
+CreditYelp,3,2,0,0,0.1000,0.7001,"Show me a repayment schedule for a $20,000 loan over 5 years","I would like to compare a variety of personal loan options from different lenders based on interest rates, repayment terms, loan amounts, and eligibility criteria."
+Sudoku,3,2,0,0,0.5000,0.8898,Give me a hint for this puzzle.,I need a hint for this Sudoku puzzle.
+noteable,3,1,0,0,0.1250,0.7927,Make a Python notebook to explore this dataset,How can I create and run Python notebooks?
+bramework,3,1,0,0,0.1000,0.6846,How is this page ranking?,Is there a way to find out if my competitors are ranking higher than me for a specific keyword? Can your tool provide that information?
+photorealistic,3,2,0,0,0.1429,0.7146,Create a photorealistic prompt for a cozy cabin in the woods,I need a plugin that can generate a lifelike image of a cozy cabin in the mountains during wintertime. Can you recommend one?
+metaphor_search_api,3,2,0,0,0.0000,0.5560,find the best articles on neural search,What are the latest statistics on diabetes prevalence worldwide?
+Dr_Thoths_Tarot,3,1,0,0,0.0000,0.5292,Draw a three-card spread for my day,"I want to explore my spiritual journey by seeking guidance from experienced mentors, participating in various religious or spiritual practices such as meditation, prayer, and rituals, and engaging in self-reflection and introspection to gain a deeper understanding of my own beliefs, values, and connection to the divine."
+cloudflare_radar,3,2,0,0,0.2500,0.7527,Show me current global Internet traffic patterns,Can you give me insights into the current trends in internet usage?
+dev,3,2,0,0,0.1111,0.6389,Suggest members worth following,Can you suggest some interesting articles to read about web development?
+decision_journal,2,2,0,0,0.1667,0.7070,Log my decision to switch suppliers and remind me to review it in three months,Please log my decision to accept the job offer at XYZ company.
+Visla,3,2,0,0,0.1429,0.7346,Build a short video about ocean conservation.,Where can I find the link to share the video?
+form,3,2,0,0,0.1111,0.7227,Create a questionnaire for employee onboarding,I want to make a questionnaire for my research project. Can you help me with that?
+AutoInfra1,3,1,0,0,0.0909,0.6889,Restart the service on my GCP server,Can you please access the server and check the real-time utilization of CPU and memory?
+Glowing,3,3,0,0,0.2727,0.8673,Send me a motivational quote each day,I need help with my morning weight-training routine. Can you send me motivational quotes every day?
+SSH,3,2,0,0,0.1429,0.5762,restart the web server,Can you guide me on how to configure a firewall on my server via SSH?
+ABCmouse,3,2,0,0,0.2143,0.7514,Find a fun counting game for my 4-year-old,How can I help my 3 year old develop good cognitive skills through some fun learning activities?
+hubbubworld_hubbub_1,3,3,0,0,0.1667,0.7846,What are the current COVID-19 risk levels in my area?,Hello! I would like to know the latest COVID-19 safety guidance and local health risk information specifically for colleges in the US. Can you provide me with that?
+C3_Glide,3,2,0,0,0.0476,0.6754,Show the TAF for KLAX,"Can you give me the latest Meteorological Aerodrome Report (METAR), Terminal Aerodrome Forecast (TAF), and Notices to Airmen (NOTAMs) for the specified geographical coordinates 30.2 latitude and -82.1 longitude?"
+clearbit_integration,3,1,0,0,0.0909,0.6845,Enrich this email address with company details,I'm interested in a specific company's recent acquisitions. Can you find that for me?
+keyplays_football,3,3,0,0,0.1667,0.8588,Show me the latest live soccer standings,"Can you provide me with the latest soccer standings in the Premier League for all the teams, including their points, number of wins, draws, and losses, goal difference, and overall ranking?"
+Chess,3,2,0,0,0.1818,0.7932,Let me play a grandmaster.,"I've been learning chess for a while now, and I want to practice against different opponents. Let's play chess!"
+blockatlas,3,1,0,0,0.2000,0.7074,Find data sets about household income,I need the income distribution data of Los Angeles county from the US Census.
+uberchord,3,2,0,0,0.2500,0.8198,Find the chord diagram for A minor,I am searching for a highly detailed chord diagram specifically illustrating the finger placements and positions for an E minor chord.
+IndoorPlants,3,2,0,0,0.2500,0.5893,How often should I water a snake plant?,What kind of plant is this?
+internetSearch,3,1,0,0,0.0000,0.5660,Search Google for the latest AI news,What are the current top trends in interior design according to professional blogs and articles?
+buildbetter,3,3,0,0,0.1111,0.7350,What did we decide on the last Zoom call?,Could you specify the suggestions made by the team during the brainstorming session on Zoom last Friday?
+portfoliopilot,3,1,0,0,0.1000,0.7539,Assess my portfolio and tell me how it looks,I'm new to investing. Can you provide personalized portfolio recommendations?
+crafty_clues,3,2,0,0,0.5000,0.8024,Give me a clue for the next word,How do I guess the word you are trying to clue?
+word_sneak,3,2,0,0,0.1111,0.5757,Start a new game with three secret words,How can I earn points playing a chat game?
+kraftful,3,0,0,0,,,,
+Bohita,3,2,0,0,0.0952,0.6476,Make a T-shirt with a smiling corgi,"Can you help me create a custom T-shirt by incorporating a high-resolution image of my beloved dog, ensuring that the picture perfectly captures their unique features and essence?"
+competitorppcads,2,2,0,0,0.3000,0.8652,What are the best-performing ads my competitor at competitor.com is running?,I want to know what kind of ads my competitor is running on their website. 
+seoanalysis,3,0,0,0,,,,
+KalendarAI,3,3,0,0,0.2500,0.7429,Reach out to decision-makers at these companies,I'm looking to reach out to companies globally. Can you help me with that?
+AppyPieAIAppBuilder,3,0,0,0,,,,
+Algorithma,3,0,0,0,,,,
+Creaticode_Extension_of_MIT_Scratch,3,2,0,0,0.2222,0.7230,Create a 3D program with the extensions,"I want to create a 3D object, specifically a crown. How can I do that in Scratch?"
+recipe_retrieval,3,2,0,0,0.1000,0.6653,Show me quick dinner recipe ideas,I can't believe how frustrated I am! Give me a recipe for a mouthwatering chocolate cake. 
+speechki_tts_plugin,3,1,0,0,0.1667,0.7701,Make an embeddable audio version of this text,I'd like to have an audio version of this manual. Is it possible to convert it using your plugin?
+Tax_Calculator,3,2,0,0,0.2857,0.7981,"What's the sales tax on $250 in Austin, Texas?","I'm planning to buy a laptop worth $1,200 in Austin, Texas. Can you calculate the sales tax for me?"
+Magnetis,3,2,0,0,0.0588,0.8084,What are my portfolio returns?,"Please provide me with the most up-to-date information regarding the current allocation of my investment portfolio, including details such as the distribution of assets, the percentage allocation of each investment, and any recent changes that have occurred."
+AI2sql,3,2,0,0,0.0000,0.5700,Show all customers who signed up last month,Hi ChatGPT! I need some help with converting a natural language text into an SQL query.
+haulingbuddies,3,2,0,0,0.1111,0.7799,Show me recommended animal transporters near me,"Are there any transporters recommended specifically for transporting birds, who have experience and knowledge about handling birds safely and can provide necessary precautions to ensure their safety throughout the transportation process?"
+SceneXplain,3,2,0,0,0.1000,0.6807,What narrative does this image convey?,This image is absolutely ridiculous! I need SceneXplain to make sense of it. 
+speak,2,2,0,0,0.3333,0.6463,Teach me to say 'Thank you very much' in Japanese.,"Teach me how to say ""I love you"" in Italian."
+Zapier,3,0,0,0,,,,
+FinanceTool,3,3,0,0,0.1579,0.8197,Give me real-time insight on Tesla stock,"Users may request information about the historical maximum drawdown, which refers to the largest peak-to-trough decline in the value of Tesla stock over a specific period of time."
+ExchangeTool,3,2,0,0,0.0625,0.6000,Convert 100 US dollars to euros,"Sure, using the Exchange Rates plugin, could you kindly provide me with the most up-to-date exchange rate between Singapore dollars and Malaysian ringgit?"
+NewsTool,3,2,0,0,0.2000,0.7114,What's the latest world news right now?,"I need to catch up on what's happening in the UK, can you show me the top news stories?"
+PolishTool,3,3,0,0,0.2222,0.7152,Give me a more creative way to express this idea.,Hi there! Can you help me find a unique way to express my love for someone special?
+CharityTool,2,2,0,0,0.1111,0.6637,Show the mission and key personnel for this nonprofit,"Can you please provide me with detailed information about the mission, objectives, and key individuals who play significant roles in the non-profit organization ""American Red Cross""?"
+MapTool,3,2,0,0,0.2308,0.7862,Generate a dark-style map of Tokyo.,Hey there! I need a map image of the Eiffel Tower in dark style with a slight tilt. Can you assist me with that?
+CourseTool,3,2,0,0,0.4286,0.8664,Find a Coursera course on data science,I need recommendations for data science specializations on Coursera.
+DataRetrievalTool,3,2,0,0,0.0000,0.5236,What do you remember about my preferences?,"Hey Chatbot, can you tell me the latest news about artificial intelligence in the tech industry?"
+StrologyTool,3,2,0,0,0.2000,0.6384,What does my birth chart say about my career?,"What does the horoscope say for Cancer on December 5, 2022?"
+NotesTool,3,2,0,0,0.0000,0.6895,Add a reminder to call the dentist tomorrow,Can you help me save tasks?
+MemoryTool,3,2,0,0,0.0000,0.6139,Create a flashcard for the Spanish word for apple,I'm so angry! I've been studying for hours and I still can't retain anything. This is such a waste of time.
+LawTool,3,2,0,0,0.0000,0.5912,Find laws about rental deposits,I'm looking for a lawyer who can provide consultation on real estate transactions in Sendai. Can you assist me with that?
+ChartTool,3,3,0,0,0.1429,0.7018,Draw a diagram of this data.,How does electricity flow through a circuit? Show me a diagram.
+EarthquakeTool,3,1,0,0,0.2222,0.8399,Show me the latest earthquake notifications,"I can't believe there was another earthquake! I need to know the latest information about it right now."" "
+NASATool,3,2,0,0,0.1250,0.7324,Show me images of the Mars rover,Where can I access media content from the Curiosity Rover mission?
+CompanyInfoTool,3,2,0,0,0.0000,0.5489,Find details about Toyota,"What is the precise market capitalization value, expressed in a specific currency, of Microsoft Corporation at this current moment?"
+ResumeTool,3,3,0,0,0.1818,0.7536,Create a one-page resume for a marketing job,Hi! I need help creating a resume for my dream job. Can you assist me with that?
+MemeTool,3,3,0,0,0.1579,0.8831,Make a meme about Monday mornings,"Please provide me with a meme that accurately depicts the common feelings and experiences associated with my Monday mornings, such as tiredness, lack of motivation, or any other relevant characteristics typically associated with the start of the week."
+GiftTool,3,1,0,0,0.0625,0.7090,Gift ideas for a coworker's retirement,I'm looking for a special gift for my parents who enjoy fine dining and love trying new cuisines. 
+PDF&URLTool,3,3,0,0,0.2500,0.7114,Fetch information from this website link,This website is not working properly. Can you verify this link: [URL]?
+VideoSummarizeTool,3,3,0,0,0.2000,0.7274,Summarize this YouTube video for me,I need a quick overview of this workout routine video. Can you summarize the exercises and their benefits?
+MediaModifyTool,3,1,0,0,0.1000,0.7083,Apply a vintage filter to this photo,Can you suggest a filter to give my pet photos a playful and vibrant look?
+DietTool,3,2,0,0,0.0714,0.6004,Find a recipe and cooking tips for a low-calorie dinner,"To make a classic margherita pizza, users may want detailed instructions including information on the ingredients required, the step-by-step process of preparing and cooking the pizza, and any specific tips or techniques that can help achieve the traditional flavors and presentation of a margherita pizza."
+WebsiteTool,3,2,0,0,0.1111,0.6902,Create a landing page and put it live.,How can I create an engaging website using AI technology?
+URLTool,3,3,0,0,0.1818,0.7064,What information is available for example.com?,"I'm trying to find a domain name for my online store. Can you check if ""shoptilyoudrop.com"" is available?"
+TripTool,3,3,0,0,0.1667,0.6938,Find a discounted hotel near the beach for next weekend,I want to book a budget hotel in Rome near the Colosseum. Can you help me find some options?
+TripAdviceTool,3,3,0,0,0.1667,0.6463,Recommend outdoor activities for a weekend trip.,"Hey, I'm planning a trip to Paris next month. Can you help me find some interesting activities to do there?"
+BookTool,3,2,0,0,0.1250,0.6661,Recommend a personalized picture book for my 5-year-old,"My 6-year-old, who has a keen interest in space and astronauts, is requesting if you have any books specifically focused on this topic."
+MediaTool,3,2,0,0,0.1250,0.6573,Find a free ad-supported TV show I can stream,Which streaming service has the TV show 'Friends'?
+PodcastTool,3,3,0,0,0.1250,0.7574,Find podcasts about ancient history and summarize the latest episode,Can you give me a detailed and comprehensive summary that covers all the important points discussed during the latest episode of the 'Tech Talks' podcast?
+MusicTool,3,3,0,0,0.1429,0.7388,Make me a playlist of upbeat songs,How can I find the top trending songs in the United States?
+GameTool,3,2,0,0,0.1429,0.7149,What games are popular right now?,I can't seem to find any good games to play. Can you recommend something for me?
+WeatherTool,3,3,0,0,0.2857,0.7633,Tell me the current weather information.,What is the current weather like in New York?
+RestaurantBookingTool,3,2,0,0,0.0370,0.4668,Make a dinner reservation for six people tomorrow evening.,"Can you suggest any good restaurants for a romantic dinner in Paris that offer a cozy and intimate ambiance, a diverse menu with gourmet dishes, and spectacular views of iconic landmarks such as the Eiffel Tower or the Seine River?"
+local,3,2,0,0,0.0000,0.7106,Show me restaurants near me,"My phone screen cracked and now I am unable to see anything on the display or utilize touch functionality, rendering the device virtually unusable."
+HouseRentingTool,3,2,0,0,0.0000,0.7294,What should I know before renting a house?,Where can I search for rental properties and obtain neighborhood details specifically in Japan?
+HousePurchasingTool,3,2,0,0,0.1000,0.6540,What should I know before purchasing a house?,"I want to sell my house in Seattle, can you provide me with some tips on staging it for sale?"
+JobTool,3,3,0,0,0.0588,0.6757,Find diverse job openings worldwide,"I'm a healthcare professional looking for a permanent pediatric job around Los Angeles. I want to make at least $5,000 per month."
+RepoTool,3,2,0,0,0.0000,0.6236,Find GitHub projects for a Python web scraper,Show me examples of how to implement a binary search algorithm in C++.
+ResearchFinder,3,3,0,0,0.2222,0.6979,Find recent papers on climate change adaptation,Can you find any recent papers on neural networks in computer vision?
+ResearchHelper,3,2,0,0,0.1000,0.6348,Answer my question about this research topic,I need information on recent breakthroughs in renewable energy research.
+SEOTool,3,2,0,0,0.1538,0.7747,Show me SEO analytics for my website,Hey ChatGPT! I was wondering if you could provide me with an on-page SEO analysis for my website. The URL is [website URL] and the keyword I want to optimize for is [keyword].
+ProductSearch,3,3,0,0,0.0000,0.5917,Show me products recommended for my preferences,I need to find a reliable vacuum cleaner for my home. Which brands should I consider?
+Discount,3,3,0,0,0.0000,0.6162,Find a coupon code for 20% off running shoes,I'm planning to buy some home decor items. Can you find me any coupons or deals from popular home goods stores?
+Review,3,2,0,0,0.0000,0.5274,Summarize the reviews for this laptop,What are the best-selling smartwatches on Amazon currently?
+ProductComparison,3,0,0,0,,,,
+ShoppingAssistant,3,1,0,0,0.3333,0.7557,Display the QR code for my cart,"I want to share my cart with a friend, how can I generate a QR code on Uniket?"

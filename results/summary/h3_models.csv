@@ -1,0 +1,5 @@
+model,fit,fell_back,size_point,per_doubling_c0,per_doubling_c0_se,per_doubling_c0_lo,per_doubling_c0_hi,c4_penalty,c4_penalty_se,c4_penalty_lo,c4_penalty_hi
+nano,logit,False,True,-0.0910,0.0082,-0.1071,-0.0749,-0.0667,0.0161,-0.0983,-0.0351
+super,logit,False,True,-0.0716,0.0088,-0.0889,-0.0544,-0.0564,0.0142,-0.0843,-0.0285
+ultra,logit,False,True,-0.0476,0.0077,-0.0627,-0.0325,-0.0564,0.0160,-0.0878,-0.0251
+qwen,logit,False,False,-0.0301,0.0064,-0.0427,-0.0174,-0.0574,0.0144,-0.0857,-0.0292

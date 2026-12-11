@@ -205,24 +205,26 @@ def h1_contrast(fit, d, logistic):
     return out, note
 
 
-def h1_regression(df, max_abs_coef, max_se):
-    """The H1 model for one model's rows: a logistic fit and a linear probability fit, both clustered by query.
+def h1_data(df):
+    """The H1 rows (full list and retrieve-then-select) with log2N and a float `correct`."""
+    d = df[df["method"].isin(H1_METHODS)].copy()
+    d["log2N"] = np.log2(d["N"].astype(float))
+    d["correct"] = d["correct"].astype(float)
+    return d
 
-    The primary fit is logistic (binomial GLM). It counts as separated, and the primary falls back to
-    the linear probability model (OLS), if statsmodels reports perfect separation, the fit does not
-    converge, a coefficient exceeds max_abs_coef in absolute value, or a standard error exceeds max_se
-    (the rule in configs/preregistered.yaml, `analysis`). The linear model is fitted for every model
-    as a common-scale robustness check. Average marginal effects are reported for both fits.
+
+def fit_with_rule(formula, d, max_abs_coef, max_se):
+    """A logistic and a linear probability fit of `formula`, both clustered by query, plus the separation check.
+
+    Returns (logit fit or None, lpm fit, reasons). `reasons` lists why the logistic fit counts as
+    separated under the pre-registered rule (configs/preregistered.yaml, `analysis.separation_rule`);
+    when it is non-empty the primary is the linear model and the logistic fit is not reported.
     """
     import warnings
 
     import statsmodels.api as sm
     import statsmodels.formula.api as smf
 
-    d = df[df["method"].isin(H1_METHODS)].copy()
-    d["log2N"] = np.log2(d["N"].astype(float))
-    d["correct"] = d["correct"].astype(float)
-    formula = h1_formula(d)
     cluster = {"groups": pd.factorize(d["qid"])[0]}
     reasons, logit = [], None
     try:
@@ -240,15 +242,31 @@ def h1_regression(df, max_abs_coef, max_se):
     except Exception as err:  # PerfectSeparationError and numerical failures
         reasons.append(f"the logistic fit failed ({type(err).__name__})")
     lpm = smf.ols(formula, d).fit(cov_type="cluster", cov_kwds=cluster)
+    return (None if reasons else logit), lpm, reasons
+
+
+def h1_regression(df, max_abs_coef, max_se):
+    """The H1 model for one model's rows: a logistic fit and a linear probability fit, both clustered by query.
+
+    The primary fit is logistic (binomial GLM). It counts as separated, and the primary falls back to
+    the linear probability model (OLS), if statsmodels reports perfect separation, the fit does not
+    converge, a coefficient exceeds max_abs_coef in absolute value, or a standard error exceeds max_se
+    (the rule in configs/preregistered.yaml, `analysis`). The linear model is fitted for every model
+    as a common-scale robustness check. Average marginal effects are reported for both fits.
+    Each entry of `fits` also keeps the fitted model (`fit`), for analyses that build on it (task 30).
+    """
+    d = h1_data(df)
+    formula = h1_formula(d)
+    logit, lpm, reasons = fit_with_rule(formula, d, max_abs_coef, max_se)
     candidates = {"lpm": (lpm, False)} | ({} if reasons else {"logit": (logit, True)})
     fits = {}
     for name, (fit, logistic) in candidates.items():
         contrast, note = h1_contrast(fit, d, logistic)
         fits[name] = {"table": coef_table(fit), "ame": average_marginal_effects(fit, d, logistic),
-                      "contrast": contrast, "contrast_note": note}
+                      "contrast": contrast, "contrast_note": note, "fit": fit, "logistic": logistic}
     return {"primary": "lpm" if reasons else "logit", "fell_back": bool(reasons), "separation": reasons,
             "formula": formula, "n": len(d), "clusters": d["qid"].nunique(),
-            "boundary_cells": boundary_cells(d), "fits": fits}
+            "boundary_cells": boundary_cells(d), "fits": fits, "data": d}
 
 
 # ---------- H2 (exploratory) ----------

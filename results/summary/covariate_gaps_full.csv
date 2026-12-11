@@ -1,0 +1,22 @@
+model,covariate,role,effect,primary_fit,primary_gap,primary_lo,primary_hi,sensitivity_fit,sensitivity_gap,sensitivity_lo,sensitivity_hi
+nano,query_margin_4,primary,"c = 1 vs 0, full list",lpm,-0.0781,-0.1162,-0.0400,logit,-0.0887,-0.1394,-0.0379
+nano,query_margin_4,primary,"c = 4 vs 0, full list",lpm,-0.1003,-0.1415,-0.0590,logit,-0.1185,-0.1762,-0.0608
+nano,query_margin_1,sensitivity,"c = 1 vs 0, full list",lpm,-0.1011,-0.1430,-0.0592,logit,-0.1209,-0.1732,-0.0686
+nano,query_margin_1,sensitivity,"c = 4 vs 0, full list",lpm,-0.0965,-0.1405,-0.0526,logit,-0.1118,-0.1701,-0.0534
+nano,gold_neighbor_sim,secondary,"c = 1 vs 0, full list",logit,0.0094,-0.0287,0.0476,logit,0.0094,-0.0287,0.0476
+nano,gold_neighbor_sim,secondary,"c = 4 vs 0, full list",logit,-0.0082,-0.0605,0.0441,logit,-0.0082,-0.0605,0.0441
+qwen,query_margin_4,primary,"c = 1 vs 0, full list",lpm,-0.0857,-0.1249,-0.0465,logit,-0.0896,-0.1356,-0.0435
+qwen,query_margin_4,primary,"c = 4 vs 0, full list",lpm,-0.1046,-0.1481,-0.0611,logit,-0.1099,-0.1607,-0.0591
+qwen,query_margin_1,sensitivity,"c = 1 vs 0, full list",lpm,-0.1054,-0.1502,-0.0607,logit,-0.0805,-0.1232,-0.0378
+qwen,query_margin_1,sensitivity,"c = 4 vs 0, full list",lpm,-0.1158,-0.1637,-0.0680,logit,-0.0989,-0.1439,-0.0538
+qwen,gold_neighbor_sim,secondary,"c = 1 vs 0, full list",logit,0.0323,-0.0061,0.0708,logit,0.0323,-0.0061,0.0708
+qwen,gold_neighbor_sim,secondary,"c = 4 vs 0, full list",logit,0.0339,-0.0086,0.0763,logit,0.0339,-0.0086,0.0763
+super,query_margin_4,primary,"c = 1 vs 0, full list",lpm,-0.0655,-0.1005,-0.0304,logit,-0.0578,-0.1004,-0.0152
+super,query_margin_4,primary,"c = 4 vs 0, full list",lpm,-0.0895,-0.1270,-0.0519,logit,-0.0975,-0.1445,-0.0505
+super,query_margin_1,sensitivity,"c = 1 vs 0, full list",lpm,-0.0807,-0.1204,-0.0409,logit,-0.0647,-0.1081,-0.0213
+super,query_margin_1,sensitivity,"c = 4 vs 0, full list",lpm,-0.0882,-0.1304,-0.0460,logit,-0.0911,-0.1392,-0.0429
+super,gold_neighbor_sim,secondary,"c = 1 vs 0, full list",logit,0.0036,-0.0260,0.0332,logit,0.0036,-0.0260,0.0332
+super,gold_neighbor_sim,secondary,"c = 4 vs 0, full list",logit,-0.0021,-0.0426,0.0384,logit,-0.0021,-0.0426,0.0384
+ultra,query_margin_4,primary,"c = 4 vs 0, full list",lpm,-0.0911,-0.1354,-0.0467,logit,-0.0989,-0.1520,-0.0459
+ultra,query_margin_1,sensitivity,"c = 4 vs 0, full list",lpm,-0.0934,-0.1412,-0.0456,logit,-0.0914,-0.1409,-0.0420
+ultra,gold_neighbor_sim,secondary,"c = 4 vs 0, full list",logit,0.0210,-0.0197,0.0617,logit,0.0210,-0.0197,0.0617
