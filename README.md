@@ -1,9 +1,5 @@
 # Count or Confusability? Why LLM Tool Selection Fails as Tool Sets Grow
 
-Course research project for **CS6180 Generative AI, Fall 2026** (Northeastern University).
-
-**Team:** Nishaant Sitendra Soni, Sahil Subodh Bane, Mohit Sharma
-
 ## Research question
 
 When an LLM must choose one tool from a growing list, how much of the accuracy loss comes from the **number** of tools, and how much from the presence of **confusable near-neighbor** tools? Does retrieving a shortlist recover each kind of loss? How do these effects change with model size and with tool description quality?
@@ -133,7 +129,7 @@ Seeds: all randomness comes from a stable hash of each item's identity (query, c
 - **MetaTool ToolE** ([HowieHwong/MetaTool](https://github.com/HowieHwong/MetaTool), MIT license, commit `35e81bb7576826e980c80fed8f8c0a2b4a1e6fbb`, Mar 22, 2024): 199 tools (`plugin_des.json`) and 20,614 single-tool queries (`all_clean_data.csv`). Query texts that appear with conflicting labels (11) and exact duplicates are dropped, leaving 20,539. The tool descriptions come from the OpenAI plugin store, and the queries were generated with ChatGPT and GPT-4. Huang et al., *MetaTool Benchmark for Large Language Models*, ICLR 2024.
 - **Wikipedia** padding text for the prompt-length control comes from `wikimedia/wikipedia` (config `20231101.en`) on Hugging Face, licensed CC BY-SA 3.0 and GFDL. Padded prompts published in this repository carry the same share-alike license.
 
-`03_make_padding.py` streams the split with a seeded shuffle (seed 0, buffer 10,000) and keeps one 60 to 150-word paragraph per article, 2,000 in all (from 3,805 articles read), with each article's title and URL in `data/processed/padding.jsonl`. Each padded prompt skips the 10% of paragraphs most similar to its query (bge; `PAD_SHARE` in `src/padding.py`), frozen on Nov 25 after a dev-set preview of 5 queries (`audits/padding_preview.txt`).
+`03_make_padding.py` streams the split with a seeded shuffle (seed 0, buffer 10,000) and keeps one 60 to 150-word paragraph per article, 2,000 in all (from 3,805 articles read), with each article's title and URL in `data/processed/padding.jsonl`. Each padded prompt skips the 10% of paragraphs most similar to its query (bge; `PAD_SHARE` in `src/padding.py`), fixed on Nov 25 after a dev-set preview of 5 queries (`audits/padding_preview.txt`).
 
 ## Contributors
 
