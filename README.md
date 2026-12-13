@@ -100,7 +100,8 @@ Run the tests, then the scripts in order:
 ```bash
 python -m pytest
 python scripts/01_prepare_data.py          # keeps committed outputs; warns if this machine would change them
-python scripts/02_make_descriptions.py    # prints the cost; outputs are committed (--yes --force rebuilds them from the cache; without your own key, prefix it with OPENROUTER_API_KEY=unused)
+python scripts/02_make_descriptions.py    # prints the cost; outputs are committed (--yes --force rebuilds them from the cache; 
+                                          # without your own key, prefix it with OPENROUTER_API_KEY=unused)
 python scripts/03_make_padding.py         # keeps committed outputs; --force streams Wikipedia again
 python scripts/04_run.py --exp <name>      # prints the estimated cost; add --yes to run (uses your key in .env)
 
