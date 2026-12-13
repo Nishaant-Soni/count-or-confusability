@@ -100,10 +100,12 @@ Run the tests, then the scripts in order:
 ```bash
 python -m pytest
 python scripts/01_prepare_data.py          # keeps committed outputs; warns if this machine would change them
-python scripts/02_make_descriptions.py    # prints the cost; outputs are committed (--yes --force rebuilds them from the cache)
+python scripts/02_make_descriptions.py    # prints the cost; outputs are committed (--yes --force rebuilds them from the cache;
+                                           #   without your own key, prefix it with OPENROUTER_API_KEY=unused)
 python scripts/03_make_padding.py         # keeps committed outputs; --force streams Wikipedia again
-python scripts/04_run.py --exp <name>      # prints an estimated cost; add --yes to run
-OPENROUTER_API_KEY=unused python scripts/04_run.py --exp <name> --yes   # fully cached rerun without your own key (needs the v1.0 cache)
+python scripts/04_run.py --exp <name>      # prints the estimated cost; add --yes to run (uses your key in .env)
+# or, without your own key, using the v1.0 cache:
+OPENROUTER_API_KEY=unused python scripts/04_run.py --exp <name> --yes
 python scripts/05_analyze.py --main      # main figure, H1 regression and contrast (headline set)
 python scripts/05_analyze.py --h2        # exploratory H2 tables and figure
 python scripts/05_analyze.py --errors    # error-analysis tables
