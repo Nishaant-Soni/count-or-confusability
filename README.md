@@ -25,6 +25,33 @@ The study crosses list size N ∈ {5, 20, 50, 100, 150} with the number of near-
 
 Ablations: retriever type and k, description quality (terse, original, contrastive, examples), filler seed, similarity definition (second embedding model), and a prompt-length control padded with Wikipedia text.
 
+## Results
+
+All numbers are on the 195-query headline set (`test_200` without the five web-search-gold queries), full-list method unless stated, with 95% intervals clustered by query. Every table and figure rebuilds from the committed results with `05_analyze.py`.
+
+![Accuracy against list size, one panel per model](results/summary/main_figure.png)
+
+**H1: list size costs more than look-alikes (not supported).** Growing a list from 20 to 150 tools costs far more accuracy than adding four look-alikes, the opposite of H1 for all three Nemotron models; for Qwen the difference is inconclusive (`h1_contrast.csv`).
+
+| Model | Count, N 20 → 150 (pp) | Look-alikes, c 0 → 4 (pp) | Difference [95% CI] |
+| --- | --- | --- | --- |
+| Nemotron 3 Nano | −30.2 | −6.7 | −23.5 [−30.0, −17.1] |
+| Nemotron 3 Super | −23.1 | −5.6 | −17.5 [−23.9, −11.0] |
+| Nemotron 3 Ultra | −15.2 | −5.6 | −9.5 [−15.3, −3.7] |
+| Qwen3.8 Flash | −9.5 | −5.7 | −3.8 [−8.4, +0.9] |
+
+![The two H1 effects and their difference, per model](results/summary/h1_forest.png)
+
+The look-alikes were chosen by embedding similarity, and many turned out to be weak: the penalty is about 9 points larger for queries whose look-alikes are genuinely close (`covariate_gaps.csv`). The H1 gap is large for Nano and Super; with stronger look-alikes it could narrow for Ultra and Qwen.
+
+- **H2, retrieval (partly supported):** a five-tool shortlist recovers part of the count loss for Nano (51%) and Super (37%), hardly any for Ultra, and makes Qwen worse; it recovers none of the look-alike loss. Most of its errors are retrieval misses: dense recall@5 falls from 0.93 at N = 20 to 0.83 at N = 150 (`h2_recovery.csv`, `h2_recall.csv`, `h2_split_by_c.csv`).
+- **H3, model size (supported):** the loss per doubling of the list at c = 0 shrinks from 9.1 points (Nano) to 7.2 (Super) and 4.8 (Ultra), while the look-alike penalty stays at about 6 points at every size (`h3_models.csv`, `h3_pairs.csv`).
+- **H4 and H4b, descriptions (not supported):** no rewritten description variant changes the look-alike penalty, and targeted boundaries do no better than example requests (difference-in-differences +0.8 points, interval includes zero; `h4_penalty.csv`, `h4b_did_variant_strata.csv`).
+- **H5, prompt length (supported):** padding a 20-tool prompt to the length of the 150-tool prompt leaves accuracy level with the unpadded 20-tool prompt, 6 to 10 points above N = 150; length accounts for an estimated 8% of the count effect (`h5_paired.csv`, `h5_length_share.csv`).
+- **Ambiguity audit:** <!-- TODO after part B: kappa, valid-alternative rate, and whether rescoring changes H1 -->
+
+The full analysis, error analysis, and limitations are in the project report.
+
 ## Models
 
 | Role | Model | OpenRouter ID | Date checked |
@@ -107,6 +134,7 @@ python scripts/04_run.py --exp <name>      # prints the estimated cost; add --ye
 
 # or, without your own key, using the v1.0 cache:
 OPENROUTER_API_KEY=unused python scripts/04_run.py --exp <name> --yes
+
 python scripts/05_analyze.py --main      # main figure, H1 regression and contrast (headline set)
 python scripts/05_analyze.py --h2        # exploratory H2 tables and figure
 python scripts/05_analyze.py --errors    # error-analysis tables
@@ -142,30 +170,3 @@ Seeds: all randomness comes from a stable hash of each item's identity (query, c
 | Sahil Subodh Bane | Tool pool, embeddings, candidate lists, description rewrites and their audit, padding, description and length ablations, error-analysis tables, ambiguity-audit sheet, cache-merge script |
 | Nishaant Sitendra Soni | Model wrapper and response cache, retrieval, all selection methods, main Qwen and Ultra runs, retriever / filler-seed / similarity-definition ablations, run manifests, CI, README |
 | Mohit Sharma | Nano and Super ladder runs, analysis script, statistics and regression (H1 to H5, covariates, robustness), audits, figures |
-
-## Results
-
-All numbers are on the 195-query headline set (`test_200` without the five web-search-gold queries), full-list method unless stated, with 95% intervals clustered by query. Every table and figure rebuilds from the committed results with `05_analyze.py`.
-
-![Accuracy against list size, one panel per model](results/summary/main_figure.png)
-
-**H1: list size costs more than look-alikes (not supported).** Growing a list from 20 to 150 tools costs far more accuracy than adding four look-alikes, the opposite of H1 for all three Nemotron models; for Qwen the difference is inconclusive (`h1_contrast.csv`).
-
-| Model | Count, N 20 → 150 (pp) | Look-alikes, c 0 → 4 (pp) | Difference [95% CI] |
-| --- | --- | --- | --- |
-| Nemotron 3 Nano | −30.2 | −6.7 | −23.5 [−30.0, −17.1] |
-| Nemotron 3 Super | −23.1 | −5.6 | −17.5 [−23.9, −11.0] |
-| Nemotron 3 Ultra | −15.2 | −5.6 | −9.5 [−15.3, −3.7] |
-| Qwen3.8 Flash | −9.5 | −5.7 | −3.8 [−8.4, +0.9] |
-
-![The two H1 effects and their difference, per model](results/summary/h1_forest.png)
-
-The look-alikes were chosen by embedding similarity, and many turned out to be weak: the penalty is about 9 points larger for queries whose look-alikes are genuinely close (`covariate_gaps.csv`). The H1 gap is large for Nano and Super; with stronger look-alikes it could narrow for Ultra and Qwen.
-
-- **H2, retrieval (partly supported):** a five-tool shortlist recovers part of the count loss for Nano (51%) and Super (37%), hardly any for Ultra, and makes Qwen worse; it recovers none of the look-alike loss. Most of its errors are retrieval misses: dense recall@5 falls from 0.93 at N = 20 to 0.83 at N = 150 (`h2_recovery.csv`, `h2_recall.csv`, `h2_split_by_c.csv`).
-- **H3, model size (supported):** the loss per doubling of the list at c = 0 shrinks from 9.1 points (Nano) to 7.2 (Super) and 4.8 (Ultra), while the look-alike penalty stays at about 6 points at every size (`h3_models.csv`, `h3_pairs.csv`).
-- **H4 and H4b, descriptions (not supported):** no rewritten description variant changes the look-alike penalty, and targeted boundaries do no better than example requests (difference-in-differences +0.8 points, interval includes zero; `h4_penalty.csv`, `h4b_did_variant_strata.csv`).
-- **H5, prompt length (supported):** padding a 20-tool prompt to the length of the 150-tool prompt leaves accuracy level with the unpadded 20-tool prompt, 6 to 10 points above N = 150; length accounts for an estimated 8% of the count effect (`h5_paired.csv`, `h5_length_share.csv`).
-- **Ambiguity audit:** <!-- TODO after part B: kappa, valid-alternative rate, and whether rescoring changes H1 -->
-
-The full analysis, error analysis, and limitations are in the project report.
