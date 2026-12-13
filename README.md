@@ -135,9 +135,9 @@ Seeds: all randomness comes from a stable hash of each item's identity (query, c
 
 | Name | Main contributions |
 | --- | --- |
-| Sahil Subodh Bane | Tool pool, embeddings, candidate lists, description rewrites and their audit, padding, description and length ablations, error-analysis tables, cache-merge script |
-| Nishaant Sitendra Soni | Model wrapper and response cache, retrieval, all selection methods, main Qwen runs, retriever / filler-seed / similarity-definition ablations, README |
-| Mohit Sharma | Size-ladder runs, analysis script, statistics and regression, audits, figures |
+| Sahil Subodh Bane | Tool pool, embeddings, candidate lists, description rewrites and their audit, padding, description and length ablations, error-analysis tables, ambiguity-audit sheet, cache-merge script |
+| Nishaant Sitendra Soni | Model wrapper and response cache, retrieval, all selection methods, main Qwen and Ultra runs, retriever / filler-seed / similarity-definition ablations, run manifests, CI, README |
+| Mohit Sharma | Nano and Super ladder runs, analysis script, statistics and regression (H1 to H5, covariates, robustness), audits, figures |
 
 ## Results
 
