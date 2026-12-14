@@ -1,9 +1,5 @@
 # Count or Confusability? Why LLM Tool Selection Fails as Tool Sets Grow
 
-Course research project for **CS6180 Generative AI, Fall 2026** (Northeastern University).
-
-**Team:** Nishaant Sitendra Soni, Sahil Subodh Bane, Mohit Sharma
-
 ## Research question
 
 When an LLM must choose one tool from a growing list, how much of the accuracy loss comes from the **number** of tools, and how much from the presence of **confusable near-neighbor** tools? Does retrieving a shortlist recover each kind of loss? How do these effects change with model size and with tool description quality?
@@ -28,6 +24,33 @@ The study crosses list size N ∈ {5, 20, 50, 100, 150} with the number of near-
 - **H5:** At matched prompt length, accuracy with 20 tools stays well above accuracy with 150 tools, so the count effect is not just prompt length.
 
 Ablations: retriever type and k, description quality (terse, original, contrastive, examples), filler seed, similarity definition (second embedding model), and a prompt-length control padded with Wikipedia text.
+
+## Results
+
+All numbers are on the 195-query headline set (`test_200` without the five web-search-gold queries), full-list method unless stated, with 95% intervals clustered by query. Every table and figure rebuilds from the committed results with `05_analyze.py`.
+
+![Accuracy against list size, one panel per model](results/summary/main_figure.png)
+
+**H1: list size costs more than look-alikes (not supported).** Growing a list from 20 to 150 tools costs far more accuracy than adding four look-alikes, the opposite of H1 for all three Nemotron models; for Qwen the difference is inconclusive (`h1_contrast.csv`).
+
+| Model | Count, N 20 → 150 (pp) | Look-alikes, c 0 → 4 (pp) | Difference [95% CI] |
+| --- | --- | --- | --- |
+| Nemotron 3 Nano | −30.2 | −6.7 | −23.5 [−30.0, −17.1] |
+| Nemotron 3 Super | −23.1 | −5.6 | −17.5 [−23.9, −11.0] |
+| Nemotron 3 Ultra | −15.2 | −5.6 | −9.5 [−15.3, −3.7] |
+| Qwen3.8 Flash | −9.5 | −5.7 | −3.8 [−8.4, +0.9] |
+
+![The two H1 effects and their difference, per model](results/summary/h1_forest.png)
+
+The look-alikes were chosen by embedding similarity, and many turned out to be weak: the penalty is about 9 points larger for queries whose look-alikes are genuinely close (`covariate_gaps.csv`). The H1 gap is large for Nano and Super; with stronger look-alikes it could narrow for Ultra and Qwen.
+
+- **H2, retrieval (partly supported):** a five-tool shortlist recovers part of the count loss for Nano (51%) and Super (37%), hardly any for Ultra, and makes Qwen worse; it recovers none of the look-alike loss. Most of its errors are retrieval misses: dense recall@5 falls from 0.93 at N = 20 to 0.83 at N = 150 (`h2_recovery.csv`, `h2_recall.csv`, `h2_split_by_c.csv`).
+- **H3, model size (supported):** the loss per doubling of the list at c = 0 shrinks from 9.1 points (Nano) to 7.2 (Super) and 4.8 (Ultra), while the look-alike penalty stays at about 6 points at every size (`h3_models.csv`, `h3_pairs.csv`).
+- **H4 and H4b, descriptions (not supported):** no rewritten description variant changes the look-alike penalty, and targeted boundaries do no better than example requests (difference-in-differences +0.8 points, interval includes zero; `h4_penalty.csv`, `h4b_did_variant_strata.csv`).
+- **H5, prompt length (supported):** padding a 20-tool prompt to the length of the 150-tool prompt leaves accuracy level with the unpadded 20-tool prompt, 6 to 10 points above N = 150; length accounts for an estimated 8% of the count effect (`h5_paired.csv`, `h5_length_share.csv`).
+- **Ambiguity audit:** two raters labelled 150 of the c = 4 mistakes by hand and agreed only slightly (84/150, Cohen's kappa 0.16 [0.01, 0.30]). With the disagreements settled by a written rule (`audits/ambiguity_settle_rule.md`), 34% are valid alternatives (27% and 55% for the two raters; 19% to 63% between "both say yes" and "either says yes"), and 15 of the 21 web-search picks. Counting valid picks as correct shrinks the look-alike penalty to about zero, and the count effect still dominates for Nano and Super. The audit sampled only c = 4 errors, so it cannot settle Ultra and Qwen: if every web-search pick also counts as valid, their difference no longer excludes zero (`audit_agreement.csv`, `audit_valid_rates.csv`, `audit_rescored_h1.csv`).
+
+The full analysis, error analysis, and limitations are in the project report.
 
 ## Models
 
@@ -71,8 +94,11 @@ scripts/      01_prepare_data → 02_make_descriptions → 03_make_padding → 0
               merge_cache.py combines two response caches without overwriting rows
 tests/        unit tests (python -m pytest)
 audits/       CSV sheets for the human checks, plus filled-in versions
+              (ambiguity audit: the blind sheet, its key, both raters' labels, the
+              settling rule, the settled disagreements, and the final labels)
 results/      results/*.jsonl.gz, summary CSVs, and figures (committed)
-cache/        responses.sqlite and calls.jsonl, the log of paid calls (not committed)
+cache/        responses.sqlite and calls.jsonl, the log of paid calls (not committed;
+              responses.sqlite is published with the v1.0 release, see below)
 ```
 
 ## Setup
@@ -102,22 +128,31 @@ Run the tests, then the scripts in order:
 ```bash
 python -m pytest
 python scripts/01_prepare_data.py          # keeps committed outputs; warns if this machine would change them
-python scripts/02_make_descriptions.py
-python scripts/03_make_padding.py
-python scripts/04_run.py --exp <name>      # prints an estimated cost; add --yes to run
+python scripts/02_make_descriptions.py    # prints the cost; outputs are committed (--yes --force rebuilds them from the cache; 
+                                          # without your own key, prefix it with OPENROUTER_API_KEY=unused)
+python scripts/03_make_padding.py         # keeps committed outputs; --force streams Wikipedia again
+python scripts/04_run.py --exp <name>      # prints the estimated cost; add --yes to run (uses your key in .env)
+
+# or, without your own key, using the v1.0 cache:
+OPENROUTER_API_KEY=unused python scripts/04_run.py --exp <name> --yes
+
 python scripts/05_analyze.py --main      # main figure, H1 regression and contrast (headline set)
 python scripts/05_analyze.py --h2        # exploratory H2 tables and figure
 python scripts/05_analyze.py --errors    # error-analysis tables
+python scripts/05_analyze.py --part-a    # covariate refits, H2 to H5, robustness, paired tests
+python scripts/05_analyze.py --audit     # ambiguity audit: agreement, valid-alternative rates, rescored H1
 ```
 
-`05_analyze.py --checks` reruns the early go/no-go checks, and `--exp <name ...>` limits any of these to the named experiments. Outputs go to `results/summary/`.
+`--part-a` runs `--covariates`, `--h2-prereg`, `--h3`, `--h4`, `--h5`, `--robustness`, and `--paired` in turn; each can also be run on its own. `05_analyze.py --checks` reruns the early go/no-go checks, and `--exp <name ...>` limits any of these to the named experiments. Outputs go to `results/summary/`, and each table also has a full-set copy (`*_full.csv`). The leakage check in `--part-a` (`--h4`) also needs MetaTool's `all_clean_data.csv` in `data/raw/` and the bge model cached locally; without them, `h4_leakage.csv` is written with an empty column and no longer matches the committed file. The committed ambiguity-audit sheet and its key rebuild with `python scripts/05_analyze.py --make-audit ambiguity --force`.
 
 The tests also run automatically on every pull request and every push to `main` (GitHub Actions, `.github/workflows/tests.yml`: Python 3.12, the pinned requirements with the CPU build of `torch`). They need no API key and make no API calls: LLM tests use fake clients, and no embedding model is loaded. The only download is tiktoken's `cl100k_base` encoding file, fetched on first use. So a red check on a PR almost always means a real failure; if the log shows that download failing, rerun the job.
 
 `data/processed/` is committed, and the experiments depend on it exactly (neighbor ranks and stored embeddings decide every candidate list and shortlist). `01_prepare_data.py` therefore never overwrites an existing output; pass `--force` only when you deliberately want to change the inputs every experiment depends on.
 
 - **Figures and tables:** a fresh clone can run `05_analyze.py` on the committed `results/*.jsonl.gz` files with no API calls. Each results row stores the full model reply, so every table and figure rebuilds from these files alone.
-- **Re-running experiments:** `04_run.py` caches every response in `cache/responses.sqlite`, keyed on the full request, so rerunning an experiment makes no new calls for requests already in the cache. `scripts/merge_cache.py <other.sqlite>` adds another cache's rows to yours without overwriting any (`--dry-run` previews the counts). Keep SQLite caches out of cloud-synced folders, because sync tools can corrupt them during writes.
+- **Re-running experiments without API calls:** download the response cache from the `v1.0` release into `cache/` (`gh release download v1.0 -p responses.sqlite -D cache`, or download https://github.com/Nishaant-Soni/count-or-confusability/releases/download/v1.0/responses.sqlite into `cache/`; SHA-256 `8a3ed32fe7f71fdfeb5bbea1916e0b4f5a5d14ccbc3e5c144b722fdeef75d9dd`).
+  With it in place, `python scripts/04_run.py --exp <name> --yes` rebuilds any results file byte for byte and makes no new calls. The client still expects `OPENROUTER_API_KEY` to be set, but when every request is cached any placeholder works, since no call is made: `OPENROUTER_API_KEY=unused python scripts/04_run.py --exp <name> --yes` (the same applies to `02_make_descriptions.py --yes --force`).
+- **How the cache works:** `04_run.py` caches every response in `cache/responses.sqlite`, keyed on the full request, so rerunning an experiment makes no new calls for requests already in the cache. `scripts/merge_cache.py <other.sqlite>` adds another cache's rows to yours without overwriting any (`--dry-run` previews the counts). Keep SQLite caches out of cloud-synced folders, because sync tools can corrupt them during writes.
 - **Which model version produced the results:** responses only echo the requested model ID and never report a dated version, so every run that makes real calls appends an entry to `results/<exp>.manifest.json`: for each model, the pinned provider and the snapshot OpenRouter lists for that provider's endpoint at the time of the run, with quantization, price, the date, the number of new calls, and the cost. This is OpenRouter's catalog label, the best record available, not a version confirmed by the responses themselves. For Nemotron Nano the listing carries no date at all, and for Super it carries `-20230311`, a date that predates the model, so for those two the provider and quantization are the only real deployment record; no dated snapshot should be assumed for them. The entry is written at a run's first real call and updated when the run ends, with a status of `complete`, `stopped at budget cap`, `stopped at rate limit`, `interrupted` (Ctrl-C), or `crashed: <ExceptionName>`, so a run that is stopped or crashes (for example a multi-day run at the daily free cap) keeps its record. An entry still marked `running` means the process was hard-killed before it could update the entry, so its call count and cost are not final (the calls themselves are cached and the results file resumes normally); fully cached runs write nothing and make no network request. Earlier runs (pilot, `dev_check`) predate the manifest; their listed snapshots are in the tables above.
 - **Stopping at the daily free-request cap:** `04_run.py` stops cleanly, merging what it has and recording `stopped at rate limit`, as soon as a 429 reports `free-models-per-day`, or after `--max-rate-limit-streak` items in a row (default 10) still fail with rate-limit errors after retries; `--max-rate-limit-streak 0` turns both stops off. Rerun the same command the next day: finished items are skipped, so the run picks up where it stopped.
 
@@ -128,27 +163,12 @@ Seeds: all randomness comes from a stable hash of each item's identity (query, c
 - **MetaTool ToolE** ([HowieHwong/MetaTool](https://github.com/HowieHwong/MetaTool), MIT license, commit `35e81bb7576826e980c80fed8f8c0a2b4a1e6fbb`, Mar 22, 2024): 199 tools (`plugin_des.json`) and 20,614 single-tool queries (`all_clean_data.csv`). Query texts that appear with conflicting labels (11) and exact duplicates are dropped, leaving 20,539. The tool descriptions come from the OpenAI plugin store, and the queries were generated with ChatGPT and GPT-4. Huang et al., *MetaTool Benchmark for Large Language Models*, ICLR 2024.
 - **Wikipedia** padding text for the prompt-length control comes from `wikimedia/wikipedia` (config `20231101.en`) on Hugging Face, licensed CC BY-SA 3.0 and GFDL. Padded prompts published in this repository carry the same share-alike license.
 
-`03_make_padding.py` streams the split with a seeded shuffle (seed 0, buffer 10,000) and keeps one 60 to 150-word paragraph per article, 2,000 in all (from 3,805 articles read), with each article's title and URL in `data/processed/padding.jsonl`. Each padded prompt skips the 10% of paragraphs most similar to its query (bge; `PAD_SHARE` in `src/padding.py`), frozen on Nov 25 after a dev-set preview of 5 queries (`audits/padding_preview.txt`).
+`03_make_padding.py` streams the split with a seeded shuffle (seed 0, buffer 10,000) and keeps one 60 to 150-word paragraph per article, 2,000 in all (from 3,805 articles read), with each article's title and URL in `data/processed/padding.jsonl`. Each padded prompt skips the 10% of paragraphs most similar to its query (bge; `PAD_SHARE` in `src/padding.py`), fixed on Nov 25 after a dev-set preview of 5 queries (`audits/padding_preview.txt`).
 
 ## Contributors
 
 | Name | Main contributions |
 | --- | --- |
-| Sahil Subodh Bane | Tool pool, embeddings, candidate lists, description rewrites and their audit, padding, description and length ablations, error-analysis tables, cache-merge script |
-| Nishaant Sitendra Soni | Model wrapper and response cache, retrieval, all selection methods, main Qwen runs, retriever / filler-seed / similarity-definition ablations, README |
-| Mohit Sharma | Size-ladder runs, analysis script, statistics and regression, audits, figures |
-
-## Status
-
-- [x] `01_prepare_data.py`: tools, dev and test query splits, neighbor files (outputs committed in `data/processed/`)
-- [x] `src/lists.py`, `src/prompts.py`, `src/llm.py`, `src/results.py` (tests: `python -m pytest`)
-- [x] `04_run.py` for the `full_list` method; the pilot is in `results/pilot.jsonl.gz`
-- [x] `src/retrieve.py`: dense (bge, stored embeddings) and BM25 retrieval over a candidate list
-- [x] All five selection methods in `04_run.py` (`src/methods.py`); smoke test in `results/methods_smoke.jsonl.gz`
-- [x] Reuse rule (`reuse` field), description variants (`descs`), and the main Qwen, `repeat_check`, `abl_retriever`, and `abl_seed` entries in `experiments.yaml`
-- [x] `dev_check` on all four models (`results/dev_check.jsonl.gz`); bare-name scoring fallback
-- [x] `scripts/merge_cache.py`: merges response caches without overwriting rows (tests: `tests/test_merge_cache.py`)
-- [x] `02_make_descriptions.py` (description variants) and `03_make_padding.py` (padding pool and padded prompts)
-- [x] Padded items in `04_run.py` and `src/methods.py` (`abl_length`), and the `abl_desc` entry (task 20)
-- [x] `abl_simdef` support: `simdef: minilm` builds the near neighbors, the top-20 filler exclusion, and `max_filler_sim` from MiniLM (`neighbors_alt.json`, `tool_sims_alt.npy`), while retrieval stays bge (tests: `tests/test_simdef.py`)
-- [ ] `05_analyze.py`: `--checks`, `--main`, `--h2` (exploratory), and `--errors` are done; the pre-registered task-30 analyses are still to come
+| Sahil Subodh Bane | Tool pool, embeddings, candidate lists, description rewrites and their audit, padding, description and length ablations, error-analysis tables, ambiguity-audit sheet, cache-merge script |
+| Nishaant Sitendra Soni | Model wrapper and response cache, retrieval, all selection methods, main Qwen and Ultra runs, retriever / filler-seed / similarity-definition ablations, run manifests, CI, README |
+| Mohit Sharma | Nano and Super ladder runs, analysis script, statistics and regression (H1 to H5, covariates, robustness), audits, figures |
