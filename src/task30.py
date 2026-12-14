@@ -456,3 +456,54 @@ def hallucinations_in_padding(padded, padding_text):
         rows.append({"qid": r["qid"], "c": r["c"], "gold": r["gold"], "pred": r["pred"],
                      "in_padding": bool(r["pred"]) and _name_in(text, str(r["pred"]))})
     return pd.DataFrame(rows, columns=["qid", "c", "gold", "pred", "in_padding"])
+
+
+# ---------- part B: the ambiguity audit (task 29 labels) and rescoring ----------
+
+AUDIT_LABELS = ("yes", "no")
+
+
+def bad_labels(sheet, col="valid_alternative"):
+    """Rows whose label is not exactly `yes` or `no` (no trimming, no case-folding): the validation rule for
+    the filled audit sheets. Returns those rows, with their 1-based row number in the sheet."""
+    bad = sheet[~sheet[col].isin(AUDIT_LABELS)]
+    return bad.assign(row=bad.index + 1)
+
+
+def cohen_kappa(a, b):
+    """Cohen's kappa for two raters' labels on the same items (NaN if chance agreement is 1)."""
+    a, b = np.asarray(a), np.asarray(b)
+    po = float((a == b).mean())
+    pe = sum(float((a == k).mean()) * float((b == k).mean()) for k in np.union1d(a, b))
+    return (po - pe) / (1 - pe) if pe < 1 else np.nan
+
+
+def cluster_boot(clusters, stat, key, n_boot=N_BOOT):
+    """95% percentile interval of stat(idx) over bootstrap resamples of whole clusters.
+
+    The audit's 150 items are distinct (query, gold, picked tool) mistakes from 92 queries, and one
+    query's mistakes are not independent, so queries are resampled with all of their items.
+    `stat` takes an integer index array into the items.
+    """
+    codes, uniq = pd.factorize(pd.Series(clusters))
+    members = [np.flatnonzero(codes == i) for i in range(len(uniq))]
+    rng = _rng(*key)
+    vals = np.array([stat(np.concatenate([members[i] for i in rng.integers(0, len(uniq), len(uniq))]))
+                     for _ in range(n_boot)])
+    lo, hi = np.nanpercentile(vals, [2.5, 97.5])
+    return float(lo), float(hi)
+
+
+def rescore(rows, valid, eligible=None):
+    """Count a wrong answer as correct when its (qid, gold, pred) is a labelled valid alternative.
+
+    `valid` is a set of (qid, gold, pred) triples; `eligible` (a boolean mask aligned with `rows`, or None
+    for every row) limits which rows may be rescored. Returns the rescored rows and how many changed.
+    """
+    trip = list(zip(rows["qid"], rows["gold"], rows["pred"]))
+    hit = (rows["outcome"] == "wrong").to_numpy() & np.array([t in valid for t in trip], dtype=bool)
+    if eligible is not None:
+        hit &= np.asarray(eligible, dtype=bool)
+    out = rows.copy()
+    out.loc[hit, "correct"] = 1.0
+    return out, int(hit.sum())
