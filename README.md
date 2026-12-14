@@ -98,7 +98,7 @@ audits/       CSV sheets for the human checks, plus filled-in versions
               settling rule, the settled disagreements, and the final labels)
 results/      results/*.jsonl.gz, summary CSVs, and figures (committed)
 cache/        responses.sqlite and calls.jsonl, the log of paid calls (not committed;
-              responses.sqlite is published with the v1.0 release, see below)
+              responses.sqlite is published with the v1.0 release, see Setup)
 ```
 
 ## Setup
@@ -121,6 +121,15 @@ cp /tmp/MetaTool/dataset/plugin_des.json data/raw/
 cp /tmp/MetaTool/dataset/data/all_clean_data.csv data/raw/
 ```
 
+Get the response cache (optional: only needed to rerun experiments without API calls):
+
+```bash
+gh release download v1.0 -p responses.sqlite -D cache
+shasum -a 256 cache/responses.sqlite   # should be 8a3ed32fe7f71fdfeb5bbea1916e0b4f5a5d14ccbc3e5c144b722fdeef75d9dd
+```
+
+Without `gh`, download https://github.com/Nishaant-Soni/count-or-confusability/releases/download/v1.0/responses.sqlite into `cache/`.
+
 ## How to reproduce
 
 Run the tests, then the scripts in order:
@@ -133,7 +142,7 @@ python scripts/02_make_descriptions.py    # prints the cost; outputs are committ
 python scripts/03_make_padding.py         # keeps committed outputs; --force streams Wikipedia again
 python scripts/04_run.py --exp <name>      # prints the estimated cost; add --yes to run (uses your key in .env)
 
-# or, without your own key, using the v1.0 cache:
+# or, without your own key, using the v1.0 cache from Setup:
 OPENROUTER_API_KEY=unused python scripts/04_run.py --exp <name> --yes
 
 python scripts/05_analyze.py --main      # main figure, H1 regression and contrast (headline set)
@@ -150,8 +159,7 @@ The tests also run automatically on every pull request and every push to `main` 
 `data/processed/` is committed, and the experiments depend on it exactly (neighbor ranks and stored embeddings decide every candidate list and shortlist). `01_prepare_data.py` therefore never overwrites an existing output; pass `--force` only when you deliberately want to change the inputs every experiment depends on.
 
 - **Figures and tables:** a fresh clone can run `05_analyze.py` on the committed `results/*.jsonl.gz` files with no API calls. Each results row stores the full model reply, so every table and figure rebuilds from these files alone.
-- **Re-running experiments without API calls:** download the response cache from the `v1.0` release into `cache/` (`gh release download v1.0 -p responses.sqlite -D cache`, or download https://github.com/Nishaant-Soni/count-or-confusability/releases/download/v1.0/responses.sqlite into `cache/`; SHA-256 `8a3ed32fe7f71fdfeb5bbea1916e0b4f5a5d14ccbc3e5c144b722fdeef75d9dd`).
-  With it in place, `python scripts/04_run.py --exp <name> --yes` rebuilds any results file byte for byte and makes no new calls. The client still expects `OPENROUTER_API_KEY` to be set, but when every request is cached any placeholder works, since no call is made: `OPENROUTER_API_KEY=unused python scripts/04_run.py --exp <name> --yes` (the same applies to `02_make_descriptions.py --yes --force`).
+- **Re-running experiments without API calls:** with the response cache from Setup in `cache/`, `python scripts/04_run.py --exp <name> --yes` rebuilds any results file byte for byte and makes no new calls. The client still expects `OPENROUTER_API_KEY` to be set, but when every request is cached any placeholder works, since no call is made: `OPENROUTER_API_KEY=unused python scripts/04_run.py --exp <name> --yes` (the same applies to `02_make_descriptions.py --yes --force`).
 - **How the cache works:** `04_run.py` caches every response in `cache/responses.sqlite`, keyed on the full request, so rerunning an experiment makes no new calls for requests already in the cache. `scripts/merge_cache.py <other.sqlite>` adds another cache's rows to yours without overwriting any (`--dry-run` previews the counts). Keep SQLite caches out of cloud-synced folders, because sync tools can corrupt them during writes.
 - **Which model version produced the results:** responses only echo the requested model ID and never report a dated version, so every run that makes real calls appends an entry to `results/<exp>.manifest.json`: for each model, the pinned provider and the snapshot OpenRouter lists for that provider's endpoint at the time of the run, with quantization, price, the date, the number of new calls, and the cost. This is OpenRouter's catalog label, the best record available, not a version confirmed by the responses themselves. For Nemotron Nano the listing carries no date at all, and for Super it carries `-20230311`, a date that predates the model, so for those two the provider and quantization are the only real deployment record; no dated snapshot should be assumed for them. The entry is written at a run's first real call and updated when the run ends, with a status of `complete`, `stopped at budget cap`, `stopped at rate limit`, `interrupted` (Ctrl-C), or `crashed: <ExceptionName>`, so a run that is stopped or crashes (for example a multi-day run at the daily free cap) keeps its record. An entry still marked `running` means the process was hard-killed before it could update the entry, so its call count and cost are not final (the calls themselves are cached and the results file resumes normally); fully cached runs write nothing and make no network request. Earlier runs (pilot, `dev_check`) predate the manifest; their listed snapshots are in the tables above.
 - **Stopping at the daily free-request cap:** `04_run.py` stops cleanly, merging what it has and recording `stopped at rate limit`, as soon as a 429 reports `free-models-per-day`, or after `--max-rate-limit-streak` items in a row (default 10) still fail with rate-limit errors after retries; `--max-rate-limit-streak 0` turns both stops off. Rerun the same command the next day: finished items are skipped, so the run picks up where it stopped.
