@@ -94,7 +94,8 @@ scripts/      01_prepare_data → 02_make_descriptions → 03_make_padding → 0
               merge_cache.py combines two response caches without overwriting rows
 tests/        unit tests (python -m pytest)
 audits/       CSV sheets for the human checks, plus filled-in versions
-              (ambiguity audit: the blind sheet, its key, and both raters' labels)
+              (ambiguity audit: the blind sheet, its key, both raters' labels, the
+              settling rule, the settled disagreements, and the final labels)
 results/      results/*.jsonl.gz, summary CSVs, and figures (committed)
 cache/        responses.sqlite and calls.jsonl, the log of paid calls (not committed;
               responses.sqlite is published with the v1.0 release, see below)
