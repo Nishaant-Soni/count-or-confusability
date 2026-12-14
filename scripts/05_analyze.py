@@ -1277,6 +1277,12 @@ def audit_analysis(df, exps_given=False, out_dir=None):
     would forgive a pick at c = 4 that still counts as an error elsewhere. That narrower scope is reported as
     a sensitivity analysis. Only the 150 audited mistakes can be rescored; the rest of the pool's distinct
     c = 4 mistakes stay errors, so the rescored results understate how many errors are valid alternatives.
+
+    The audit sampled c = 4 errors only, so rescoring forgives look-alike errors but few errors in lists
+    without look-alikes, which pulls the confusability effect toward zero by design. One more sensitivity
+    run (from the #38 review) adds every wrong full-list pick of a pre-registered web-search tool, at every
+    c, to the final labels' rescoring. The intersection and union bound the raters' disagreement on the
+    audited mistakes only, not the errors that were never audited.
     """
     from src.task30 import cluster_boot, cohen_kappa, rescore
     print("\n==== Ambiguity audit (task 29 labels) and rescored H1 (task 30, part B) ====")
@@ -1321,13 +1327,25 @@ def audit_analysis(df, exps_given=False, out_dir=None):
     rules = load_analysis_rules()
     audited = (head["exp"].isin(AMBIGUITY_EXPS) & (head["method"] == "full_list") & (head["c"] == 4)).to_numpy()
     scopes = {"same_mistake_any_row": None, "audited_rows": audited}  # primary first, then the sensitivity scope
-    scope_role = {"same_mistake_any_row": "primary", "audited_rows": "sensitivity", "-": "-"}
+    scope_role = {"same_mistake_any_row": "primary", "audited_rows": "sensitivity", "-": "-",
+                  "any_row_plus_web_search_picks": "sensitivity"}
     sets = _audit_label_sets(items, names)
     runs = [("original", "-", head, 0, 0)]
     for labels, valid in sets.items():
         for scope, eligible in scopes.items():
             rows, changed = rescore(head, valid, eligible)
             runs.append((labels, scope, rows, len(valid), changed))
+    # Sensitivity for the c = 4-only audit: final labels (any row) plus every wrong full-list pick of a
+    # pre-registered web-search tool, at every c (the audit accepted 71% of the web-search picks it saw).
+    web_tools = load_excluded_gold()
+    web_pick = ((head["method"] == "full_list") & (head["outcome"] == "wrong") & head["pred"].isin(web_tools)
+                & ~head["gold"].isin(web_tools)).to_numpy()
+    audited_set = set(map(tuple, items[PAIR].to_numpy()))
+    audited_pair = np.array([t in audited_set for t in zip(head["qid"], head["gold"], head["pred"])], dtype=bool)
+    at_c0 = (head["c"] == 0).to_numpy()
+    rows, _ = rescore(head, sets["final"])
+    rows.loc[web_pick, "correct"] = 1.0
+    runs.append(("final", "any_row_plus_web_search_picks", rows, len(sets["final"]), int(web_pick.sum())))
     h1_rows = []
     for labels, scope, rows, n_valid, changed in runs:
         for model, r in _h1_fits(rows, rules).items():
@@ -1343,8 +1361,9 @@ def audit_analysis(df, exps_given=False, out_dir=None):
     h1 = pd.DataFrame(h1_rows)
     order = {m: i for i, m in enumerate(MODEL_ORDER)}
     rank = {"model": order, "labels": {k: i for i, k in enumerate(["original", "final", "intersection", "union", *names])},
-            "scope_role": {"-": 0, "primary": 1, "sensitivity": 2}}
-    h1 = h1.sort_values(["model", "scope_role", "labels"], key=lambda s: s.map(rank[s.name]), kind="stable")
+            "scope_role": {"-": 0, "primary": 1, "sensitivity": 2},
+            "scope": {"-": 0, "same_mistake_any_row": 1, "audited_rows": 2, "any_row_plus_web_search_picks": 3}}
+    h1 = h1.sort_values(["model", "scope_role", "scope", "labels"], key=lambda s: s.map(rank[s.name]), kind="stable")
     written = [_write(agreement, "audit_agreement.csv", out_dir), _write(rates, "audit_valid_rates.csv", out_dir),
                _write(h1, "audit_rescored_h1.csv", out_dir)]
 
@@ -1361,6 +1380,13 @@ def audit_analysis(df, exps_given=False, out_dir=None):
                           confusability=[fmt(r, "confusability_c4") for _, r in h1.iterrows()],
                           diff=[fmt(r, "difference") for _, r in h1.iterrows()])
                 [["model", "labels", "scope_role", "scope", "valid_pairs", "rows_rescored", "fit", "count", "confusability", "diff"]])
+    print(f"\nWeb-search sensitivity: {int((web_pick & at_c0).sum())} wrong full-list web-search picks at c = 0, "
+          f"{int((web_pick & at_c0 & audited_pair).sum())} of them covered by an audited pair; "
+          f"{int(web_pick.sum())} at every c.")
+    print("Caveat: the audit sampled c = 4 errors only, so rescoring forgives look-alike errors but few errors in "
+          "lists without look-alikes,\nwhich pulls the confusability effect toward zero by design. The intersection "
+          "and union bound the raters' disagreement on the\n"
+          f"{len(items)} audited mistakes only, not the unaudited errors ({pool - len(items)} unaudited c = 4 mistakes, and errors at c = 0 and 1).")
     print(f"\n{source}; wrote {_wrote(written)}")
 
 

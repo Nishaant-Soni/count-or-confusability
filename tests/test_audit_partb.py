@@ -99,5 +99,16 @@ def test_audit_stops_when_the_final_sheet_breaks_its_rule(tmp_path, monkeypatch)
 def test_audit_tables_mark_the_any_row_scope_primary_and_report_the_pool(tmp_path):
     t = pd.read_csv(ROOT / "results" / "summary" / "audit_rescored_h1.csv")
     roles = t.drop_duplicates("scope").set_index("scope")["scope_role"].to_dict()
-    assert roles == {"-": "-", "same_mistake_any_row": "primary", "audited_rows": "sensitivity"}
+    assert roles == {"-": "-", "same_mistake_any_row": "primary", "audited_rows": "sensitivity",
+                     "any_row_plus_web_search_picks": "sensitivity"}
     assert (pd.read_csv(ROOT / "results" / "summary" / "audit_agreement.csv")["pool_mistakes"] == 276).all()
+
+
+def test_web_search_sensitivity_reproduces_the_review_numbers():
+    t = pd.read_csv(ROOT / "results" / "summary" / "audit_rescored_h1.csv")
+    w = t[t["scope"] == "any_row_plus_web_search_picks"].set_index("model")
+    want = {"super": (-10.1, -15.6, -4.6), "ultra": (-1.7, -5.6, 2.1), "qwen": (-2.0, -5.0, 1.0)}
+    for m, values in want.items():  # pp to one decimal; the CSV keeps 4 decimals of the proportion
+        got = [100 * w.loc[m, k] for k in ("difference", "difference_lo", "difference_hi")]
+        assert got == pytest.approx(values, abs=0.051)
+    assert (w["labels"] == "final").all() and len(w) == 4
