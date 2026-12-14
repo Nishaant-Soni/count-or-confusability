@@ -15,6 +15,7 @@
     python scripts/05_analyze.py --robustness            #   filler seed, abl_simdef, logistic vs linear
     python scripts/05_analyze.py --paired                #   plan §11.6: McNemar tests for the main figure (Holm)
     Each part A table that depends on the query set also gets a full-set copy, <name>_full.csv.
+    python scripts/05_analyze.py --audit                 # task 30 part B: audit agreement, valid-alternative rates, rescored H1
     python scripts/05_analyze.py --make-audit nn_spotcheck
     python scripts/05_analyze.py --make-audit mini_audit   # add --force to overwrite an existing sheet
     python scripts/05_analyze.py --make-audit ambiguity    # task 29: 150 errors at c = 4, blind sheet plus key
@@ -40,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.errors import TOP_EXCLUDE, error_tables  # noqa: E402
-from src.figures import h1_forest, h2_error_bars, main_figure  # noqa: E402
+from src.figures import MODEL_ORDER, h1_forest, h2_error_bars, main_figure  # noqa: E402
 from src.stats import H1_CONTRAST_MISSING, N_BOOT, cell_table, h1_regression, h2_by_c, h2_split  # noqa: E402
 from src.task30 import (COVARIATES, STRATUM_CUT, _rng, ablation_rows, cells, covariate_refit, did_contrastive_examples,  # noqa: E402
                         filler_sim_refit, h2_recovery, h3_table, hallucinations_in_padding, holm, leakage_table,
@@ -1206,6 +1207,163 @@ def run_part_a(chosen):
         print(f"{name}: " + (wrote[-1].split("wrote ", 1)[1] if wrote else "nothing written"))
 
 
+# ---------- task 30, part B: the ambiguity audit (task 29 labels) and the rescored H1 ----------
+
+AUDIT_H1 = ("count_20_150", "confusability_c4", "difference")
+
+
+def _read_sheet(path):
+    # The filled sheets came from Excel and other editors: a byte-order mark and CRLF line endings are fine.
+    return pd.read_csv(path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+
+
+def ambiguity_items():
+    """The 150 audited mistakes with each rater's and the final label (1 = valid alternative) and the key.
+
+    Stops, listing the rows, if any rater or final label is not exactly `yes` or `no`, if a filled sheet's
+    rows or text differ from audits/ambiguity.csv, or if ambiguity_final.csv breaks its own rule (agreed
+    items carry the shared label; settled items are exactly the disagreements).
+    """
+    from src.task30 import bad_labels
+    blank, key, final = (_read_sheet(AUDITS / f"{n}.csv") for n in ("ambiguity", "ambiguity_key", "ambiguity_final"))
+    raters = {p.stem.removeprefix("ambiguity_filled_"): _read_sheet(p) for p in sorted(AUDITS.glob("ambiguity_filled_*.csv"))}
+    problems = []
+    if len(raters) != 2:
+        problems.append(f"expected two rater sheets (audits/ambiguity_filled_<rater>.csv), found {sorted(raters)}")
+    text = [c for c in blank.columns if c not in ("valid_alternative", "notes")]
+    for name, d in raters.items():
+        if list(d.columns) != list(blank.columns) or len(d) != len(blank) or not d[text].equals(blank[text]):
+            problems.append(f"{name}: rows or text differ from audits/ambiguity.csv")
+    for name, d in [*raters.items(), ("final", final)]:
+        for r in bad_labels(d).itertuples():
+            problems.append(f"{name}, row {r.row}: qid {r.qid}, pred {r.pred}: label {r.valid_alternative!r}")
+    for name, d in (("key", key), ("final", final)):
+        if not d[PAIR].reset_index(drop=True).equals(blank[PAIR]):
+            problems.append(f"{name}: (qid, gold, pred) rows differ from audits/ambiguity.csv")
+    if problems:
+        raise SystemExit("ambiguity labels failed validation:\n  " + "\n  ".join(problems))
+    names = list(raters)
+    items = blank[PAIR].copy()
+    for name in names:
+        items[name] = (raters[name]["valid_alternative"] == "yes").astype(int).to_numpy()
+    items["final"] = (final["valid_alternative"] == "yes").astype(int).to_numpy()
+    agree = items[names[0]] == items[names[1]]
+    wrong = (agree & (items["final"] != items[names[0]])) | (final["source"] != np.where(agree, "agreed", "settled"))
+    if wrong.any():
+        raise SystemExit("audits/ambiguity_final.csv breaks its rule on rows "
+                         + ", ".join(str(i + 1) for i in np.flatnonzero(wrong)))
+    for col in ("drawn_at_N", "models", "n_rows", "pred_web_search"):
+        items[col] = key[col].to_numpy()
+    items["drawn_at_N"] = items["drawn_at_N"].astype(int)
+    items["n_rows"] = items["n_rows"].astype(int)
+    return items, names
+
+
+def _audit_label_sets(items, names):
+    """The exclusion lists: final (primary), both raters yes (lower bound), either rater yes (upper bound),
+    and each rater alone (sensitivity). Each is a set of valid (qid, gold, pred) triples."""
+    a, b = (items[n] == 1 for n in names)
+    trip = lambda mask: set(map(tuple, items.loc[mask, PAIR].to_numpy()))
+    return {"final": trip(items["final"] == 1), "intersection": trip(a & b), "union": trip(a | b),
+            names[0]: trip(a), names[1]: trip(b)}
+
+
+def audit_analysis(df, exps_given=False, out_dir=None):
+    """Task 30 part B: agreement, valid-alternative rates, and H1 rescored with the audit's exclusion lists.
+
+    Rescoring counts a wrong answer as correct when its (qid, gold, pred) mistake is labelled a valid
+    alternative. Primary scope: every row with that mistake (any model, N, c or method), since a pair judged
+    valid is valid wherever it occurs; rescoring only the audited rows (full list, c = 4, the audited runs)
+    would forgive a pick at c = 4 that still counts as an error elsewhere. That narrower scope is reported as
+    a sensitivity analysis. Only the 150 audited mistakes can be rescored; the rest of the pool's distinct
+    c = 4 mistakes stay errors, so the rescored results understate how many errors are valid alternatives.
+    """
+    from src.task30 import cluster_boot, cohen_kappa, rescore
+    print("\n==== Ambiguity audit (task 29 labels) and rescored H1 (task 30, part B) ====")
+    items, names = ambiguity_items()
+    pool = int(ambiguity_errors(df).drop_duplicates(PAIR).shape[0])  # distinct c = 4 mistakes the 150 were drawn from
+    q = items["qid"].to_numpy()
+    a, b = (items[n].to_numpy() for n in names)
+    print(f"labels checked: {len(items)} mistakes from {items.qid.nunique()} queries; raters {names[0]} and "
+          f"{names[1]}; every label exactly yes or no")
+    print(f"audited {len(items)} of the {pool} distinct c = 4 "
+          "mistakes in the pool; the rest stay errors, so rescoring understates the valid alternatives")
+
+    # 1. Agreement from the raters' own labels (not the settled ones), CIs resampling whole queries.
+    stats = {"raw_agreement": lambda i: float((a[i] == b[i]).mean()), "kappa": lambda i: cohen_kappa(a[i], b[i]),
+             f"yes_rate_{names[0]}": lambda i: float(a[i].mean()), f"yes_rate_{names[1]}": lambda i: float(b[i].mean())}
+    every = np.arange(len(items))
+    agreement = pd.DataFrame([{"quantity": k, "value": f(every), **dict(zip(("ci_lo", "ci_hi"),
+                               cluster_boot(q, f, ("audit_agreement", k)))), "n_items": len(items),
+                               "n_queries": items.qid.nunique(), "agree": int((a == b).sum()),
+                               "pool_mistakes": pool} for k, f in stats.items()])
+
+    # 2. Valid-alternative rates under the final labels and each rater's, overall and by group.
+    web = items["pred_web_search"] == "yes"
+    groups = [("all", "all", np.ones(len(items), bool)), ("pick", "web-search tool", web.to_numpy()),
+              ("pick", "other tool", (~web).to_numpy())]
+    groups += [("drawn_at_N", str(n), (items["drawn_at_N"] == n).to_numpy()) for n in sorted(items["drawn_at_N"].unique())]
+    models = sorted({m for ms in items["models"] for m in ms.split(",")}, key=lambda m: MODEL_ORDER.index(m)
+                    if m in MODEL_ORDER else len(MODEL_ORDER))
+    groups += [("model", m, items["models"].str.split(",").apply(lambda ms, m=m: m in ms).to_numpy()) for m in models]
+    rate_rows = []
+    for labels in ("final", *names):
+        v = items[labels].to_numpy()
+        for kind, group, mask in groups:
+            idx = np.flatnonzero(mask)
+            lo, hi = cluster_boot(q[idx], lambda i, idx=idx: float(v[idx][i].mean()), ("audit_rate", labels, kind, group))
+            rate_rows.append({"labels": labels, "group_by": kind, "group": group, "n": len(idx),
+                              "valid": int(v[idx].sum()), "rate": float(v[idx].mean()), "ci_lo": lo, "ci_hi": hi})
+    rates = pd.DataFrame(rate_rows)
+
+    # 3. H1 rescored: each exclusion list, under both readings of the plan's scope.
+    _, head, source = main_sets(df, exps_given)
+    rules = load_analysis_rules()
+    audited = (head["exp"].isin(AMBIGUITY_EXPS) & (head["method"] == "full_list") & (head["c"] == 4)).to_numpy()
+    scopes = {"same_mistake_any_row": None, "audited_rows": audited}  # primary first, then the sensitivity scope
+    scope_role = {"same_mistake_any_row": "primary", "audited_rows": "sensitivity", "-": "-"}
+    sets = _audit_label_sets(items, names)
+    runs = [("original", "-", head, 0, 0)]
+    for labels, valid in sets.items():
+        for scope, eligible in scopes.items():
+            rows, changed = rescore(head, valid, eligible)
+            runs.append((labels, scope, rows, len(valid), changed))
+    h1_rows = []
+    for labels, scope, rows, n_valid, changed in runs:
+        for model, r in _h1_fits(rows, rules).items():
+            con = r["fits"][r["primary"]]["contrast"] or {}
+            row = {"labels": labels, "scope": scope, "scope_role": scope_role[scope], "valid_pairs": n_valid, "model": model, "fit": r["primary"],
+                   "fell_back": r["fell_back"], "rows_rescored": int((rows.loc[rows["model"] == model, "correct"]
+                                                                       != head.loc[head["model"] == model, "correct"]).sum())}
+            for qty in AUDIT_H1:
+                c = con.get(qty, {})
+                row.update({qty: c.get("ame", np.nan), f"{qty}_se": c.get("se", np.nan),
+                            f"{qty}_lo": c.get("ci_lo", np.nan), f"{qty}_hi": c.get("ci_hi", np.nan)})
+            h1_rows.append(row)
+    h1 = pd.DataFrame(h1_rows)
+    order = {m: i for i, m in enumerate(MODEL_ORDER)}
+    rank = {"model": order, "labels": {k: i for i, k in enumerate(["original", "final", "intersection", "union", *names])},
+            "scope_role": {"-": 0, "primary": 1, "sensitivity": 2}}
+    h1 = h1.sort_values(["model", "scope_role", "labels"], key=lambda s: s.map(rank[s.name]), kind="stable")
+    written = [_write(agreement, "audit_agreement.csv", out_dir), _write(rates, "audit_valid_rates.csv", out_dir),
+               _write(h1, "audit_rescored_h1.csv", out_dir)]
+
+    print("\nAgreement (the raters' own labels; 95% CIs resample whole queries):")
+    print_table(agreement)
+    print("\nValid-alternative rate:")
+    show = rates.assign(rate_ci=[f"{r:.3f} [{lo:.3f}, {hi:.3f}]" for r, lo, hi in rates[["rate", "ci_lo", "ci_hi"]].to_numpy()])
+    print_table(show.pivot_table(index=["group_by", "group"], columns="labels", values="rate_ci", aggfunc="first",
+                                 sort=False).reset_index())
+    print("\nH1 rescored: valid alternatives count as correct (full list; primary fit; AME [95% CI]). Primary scope: "
+          "every row with the same mistake; sensitivity: the audited full-list c = 4 rows only.")
+    fmt = lambda r, k: _ci(r[k], r[f"{k}_lo"], r[f"{k}_hi"])
+    print_table(h1.assign(count=[fmt(r, "count_20_150") for _, r in h1.iterrows()],
+                          confusability=[fmt(r, "confusability_c4") for _, r in h1.iterrows()],
+                          diff=[fmt(r, "difference") for _, r in h1.iterrows()])
+                [["model", "labels", "scope_role", "scope", "valid_pairs", "rows_rescored", "fit", "count", "confusability", "diff"]])
+    print(f"\n{source}; wrote {_wrote(written)}")
+
+
 # ---------- main ----------
 
 def main():
@@ -1223,6 +1381,8 @@ def main():
     ap.add_argument("--robustness", action="store_true", help="filler seed, similarity definition, logit vs linear (task 30)")
     ap.add_argument("--paired", action="store_true", help="plan §11.6: McNemar tests for the main figure (task 30)")
     ap.add_argument("--part-a", action="store_true", help="every task 30 part A analysis above, in order")
+    ap.add_argument("--audit", action="store_true",
+                    help="task 30 part B: ambiguity-audit agreement, valid-alternative rates, rescored H1")
     ap.add_argument("--make-audit", choices=["nn_spotcheck", "mini_audit", "ambiguity"])
     ap.add_argument("--exp", nargs="*", help="limit to these experiments")
     ap.add_argument("--force", action="store_true", help="let --make-audit overwrite an existing sheet")
@@ -1246,6 +1406,9 @@ def main():
         return
     if args.checks:
         checks(df)
+        return
+    if args.audit:
+        audit_analysis(df, exps_given=bool(args.exp))
         return
     if args.main:
         main_analysis(df, exps_given=bool(args.exp))

@@ -1,0 +1,5 @@
+quantity,value,ci_lo,ci_hi,n_items,n_queries,agree,pool_mistakes
+raw_agreement,0.5600,0.4726,0.6452,150,92,84,276
+kappa,0.1606,0.0069,0.2983,150,92,84,276
+yes_rate_mohit,0.2733,0.1928,0.3557,150,92,84,276
+yes_rate_sahil,0.5533,0.4698,0.6338,150,92,84,276
