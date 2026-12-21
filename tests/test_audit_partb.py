@@ -1,4 +1,4 @@
-"""Task 30, part B: the ambiguity-audit checks, agreement statistics and rescoring."""
+"""Part B: the ambiguity-audit checks, agreement statistics and rescoring."""
 
 import shutil
 from pathlib import Path

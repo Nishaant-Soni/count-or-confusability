@@ -6,7 +6,7 @@
 
 Inputs are tools.json and neighbors.json only. This script never opens a query file, so no
 variant, the example requests included, can come from MetaTool queries; the leakage and
-overlap checks against queries run in 05_analyze.py (implementation plan §6 and §11).
+overlap checks against queries run in 05_analyze.py (--h4).
 
 Every call goes through llm.generate with the `rewriter` entry in models.yaml (Alibaba,
 reasoning off, temperature 0), so each rewrite is cached and the outputs rebuild exactly from
@@ -17,13 +17,13 @@ still breaks a rule, nothing is written.
 
 Outputs:
   data/processed/descriptions_terse.json, _contrastive.json, _examples.json   {name: description}
-  audits/rewrites_spotcheck.csv    40 tools for the task-11 spot-check; each rater fills their
+  audits/rewrites_spotcheck.csv    40 tools for the rewrite spot-check; each rater fills their
                                    own copy, audits/rewrites_spotcheck_filled_<name>.csv
   data/processed/descriptions.manifest.json   OpenRouter's listing for the pinned provider,
                                    written only when a run makes a real call
 Existing outputs are kept, not overwritten; pass --force to rewrite them.
 
-Task 11: list each rewrite the spot-check marks as wrong in audits/rewrites_redo.csv
+To redo rewrites, list each one the spot-check marks as wrong in audits/rewrites_redo.csv
 (columns tool, variant, note). Each is asked for again with the note, and the new rewrite
 replaces it. Then rerun with --yes --force.
 """

@@ -1,14 +1,13 @@
 """Merge another response cache into this repo's cache, never overwriting existing rows.
 
-Used for the cache rule in the README: P1 and P3 upload their caches as
-responses_P1.sqlite / responses_P3.sqlite, and P2 merges them into the shared copy.
+Used to combine response caches made on different machines into one shared copy.
 
 Usage:
-    python scripts/merge_cache.py responses_P3.sqlite                  # into cache/responses.sqlite
-    python scripts/merge_cache.py responses_P3.sqlite --into other.sqlite
-    python scripts/merge_cache.py responses_P3.sqlite --dry-run        # counts only, writes nothing
+    python scripts/merge_cache.py other_cache.sqlite                   # into cache/responses.sqlite
+    python scripts/merge_cache.py other_cache.sqlite --into target.sqlite
+    python scripts/merge_cache.py other_cache.sqlite --dry-run         # counts only, writes nothing
 
-Copy both files out of OneDrive first. Sync tools can corrupt a SQLite file during writes.
+Copy both files out of any cloud-synced folder first. Sync tools can corrupt a SQLite file during writes.
 """
 
 import argparse

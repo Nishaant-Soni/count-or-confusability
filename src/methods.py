@@ -15,7 +15,7 @@ METHODS = LLM_METHODS + NO_CALL_METHODS
 # contrastive and examples replaced "detailed" (professor's feedback; team agreed Nov 24): length-matched,
 # one adds a boundary against the tool's nearest neighbors, the other adds example requests
 DESCS = ("original", "terse", "contrastive", "examples")
-PAD_TARGET_N = 150  # a padded prompt matches the length of the same query's N = 150 prompt (plan §7, H5)
+PAD_TARGET_N = 150  # a padded prompt matches the length of the same query's N = 150 prompt (H5)
 # Embedding model behind the near neighbors, the top-20 filler exclusion, and max_filler_sim. bge is the
 # main definition; minilm (neighbors_alt.json, tool_sims_alt.npy) is the similarity-definition ablation
 # (abl_simdef). Retrieval always uses bge, so abl_simdef tests the shared-embedding issue for H2.
@@ -183,7 +183,7 @@ def prepare(item, ctx):
     """Build the candidate list and, per method, the prompt or the no-call prediction.
 
     The list and the retrieval ranking always come from the original descriptions; `desc`
-    only changes the description text shown in the prompt (implementation plan §6). The list's
+    only changes the description text shown in the prompt. The list's
     near neighbors, filler exclusion, and max_filler_sim come from the item's `simdef` (bge unless
     the item says minilm); retrieval always ranks with bge.
 
@@ -210,7 +210,7 @@ def prepare(item, ctx):
     if method == "full_list":
         out["shown"] = lst
         if item.get("padded"):
-            # The target is the same query's N = 150 list at the same c and filler seed (plan §7)
+            # The target is the same query's N = 150 list at the same c and filler seed
             long_list, _, _ = build_list(item["qid"], item["gold"], PAD_TARGET_N, item["c"], neighbors,
                                          ctx.names, sim, ctx.idx, filler_seed=item["filler_seed"])
             out["messages"], out["padding"] = padded_prompt(

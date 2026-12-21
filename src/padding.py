@@ -1,4 +1,4 @@
-"""Padded prompts for the prompt-length control (H5, implementation plan §7).
+"""Padded prompts for the prompt-length control (H5).
 
 A padded prompt is the N = 20 prompt for (query, c) plus Wikipedia paragraphs, added until
 its length matches the same query's N = 150 prompt for the same c. Lengths are counted with
@@ -20,7 +20,7 @@ import numpy as np
 from src.lists import seed_of
 from src.prompts import PAD_HEADER, build_messages, build_padded_messages, format_tools
 
-PAD_SHARE = 0.10  # frozen after the dev-set preview (task 7); noted in the README
+PAD_SHARE = 0.10  # fixed after the dev-set preview; noted in the README
 
 
 def message_tokens(messages, count):

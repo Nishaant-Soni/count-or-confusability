@@ -1,4 +1,4 @@
-"""Task 29: the ambiguity-audit sheet follows the agreed sampling rule and stays blind."""
+"""The ambiguity-audit sheet follows the agreed sampling rule and stays blind."""
 
 import csv
 import importlib.util

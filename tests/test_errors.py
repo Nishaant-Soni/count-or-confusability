@@ -1,4 +1,4 @@
-"""Tests for the error-analysis tables (task 19): src/errors.py and 05_analyze.py --errors."""
+"""Tests for the error-analysis tables: src/errors.py and 05_analyze.py --errors."""
 
 import importlib.util
 from pathlib import Path

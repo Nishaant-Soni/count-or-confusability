@@ -1,4 +1,4 @@
-"""Task 30, part A: the covariate refits and the H2 to H5 analyses, plus robustness checks.
+"""Part A of the pre-registered analysis: the covariate refits and the H2 to H5 analyses, plus robustness checks.
 
 Everything here is computed from committed results and processed files, with no API calls.
 Part B (rescoring with the ambiguity audit's exclusion list) is separate. Bootstraps resample
@@ -212,7 +212,7 @@ def covariate_refit(df, covariate, rules, quantiles=(0.25, 0.5, 0.75)):
 
 
 def filler_sim_refit(df, rules):
-    """Plan §11.3's covariate check for count: the H1 model with + max_filler_sim, against the same rows without it.
+    """The covariate check for count: the H1 model with + max_filler_sim, against the same rows without it.
 
     max_filler_sim is undefined where a list has no fillers (N = 5, c = 4), so both fits drop those
     rows. Returns the per-doubling effect on full list at c = 0 from each fit.
@@ -458,7 +458,7 @@ def hallucinations_in_padding(padded, padding_text):
     return pd.DataFrame(rows, columns=["qid", "c", "gold", "pred", "in_padding"])
 
 
-# ---------- part B: the ambiguity audit (task 29 labels) and rescoring ----------
+# ---------- part B: the ambiguity-audit labels and rescoring ----------
 
 AUDIT_LABELS = ("yes", "no")
 

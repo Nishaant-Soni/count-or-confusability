@@ -1,4 +1,4 @@
-"""Error-analysis tables (task 19, implementation plan §11 item 7), read from committed results rows.
+"""Error-analysis tables, read from committed results rows.
 
     pairs           every (gold, wrong pick) pair: how often, on how many queries, in which cells,
                     the pick's rank among the gold tool's bge neighbors, and how often it was one of
@@ -148,7 +148,7 @@ def stratum_table(df, n_boot=N_BOOT, seed=SEED):
 
 
 def error_tables(df, neighbors, names, excluded_gold, n_boot=N_BOOT, seed=SEED):
-    """All task-19 tables for one set of rows. Returns ({name: DataFrame}, number of unexpected picks)."""
+    """All error-analysis tables for one set of rows. Returns ({name: DataFrame}, number of unexpected picks)."""
     err = classify_errors(df, neighbors, names)
     tables = {
         "pairs": pairs_table(err, excluded_gold),

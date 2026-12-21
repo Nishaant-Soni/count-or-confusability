@@ -1,4 +1,4 @@
-"""Tests for task 20: the abl_desc and abl_length entries, and padded items in methods.py and 04_run.py."""
+"""Tests for the abl_desc and abl_length entries, and padded items in methods.py and 04_run.py."""
 
 import importlib.util
 from pathlib import Path

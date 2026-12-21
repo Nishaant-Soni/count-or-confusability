@@ -90,7 +90,7 @@ def test_desc_variant_changes_only_the_prompt_text():
 
 def test_missing_description_file_raises(tmp_path):
     ctx = Context(PROCESSED)
-    ctx.processed_dir = tmp_path  # an empty folder, so the test still holds once task 6 commits the files
+    ctx.processed_dir = tmp_path  # an empty folder, so the test still holds once the description variants are committed
     with pytest.raises(FileNotFoundError):
         ctx.descriptions("contrastive")
 
