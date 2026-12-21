@@ -1,4 +1,4 @@
-"""Task 30, part A: covariates, joint SEs across models, H2 to H5 helpers (src/task30.py)."""
+"""Part A of the pre-registered analysis: covariates, joint SEs across models, H2 to H5 helpers (src/task30.py)."""
 
 import numpy as np
 import pandas as pd

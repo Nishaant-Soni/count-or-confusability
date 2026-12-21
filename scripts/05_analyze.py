@@ -5,20 +5,20 @@
     python scripts/05_analyze.py --main                  # main figure and H1 regression (headline set, test split)
     python scripts/05_analyze.py --main --exp pilot dev_check   # the same on dev runs, on purpose
     python scripts/05_analyze.py --h2                    # exploratory H2 tables (miss vs selection, oracle vs rts)
-    python scripts/05_analyze.py --errors                # error-analysis tables (task 19), same rows as --main
-    python scripts/05_analyze.py --part-a                # task 30 part A: all of the following, in order
+    python scripts/05_analyze.py --errors                # error-analysis tables, same rows as --main
+    python scripts/05_analyze.py --part-a                # part A (covariates, H2 to H5): all of the following, in order
     python scripts/05_analyze.py --covariates            #   pre-registered covariate refits (C(c) x query_margin_4, ...)
     python scripts/05_analyze.py --h2-prereg             #   H2: recall@k, error split, oracle McNemar (Holm), abl_retriever
     python scripts/05_analyze.py --h3                    #   H3: size ladder (Nano, Super, Ultra; Qwen alongside)
     python scripts/05_analyze.py --h4                    #   H4 and H4b from abl_desc (with reused main cells), leakage checks
     python scripts/05_analyze.py --h5                    #   H5 from abl_length vs unpadded N = 20 and 150
     python scripts/05_analyze.py --robustness            #   filler seed, abl_simdef, logistic vs linear
-    python scripts/05_analyze.py --paired                #   plan §11.6: McNemar tests for the main figure (Holm)
+    python scripts/05_analyze.py --paired                #   paired exact McNemar tests for the main figure (Holm)
     Each part A table that depends on the query set also gets a full-set copy, <name>_full.csv.
-    python scripts/05_analyze.py --audit                 # task 30 part B: audit agreement, valid-alternative rates, rescored H1
+    python scripts/05_analyze.py --audit                 # part B: audit agreement, valid-alternative rates, rescored H1
     python scripts/05_analyze.py --make-audit nn_spotcheck
     python scripts/05_analyze.py --make-audit mini_audit   # add --force to overwrite an existing sheet
-    python scripts/05_analyze.py --make-audit ambiguity    # task 29: 150 errors at c = 4, blind sheet plus key
+    python scripts/05_analyze.py --make-audit ambiguity    # ambiguity audit: 150 errors at c = 4, blind sheet plus key
 
 Reads results/*.jsonl.gz only (no API calls) and writes to results/summary/ and audits/.
 Audit sheets are written as audits/<name>.csv; fill in a copy saved as audits/<name>_filled.csv.
@@ -55,8 +55,8 @@ CHECK_SEED = 2  # same seed 01_prepare_data.py uses to print the spot-check sets
 AUDIT_SEED = 0
 MINI_AUDIT_EXPS = ("pilot", "dev_check")
 MINI_AUDIT_SIZE = 30
-MINI_AUDIT_THRESHOLD = 0.25  # plan §11: at most about a quarter valid alternatives
-# Task 29 (ambiguity audit), the rule agreed on Dec 9-10: wrong full-list answers at c = 4 in the main
+MINI_AUDIT_THRESHOLD = 0.25  # the planned rule: at most about a quarter valid alternatives
+# Ambiguity audit, the sampling rule agreed on Dec 9-10: wrong full-list answers at c = 4 in the main
 # runs, headline set, one item per distinct (qid, gold, pred) mistake; 30 items per N, drawn in N order,
 # skipping mistakes already drawn at a smaller N.
 AMBIGUITY_EXPS = ("main_full_qwen", "ladder_full", "ladder_ultra")
@@ -221,7 +221,7 @@ def print_table(t):
         print(t.to_string(index=False))
 
 
-# ---------- main figure and H1 regression (task 18) ----------
+# ---------- main figure and H1 regression ----------
 
 def main_sets(df, exps_given):
     """The --main input rules applied: (full set, headline set, data-source label). Prints what was left out."""
@@ -472,7 +472,7 @@ def checks(df):
 def mini_audit_lines(a, excluded_gold):
     """Check 3's report: the original rule, three breakdowns, and the decision after the pre-registered exclusion.
 
-    The original rule (plan §11) tightens the neighbor rule if more than about a quarter of the audited
+    The original rule, set before the audit, tightens the neighbor rule if more than about a quarter of the audited
     errors are valid alternatives. The team decided on Nov 24 to keep the rule and instead exclude the
     gold tools in configs/preregistered.yaml from headline results, so the decision line applies the
     same threshold to the errors that remain after that exclusion.
@@ -565,7 +565,7 @@ def make_mini_audit(df):
 
 
 def ambiguity_errors(df):
-    """The task 29 pool: wrong full-list answers at c = 4 in AMBIGUITY_EXPS, after the --main input rules.
+    """The ambiguity-audit pool: wrong full-list answers at c = 4 in AMBIGUITY_EXPS, after the --main input rules.
 
     main_sets applies the same steps as --main (test split, deduplicated cells, main conditions, and the
     headline set without the pre-registered web-search gold tools). Answers that pick a web-search tool
@@ -598,7 +598,7 @@ def draw_ambiguity(errs, per_n=AMBIGUITY_PER_N, seed=AUDIT_SEED, ns=AMBIGUITY_NS
 
 
 def make_ambiguity_audit(df):
-    """Task 29: the blind rater sheet and its key, as two lists of rows in the same (shuffled) order."""
+    """Ambiguity audit: the blind rater sheet and its key, as two lists of rows in the same (shuffled) order."""
     tools = load_tools()
     with open(PROCESSED / "neighbors.json") as f:
         neighbors = json.load(f)
@@ -647,7 +647,7 @@ def write_sheet(name, rows, note=None):
           + (note or f"save the filled copy as audits/{name}_filled.csv"))
 
 
-# ---------- error analysis (task 19) ----------
+# ---------- error analysis ----------
 
 def error_analysis(df, exps_given=False, out_dir=None):
     """Error-analysis tables (src/errors.py) on the --main rows: the headline set, plus full-set versions.
@@ -686,7 +686,7 @@ def error_analysis(df, exps_given=False, out_dir=None):
     print(f"\nwrote errors_*.csv and errors_*_full.csv to {_shown(out_dir)}")
 
 
-# ---------- task 30, part A: covariates and H2 to H5 (the audit rescoring is part B) ----------
+# ---------- part A: covariates and H2 to H5 (the audit rescoring is part B) ----------
 
 # Every part A table that depends on the query set has a full-set copy (<name>_full.csv) next to the headline
 # one, as configs/preregistered.yaml requires ("a full-set table is reported alongside"). part_a_runs() runs each
@@ -791,8 +791,8 @@ COVARIATE_SCALE_NOTE = (
 
 
 def covariate_analysis(df, exps_given=False, out_dir=None):
-    """The pre-registered covariate refits (task 30): C(c) x query_margin_4 (primary), query_margin_1, gold_neighbor_sim,
-    plus plan §11.3's + max_filler_sim check for count. Same rows as --main (headline set).
+    """The pre-registered covariate refits: C(c) x query_margin_4 (primary), query_margin_1, gold_neighbor_sim,
+    plus the + max_filler_sim check for count. Same rows as --main (headline set).
 
     Primary: the separation rule exactly as pre-registered (raw covariate units). Sensitivity: the same rule with the
     covariate standardized per SD over queries (see COVARIATE_SCALE_NOTE). covariate_gaps.csv puts the two
@@ -857,7 +857,7 @@ def covariate_analysis(df, exps_given=False, out_dir=None):
 
 
 def h2_prereg_analysis(df, exps_given=False, out_dir=None):
-    """H2 (task 30): recall@k by N, the miss/selection split with Holm-adjusted McNemar (oracle vs retrieve-then-select),
+    """H2, as pre-registered: recall@k by N, the miss/selection split with Holm-adjusted McNemar (oracle vs retrieve-then-select),
     how much of the count and confusability losses retrieval recovers, and abl_retriever's accuracy vs recall."""
     head, source = _main_set(df, exps_given)
     print("\n==== H2 (pre-registered analysis, task 30) ====")
@@ -902,7 +902,7 @@ def h2_prereg_analysis(df, exps_given=False, out_dir=None):
 
 
 def h3_analysis(df, exps_given=False, out_dir=None):
-    """H3 (task 30): the per-doubling effect at c = 0 and the c = 4 penalty (full list) across Nano, Super, Ultra,
+    """H3: the per-doubling effect at c = 0 and the c = 4 penalty (full list) across Nano, Super, Ultra,
     with pairwise differences on joint SEs; Qwen alongside, not a size point."""
     head, source = _main_set(df, exps_given)
     print("\n==== H3 (task 30): size ladder, full list, primary H1 fits ====")
@@ -935,8 +935,8 @@ def h4b_variant_strata(d):
     """H4b by per-variant overlap strata (primary): the DiD with strata from the overlap of each query with the
     contrastive, then the examples, description of its gold tool, using the strata's own cut-point.
 
-    Primary because the plans say H4b is reported "by query-to-description word overlap computed per variant"
-    (implementation plan §11.4; added to both plans on Nov 24, before v1-frozen and before abl_desc ran on Dec 9):
+    Primary because H4b was specified to be reported "by query-to-description word overlap computed per variant"
+    (added on Nov 24, before v1-frozen and before abl_desc ran on Dec 9):
     MetaTool's queries were generated from the original descriptions, and the examples text could paraphrase
     them. h4b_did.csv, with the stored original-description strata, is the secondary table."""
     from src.data import overlap
@@ -958,7 +958,7 @@ def h4b_variant_strata(d):
 
 
 def h4_analysis(df, out_dir=None):
-    """H4 and H4b (task 30), from abl_desc plus its reused original-description cells (main_full_qwen)."""
+    """H4 and H4b, from abl_desc plus its reused original-description cells (main_full_qwen)."""
     print("\n==== H4 and H4b (task 30): description variants, Qwen, full list ====")
     d = _ablation(df, "abl_desc", "Description ablation")
     if d is None:
@@ -1018,7 +1018,7 @@ def h4_analysis(df, out_dir=None):
 
 
 def h5_analysis(df, out_dir=None):
-    """H5 (task 30): padded N = 20 (abl_length) against unpadded N = 20 and N = 150 (main_full_qwen), same queries."""
+    """H5: padded N = 20 (abl_length) against unpadded N = 20 and N = 150 (main_full_qwen), same queries."""
     print("\n==== H5 (task 30): prompt length control, Qwen, full list ====")
     padded = _ablation(df, "abl_length", "Length control")
     if padded is None:
@@ -1068,7 +1068,7 @@ def h5_analysis(df, out_dir=None):
 
 
 def robustness_analysis(df, exps_given=False, out_dir=None):
-    """Robustness (task 30): filler seed (abl_seed vs main_full_qwen), similarity definition (abl_simdef vs the bge
+    """Robustness: filler seed (abl_seed vs main_full_qwen), similarity definition (abl_simdef vs the bge
     main runs on the same queries), and each model's logistic vs linear H1 contrast."""
     print("\n==== Robustness (task 30) ====")
     written = []
@@ -1158,7 +1158,7 @@ def robustness_analysis(df, exps_given=False, out_dir=None):
 
 
 def paired_tests_analysis(df, exps_given=False, out_dir=None):
-    """Implementation plan §11.6: exact McNemar tests for the main figure's comparisons on identical queries.
+    """Paired tests: exact McNemar tests for the main figure's comparisons on identical queries.
 
     Per model: c = 1 and c = 4 vs c = 0 at every N on full list, and retrieve-then-select vs full list at
     every (N, c). Holm correction within the figure, i.e. over every test in this table (all models).
@@ -1207,7 +1207,7 @@ def run_part_a(chosen):
         print(f"{name}: " + (wrote[-1].split("wrote ", 1)[1] if wrote else "nothing written"))
 
 
-# ---------- task 30, part B: the ambiguity audit (task 29 labels) and the rescored H1 ----------
+# ---------- part B: the ambiguity-audit labels and the rescored H1 ----------
 
 AUDIT_H1 = ("count_20_150", "confusability_c4", "difference")
 
@@ -1269,7 +1269,7 @@ def _audit_label_sets(items, names):
 
 
 def audit_analysis(df, exps_given=False, out_dir=None):
-    """Task 30 part B: agreement, valid-alternative rates, and H1 rescored with the audit's exclusion lists.
+    """Part B: agreement, valid-alternative rates, and H1 rescored with the audit's exclusion lists.
 
     Rescoring counts a wrong answer as correct when its (qid, gold, pred) mistake is labelled a valid
     alternative. Primary scope: every row with that mistake (any model, N, c or method), since a pair judged
@@ -1322,7 +1322,7 @@ def audit_analysis(df, exps_given=False, out_dir=None):
                               "valid": int(v[idx].sum()), "rate": float(v[idx].mean()), "ci_lo": lo, "ci_hi": hi})
     rates = pd.DataFrame(rate_rows)
 
-    # 3. H1 rescored: each exclusion list, under both readings of the plan's scope.
+    # 3. H1 rescored: each exclusion list, under both readings of the rescoring scope.
     _, head, source = main_sets(df, exps_given)
     rules = load_analysis_rules()
     audited = (head["exp"].isin(AMBIGUITY_EXPS) & (head["method"] == "full_list") & (head["c"] == 4)).to_numpy()

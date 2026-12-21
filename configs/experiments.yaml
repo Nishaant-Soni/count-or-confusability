@@ -33,7 +33,7 @@ pilot:
   c: [0, 4]
   budget_usd: 0.25
 
-# Task 4 check: all five methods on 5 dev queries (full_list cells are served from the pilot's cache)
+# Check of all five methods on 5 dev queries (full_list cells are served from the pilot's cache)
 methods_smoke:
   models: [qwen]
   methods: [full_list, retrieve_select, oracle, retriever_only, random]
@@ -45,7 +45,7 @@ methods_smoke:
   c: [0, 4]
   budget_usd: 0.05
 
-# Task 10: format, reasoning-off, provider, and name-matching check on every evaluated model
+# Development check: format, reasoning-off, provider, and name-matching check on every evaluated model
 dev_check:
   models: [qwen, nano, super, ultra]
   methods: [full_list, retrieve_select]
@@ -56,7 +56,7 @@ dev_check:
   c: [0, 4]
   budget_usd: 0.50
 
-# ---- Main Qwen runs (task 15) ----
+# ---- Main Qwen runs ----
 
 main_full_qwen:
   models: [qwen]
@@ -99,7 +99,7 @@ main_noLLM:
   c: [0, 1, 4]
   budget_usd: 0.00
 
-# Task 16: fresh calls (separate cache keys), compared against main_full_qwen's responses for the same cells
+# Run-to-run check: fresh calls (separate cache keys), compared against main_full_qwen's responses for the same cells
 repeat_check:
   models: [qwen]
   methods: [full_list]
@@ -110,7 +110,7 @@ repeat_check:
   c: [0, 4]
   budget_usd: 0.10
 
-# ---- Size ladder (P3, tasks 17 and 21) ----
+# ---- Size ladder (Nemotron 3 Nano, Super, Ultra) ----
 
 ladder_full:
   models: [nano, super]
@@ -140,10 +140,10 @@ ladder_ultra:
   split: test
   limit: 200
   N: [5, 20, 50, 100, 150]
-  c: [0, 4]          # plan §5: Ultra only at c in {0, 4} to fit the free quota
+  c: [0, 4]          # Ultra only at c in {0, 4}, to fit the free endpoint's daily quota
   budget_usd: 0.00   # free endpoint; a cap of 0 stops the run if the ID is ever switched to a paid one
 
-# ---- P2 ablations (task 27) ----
+# ---- Ablations: retriever and k, filler seed, similarity definition ----
 
 # Dense k = 5 comes from main_rts_qwen (reuse rule)
 abl_retriever:
@@ -169,7 +169,7 @@ abl_seed:
   c: [0, 4]
   budget_usd: 0.60
 
-# Similarity definition (plan §10; checks the shared-embedding issue for H2): near neighbors, the top-20
+# Similarity definition (checks the shared-embedding issue for H2): near neighbors, the top-20
 # filler exclusion, and max_filler_sim from MiniLM instead of bge, while retrieval stays bge.
 # The first 100 test queries.
 abl_simdef:
@@ -184,7 +184,7 @@ abl_simdef:
   c: [0, 1, 4]
   budget_usd: 0.15
 
-# ---- P1 ablations (task 28) ----
+# ---- Ablations: description variants and prompt length ----
 
 # Description variants (H4, H4b): the original-description cells come from main_full_qwen (reuse rule)
 abl_desc:

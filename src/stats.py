@@ -253,7 +253,7 @@ def h1_regression(df, max_abs_coef, max_se):
     converge, a coefficient exceeds max_abs_coef in absolute value, or a standard error exceeds max_se
     (the rule in configs/preregistered.yaml, `analysis`). The linear model is fitted for every model
     as a common-scale robustness check. Average marginal effects are reported for both fits.
-    Each entry of `fits` also keeps the fitted model (`fit`), for analyses that build on it (task 30).
+    Each entry of `fits` also keeps the fitted model (`fit`), for analyses that build on it (covariate refits, H2 to H5).
     """
     d = h1_data(df)
     formula = h1_formula(d)
@@ -270,8 +270,9 @@ def h1_regression(df, max_abs_coef, max_se):
 
 
 # ---------- H2 (exploratory) ----------
-# The pre-registered H2 analysis is task 30. These tables describe the same quantities (plan,
-# IMPLEMENTATION_PLAN.md step 5) so they can be looked at early; they are labelled exploratory.
+# The pre-registered H2 analysis is in src/task30.py (05_analyze.py --h2-prereg). These tables describe
+# the same quantities (retrieval misses vs selection errors, oracle vs retrieve-then-select) so they
+# can be looked at early; they are labelled exploratory.
 
 H2_COLUMNS = ["model", "N", "c", "n", "rts_acc", "recall_at_k", "rts_errors", "retrieval_misses",
               "selection_errors", "selection_share", "n_paired", "oracle_acc", "oracle_minus_rts",
