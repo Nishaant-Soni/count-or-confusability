@@ -168,6 +168,8 @@ Seeds: all randomness comes from a stable hash of each item's identity (query, c
 
 ## Data and licenses
 
+The code in this repository is released under the MIT License (`LICENSE`). The data it builds on keeps its own licenses:
+
 - **MetaTool ToolE** ([HowieHwong/MetaTool](https://github.com/HowieHwong/MetaTool), MIT license, commit `35e81bb7576826e980c80fed8f8c0a2b4a1e6fbb`, Mar 22, 2024): 199 tools (`plugin_des.json`) and 20,614 single-tool queries (`all_clean_data.csv`). Query texts that appear with conflicting labels (11) and exact duplicates are dropped, leaving 20,539. The tool descriptions come from the OpenAI plugin store, and the queries were generated with ChatGPT and GPT-4. Huang et al., *MetaTool Benchmark for Large Language Models*, ICLR 2024.
 - **Wikipedia** padding text for the prompt-length control comes from `wikimedia/wikipedia` (config `20231101.en`) on Hugging Face, licensed CC BY-SA 3.0 and GFDL. Padded prompts published in this repository carry the same share-alike license.
 
