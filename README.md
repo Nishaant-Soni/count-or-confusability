@@ -50,7 +50,7 @@ The look-alikes were chosen by embedding similarity, and many turned out to be w
 - **H5, prompt length (supported):** padding a 20-tool prompt to the length of the 150-tool prompt leaves accuracy level with the unpadded 20-tool prompt, 6 to 10 points above N = 150; length accounts for an estimated 8% of the count effect (`h5_paired.csv`, `h5_length_share.csv`).
 - **Ambiguity audit:** two raters labelled 150 of the c = 4 mistakes by hand and agreed only slightly (84/150, Cohen's kappa 0.16 [0.01, 0.30]). With the disagreements settled by a written rule (`audits/ambiguity_settle_rule.md`), 34% are valid alternatives (27% and 55% for the two raters; 19% to 63% between "both say yes" and "either says yes"), and 15 of the 21 web-search picks. Counting valid picks as correct shrinks the look-alike penalty to about zero, and the count effect still dominates for Nano and Super. The audit sampled only c = 4 errors, so it cannot settle Ultra and Qwen: if every web-search pick also counts as valid, their difference no longer excludes zero (`audit_agreement.csv`, `audit_valid_rates.csv`, `audit_rescored_h1.csv`).
 
-The full analysis, error analysis, and limitations are in the project report.
+The full analysis, error analysis, and limitations are in the [project report](project_report.pdf).
 
 ## Models
 
